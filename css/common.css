@@ -652,12 +652,19 @@ img {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 76px)) scale(0.92);
+  transition: opacity 0.52s ease, transform 0.72s cubic-bezier(0.22, 1.28, 0.36, 1);
   font-size: clamp(44px, 6.25vw, 120px);
   letter-spacing: -2.4px;
   white-space: nowrap;
   z-index: 5;
   pointer-events: none;
+}
+
+.recommended_products_section.is_revealed .recommended_banner_title {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .recommended_banner_title .font_medium {
@@ -679,7 +686,8 @@ img {
   width: 324px;
   height: 204px;
   z-index: 2;
-  will-change: transform;
+  opacity: 0;
+  will-change: transform, opacity;
   cursor: pointer;
 }
 
@@ -844,6 +852,15 @@ img {
   .recommended_center_glow,
   .floating_card_inner {
     animation: none;
+  }
+
+  .recommended_banner_title {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .floating_card {
+    opacity: 1;
   }
 }
 

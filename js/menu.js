@@ -120,15 +120,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const particleCanvas = document.getElementById('recommended_3d_particles');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let isSectionVisible = true;
+  let isSectionVisible = false;
+  let hasEntered = false;
+  let enterStartTime = 0;
+  let entranceComplete = false;
+
   if (recommendedSection && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
+    const visObserver = new IntersectionObserver(
       (entries) => {
         isSectionVisible = entries[0].isIntersecting;
       },
       { rootMargin: '120px' }
     );
-    observer.observe(recommendedSection);
+    visObserver.observe(recommendedSection);
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        if (!hasEntered && entries[0].isIntersecting) {
+          hasEntered = true;
+          enterStartTime = performance.now();
+          recommendedSection.classList.add('is_revealed');
+          revealObserver.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    revealObserver.observe(recommendedSection);
+  } else if (recommendedSection) {
+    isSectionVisible = true;
+    hasEntered = true;
+    entranceComplete = true;
+    recommendedSection.classList.add('is_revealed');
   }
 
   if (recommendedSection && recommendedStage && floatingCards.length > 0 && !prefersReducedMotion) {
@@ -136,22 +158,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const STAGE_CY = 540;
     const ORBIT_ASPECT = 1.92;
     const ORBIT_SPEED = 0.0018;
+    const ENTER_DURATION = 580;
 
-    const cardStates = Array.from(floatingCards).map((el) => ({
-      el,
-      baseX: 0,
-      baseY: 0,
-      relX: 0,
-      relY: 0,
-      orbitR: 0,
-      startAngle: 0,
-      orbitDeltaX: 0,
-      orbitDeltaY: 0,
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0
-    }));
+    // 1~2장씩 아래에서 위로 뿅뿅뿅 올라오는 순차 등장 타이밍(ms)
+    const enterDelayMap = {
+      floating_card_01: 240,
+      floating_card_03: 290,
+      floating_card_02: 500,
+      floating_card_07: 680,
+      floating_card_06: 730,
+      floating_card_04: 920,
+      floating_card_08: 970,
+      floating_card_05: 1160
+    };
+    const TOTAL_ENTER_MS = 1160 + ENTER_DURATION;
+
+    function easeOutBack(t) {
+      const c1 = 1.55;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    const cardStates = Array.from(floatingCards).map((el) => {
+      const matchedClass = Object.keys(enterDelayMap).find((cls) => el.classList.contains(cls));
+      return {
+        el,
+        enterDelay: matchedClass ? enterDelayMap[matchedClass] : 400,
+        baseX: 0,
+        baseY: 0,
+        relX: 0,
+        relY: 0,
+        orbitR: 0,
+        startAngle: 0,
+        orbitDeltaX: 0,
+        orbitDeltaY: 0,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0
+      };
+    });
 
     function cacheCardBaseCenters() {
       cardStates.forEach((state) => {
@@ -170,11 +216,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', cacheCardBaseCenters, { passive: true });
 
     let orbitAngle = 0;
+    let orbitRamp = 0;
     let lastPointerX = null;
     let lastPointerY = null;
 
     function handleCardPush(event) {
-      if (!isSectionVisible) return;
+      if (!isSectionVisible || !entranceComplete) return;
       const stageRect = recommendedStage.getBoundingClientRect();
       const px = event.clientX - stageRect.left;
       const py = event.clientY - stageRect.top;
@@ -216,48 +263,79 @@ document.addEventListener('DOMContentLoaded', () => {
     recommendedSection.addEventListener('pointermove', handleCardPush, { passive: true });
     recommendedSection.addEventListener('pointerleave', handlePointerLeaveSection);
 
-    function animatePushedCards() {
-      if (isSectionVisible) {
-        orbitAngle += ORBIT_SPEED;
-        const spring = 0.0018;
-        const damping = 0.955;
-        const maxOffset = 220;
+    function animatePushedCards(now) {
+      if (isSectionVisible && hasEntered) {
+        const elapsed = now - enterStartTime;
 
-        for (let i = 0; i < cardStates.length; i += 1) {
-          const state = cardStates[i];
-
-          // 중앙 기준 타원 궤도 시계방향 공전 (카드 자체 각도는 유지)
-          const curAngle = state.startAngle + orbitAngle;
-          const orbitX = Math.cos(curAngle) * state.orbitR * ORBIT_ASPECT;
-          const orbitY = Math.sin(curAngle) * state.orbitR;
-          state.orbitDeltaX = orbitX - state.relX;
-          state.orbitDeltaY = orbitY - state.relY;
-
-          // 포인터 밀어내기 및 천천히 제자리(궤도) 복귀
-          if (state.x !== 0 || state.y !== 0 || state.vx !== 0 || state.vy !== 0) {
-            state.vx = (state.vx - state.x * spring) * damping;
-            state.vy = (state.vy - state.y * spring) * damping;
-            state.x += state.vx;
-            state.y += state.vy;
-
-            if (state.x > maxOffset) state.x = maxOffset;
-            if (state.x < -maxOffset) state.x = -maxOffset;
-            if (state.y > maxOffset) state.y = maxOffset;
-            if (state.y < -maxOffset) state.y = -maxOffset;
-
-            if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05 && Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
-              state.x = 0;
-              state.y = 0;
-              state.vx = 0;
-              state.vy = 0;
+        if (!entranceComplete) {
+          for (let i = 0; i < cardStates.length; i += 1) {
+            const state = cardStates[i];
+            const rawT = (elapsed - state.enterDelay) / ENTER_DURATION;
+            if (rawT <= 0) {
+              state.el.style.opacity = '0';
+              state.el.style.transform = `translate3d(0px, 140px, var(--base-z)) rotateZ(var(--base-rot)) scale(0.8)`;
+            } else if (rawT < 1) {
+              const eased = easeOutBack(rawT);
+              const popY = (1 - eased) * 140;
+              const popScale = 0.8 + eased * 0.2;
+              const popOpacity = Math.min(1, rawT * 2.2);
+              state.el.style.opacity = popOpacity.toFixed(3);
+              state.el.style.transform = `translate3d(0px, ${popY.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) scale(${popScale.toFixed(3)})`;
+            } else {
+              state.el.style.opacity = '1';
+              state.el.style.transform = `translate3d(0px, 0px, var(--base-z)) rotateZ(var(--base-rot))`;
             }
           }
 
-          const totalX = (state.orbitDeltaX + state.x).toFixed(1);
-          const totalY = (state.orbitDeltaY + state.y).toFixed(1);
-          const tiltX = (-state.y * 0.08).toFixed(2);
-          const tiltY = (state.x * 0.08).toFixed(2);
-          state.el.style.transform = `translate3d(${totalX}px, ${totalY}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          if (elapsed >= TOTAL_ENTER_MS) {
+            entranceComplete = true;
+            cardStates.forEach((state) => {
+              state.el.style.opacity = '1';
+            });
+          }
+        } else {
+          // 등장 완료 후 섹션 유지 시: 공전 속도를 부드럽게 가속해 기존 공전 + 포인터 밀어내기 연계
+          orbitRamp = Math.min(1, orbitRamp + 0.025);
+          orbitAngle += ORBIT_SPEED * orbitRamp;
+
+          const spring = 0.0018;
+          const damping = 0.955;
+          const maxOffset = 220;
+
+          for (let i = 0; i < cardStates.length; i += 1) {
+            const state = cardStates[i];
+
+            const curAngle = state.startAngle + orbitAngle;
+            const orbitX = Math.cos(curAngle) * state.orbitR * ORBIT_ASPECT;
+            const orbitY = Math.sin(curAngle) * state.orbitR;
+            state.orbitDeltaX = orbitX - state.relX;
+            state.orbitDeltaY = orbitY - state.relY;
+
+            if (state.x !== 0 || state.y !== 0 || state.vx !== 0 || state.vy !== 0) {
+              state.vx = (state.vx - state.x * spring) * damping;
+              state.vy = (state.vy - state.y * spring) * damping;
+              state.x += state.vx;
+              state.y += state.vy;
+
+              if (state.x > maxOffset) state.x = maxOffset;
+              if (state.x < -maxOffset) state.x = -maxOffset;
+              if (state.y > maxOffset) state.y = maxOffset;
+              if (state.y < -maxOffset) state.y = -maxOffset;
+
+              if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05 && Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
+                state.x = 0;
+                state.y = 0;
+                state.vx = 0;
+                state.vy = 0;
+              }
+            }
+
+            const totalX = (state.orbitDeltaX + state.x).toFixed(1);
+            const totalY = (state.orbitDeltaY + state.y).toFixed(1);
+            const tiltX = (-state.y * 0.08).toFixed(2);
+            const tiltY = (state.x * 0.08).toFixed(2);
+            state.el.style.transform = `translate3d(${totalX}px, ${totalY}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          }
         }
       }
 
