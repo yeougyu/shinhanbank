@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     은행에서 추천하는 상품: 마우스 포인터 밀어내기(탄성 복귀) + 방사형 빛 조각 입자
+     은행에서 추천하는 상품: 60fps 최적화 포인터 밀어내기 + 방사형 입자
      ======================================================================== */
   const recommendedSection = document.getElementById('recommended_products_section');
   const recommendedStage = document.getElementById('recommended_stage');
@@ -120,21 +120,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const particleCanvas = document.getElementById('recommended_3d_particles');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  let isSectionVisible = true;
+  if (recommendedSection && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isSectionVisible = entries[0].isIntersecting;
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(recommendedSection);
+  }
+
   if (recommendedSection && recommendedStage && floatingCards.length > 0 && !prefersReducedMotion) {
     const cardStates = Array.from(floatingCards).map((el) => ({
       el,
+      baseX: 0,
+      baseY: 0,
       x: 0,
       y: 0,
       vx: 0,
-      vy: 0
+      vy: 0,
+      dirty: false
     }));
+
+    function cacheCardBaseCenters() {
+      const stageRect = recommendedStage.getBoundingClientRect();
+      cardStates.forEach((state) => {
+        state.baseX = state.el.offsetLeft + state.el.offsetWidth * 0.5;
+        state.baseY = state.el.offsetTop + state.el.offsetHeight * 0.5;
+      });
+      return stageRect;
+    }
+
+    cacheCardBaseCenters();
+    window.addEventListener('resize', cacheCardBaseCenters, { passive: true });
 
     let lastPointerX = null;
     let lastPointerY = null;
 
     function handleCardPush(event) {
-      const px = event.clientX;
-      const py = event.clientY;
+      if (!isSectionVisible) return;
+      const stageRect = recommendedStage.getBoundingClientRect();
+      const px = event.clientX - stageRect.left;
+      const py = event.clientY - stageRect.top;
       const pvx = lastPointerX === null ? 0 : Math.max(-45, Math.min(45, px - lastPointerX));
       const pvy = lastPointerY === null ? 0 : Math.max(-45, Math.min(45, py - lastPointerY));
       lastPointerX = px;
@@ -142,10 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const pushRadius = 230;
 
-      cardStates.forEach((state) => {
-        const rect = state.el.getBoundingClientRect();
-        const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.5;
+      for (let i = 0; i < cardStates.length; i += 1) {
+        const state = cardStates[i];
+        const cx = state.baseX + state.x;
+        const cy = state.baseY + state.y;
         const dx = cx - px;
         const dy = cy - py;
         const dist = Math.hypot(dx, dy);
@@ -161,8 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
             state.vx = (state.vx / speed) * 4.5;
             state.vy = (state.vy / speed) * 4.5;
           }
+          state.dirty = true;
         }
-      });
+      }
     }
 
     function handlePointerLeaveSection() {
@@ -174,34 +203,40 @@ document.addEventListener('DOMContentLoaded', () => {
     recommendedSection.addEventListener('pointerleave', handlePointerLeaveSection);
 
     function animatePushedCards() {
-      const spring = 0.0018;
-      const damping = 0.955;
-      const maxOffset = 220;
+      if (isSectionVisible) {
+        const spring = 0.0018;
+        const damping = 0.955;
+        const maxOffset = 220;
 
-      cardStates.forEach((state) => {
-        state.vx = (state.vx - state.x * spring) * damping;
-        state.vy = (state.vy - state.y * spring) * damping;
-        state.x += state.vx;
-        state.y += state.vy;
+        for (let i = 0; i < cardStates.length; i += 1) {
+          const state = cardStates[i];
+          if (!state.dirty) continue;
 
-        if (state.x > maxOffset) state.x = maxOffset;
-        if (state.x < -maxOffset) state.x = -maxOffset;
-        if (state.y > maxOffset) state.y = maxOffset;
-        if (state.y < -maxOffset) state.y = -maxOffset;
+          state.vx = (state.vx - state.x * spring) * damping;
+          state.vy = (state.vy - state.y * spring) * damping;
+          state.x += state.vx;
+          state.y += state.vy;
 
-        if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05) {
-          state.x = 0;
-          state.vx = 0;
+          if (state.x > maxOffset) state.x = maxOffset;
+          if (state.x < -maxOffset) state.x = -maxOffset;
+          if (state.y > maxOffset) state.y = maxOffset;
+          if (state.y < -maxOffset) state.y = -maxOffset;
+
+          if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05 && Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
+            state.x = 0;
+            state.y = 0;
+            state.vx = 0;
+            state.vy = 0;
+            state.dirty = false;
+            state.el.style.transform = `translate3d(0px, 0px, var(--base-z)) rotateZ(var(--base-rot))`;
+            continue;
+          }
+
+          const tiltX = (-state.y * 0.08).toFixed(2);
+          const tiltY = (state.x * 0.08).toFixed(2);
+          state.el.style.transform = `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
         }
-        if (Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
-          state.y = 0;
-          state.vy = 0;
-        }
-
-        const tiltX = (-state.y * 0.08).toFixed(2);
-        const tiltY = (state.x * 0.08).toFixed(2);
-        state.el.style.transform = `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
-      });
+      }
 
       window.requestAnimationFrame(animatePushedCards);
     }
@@ -210,10 +245,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (particleCanvas && !prefersReducedMotion) {
-    const ctx = particleCanvas.getContext('2d');
+    const ctx = particleCanvas.getContext('2d', { alpha: true });
     let width = 0;
     let height = 0;
-    const shardCount = 90;
+    const shardCount = 48;
     const palette = [
       'rgba(182, 165, 255, 0.42)',
       'rgba(145, 206, 255, 0.38)',
@@ -224,12 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resizeParticleCanvas() {
       const rect = particleCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width;
       height = rect.height;
-      particleCanvas.width = Math.floor(width * dpr);
-      particleCanvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particleCanvas.width = Math.floor(width);
+      particleCanvas.height = Math.floor(height);
     }
 
     function createShard(initialSpread) {
@@ -238,10 +271,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return {
         angle,
         dist,
-        speed: 0.35 + Math.random() * 0.9,
-        size: 3 + Math.random() * 14,
+        speed: 0.35 + Math.random() * 0.85,
+        size: 3 + Math.random() * 13,
         spin: Math.random() * Math.PI * 2,
-        spinSpeed: (Math.random() - 0.5) * 0.02,
+        spinSpeed: (Math.random() - 0.5) * 0.018,
         color: palette[Math.floor(Math.random() * palette.length)],
         isDot: Math.random() < 0.35
       };
@@ -249,50 +282,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resizeParticleCanvas();
     const shards = Array.from({ length: shardCount }, () => createShard(true));
-    window.addEventListener('resize', resizeParticleCanvas);
+    window.addEventListener('resize', resizeParticleCanvas, { passive: true });
 
     function renderParticles() {
-      ctx.clearRect(0, 0, width, height);
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const maxDist = Math.hypot(cx, cy) + 80;
+      if (isSectionVisible) {
+        ctx.clearRect(0, 0, width, height);
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const maxDist = Math.hypot(cx, cy) + 80;
 
-      for (let i = 0; i < shards.length; i += 1) {
-        const s = shards[i];
-        s.dist += s.speed * (0.4 + s.dist / maxDist * 1.4);
-        s.spin += s.spinSpeed;
+        for (let i = 0; i < shards.length; i += 1) {
+          const s = shards[i];
+          s.dist += s.speed * (0.4 + (s.dist / maxDist) * 1.4);
+          s.spin += s.spinSpeed;
 
-        if (s.dist > maxDist) {
-          shards[i] = createShard(false);
-          continue;
+          if (s.dist > maxDist) {
+            shards[i] = createShard(false);
+            continue;
+          }
+
+          const progress = s.dist / maxDist;
+          const x = cx + Math.cos(s.angle) * s.dist;
+          const y = cy + Math.sin(s.angle) * s.dist;
+          const scale = 0.35 + progress * 1.35;
+          const alpha = Math.sin(progress * Math.PI);
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(s.spin);
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.fillStyle = s.color;
+
+          if (s.isDot) {
+            ctx.beginPath();
+            ctx.arc(0, 0, s.size * 0.22 * scale, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const r = s.size * scale;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r * 0.78, r * 0.55);
+            ctx.lineTo(-r * 0.65, r * 0.72);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
         }
-
-        const progress = s.dist / maxDist;
-        const x = cx + Math.cos(s.angle) * s.dist;
-        const y = cy + Math.sin(s.angle) * s.dist;
-        const scale = 0.35 + progress * 1.35;
-        const alpha = Math.sin(progress * Math.PI);
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(s.spin);
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        ctx.fillStyle = s.color;
-
-        if (s.isDot) {
-          ctx.beginPath();
-          ctx.arc(0, 0, s.size * 0.22 * scale, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          const r = s.size * scale;
-          ctx.beginPath();
-          ctx.moveTo(0, -r);
-          ctx.lineTo(r * 0.78, r * 0.55);
-          ctx.lineTo(-r * 0.65, r * 0.72);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
       }
 
       window.requestAnimationFrame(renderParticles);
