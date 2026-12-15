@@ -25,9 +25,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
+  let lastScrollY = window.scrollY;
+
   function handleHeaderScroll() {
     if (!siteHeader) return;
-    siteHeader.classList.toggle('is_scrolled', window.scrollY > 24);
+    const currentScrollY = window.scrollY;
+    const isMenuOpen = primaryNav && primaryNav.classList.contains('is_open');
+
+    siteHeader.classList.toggle('is_scrolled', currentScrollY > 24);
+
+    if (currentScrollY <= 80 || isMenuOpen) {
+      siteHeader.classList.remove('is_hidden');
+    } else if (currentScrollY > lastScrollY + 4) {
+      siteHeader.classList.add('is_hidden');
+    } else if (currentScrollY < lastScrollY - 4) {
+      siteHeader.classList.remove('is_hidden');
+    }
+
+    lastScrollY = currentScrollY;
   }
 
   function handleMenuToggle() {
