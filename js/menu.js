@@ -190,6 +190,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (productFilterForm) {
     productFilterForm.addEventListener('submit', handleProductFilterSubmit);
+
+    // 체크형 상품 조회: '전체' 체크박스 ↔ 개별 항목 양방향 연동
+    const checkboxGroups = productFilterForm.querySelectorAll('.checkbox_group');
+    checkboxGroups.forEach((group) => {
+      const allBox = group.querySelector('input[type="checkbox"][value="전체"]');
+      if (!allBox) return;
+      const itemBoxes = Array.from(group.querySelectorAll('input[type="checkbox"]')).filter((box) => box !== allBox);
+
+      if (allBox.checked) {
+        itemBoxes.forEach((box) => {
+          box.checked = true;
+        });
+      }
+
+      allBox.addEventListener('change', () => {
+        itemBoxes.forEach((box) => {
+          box.checked = allBox.checked;
+        });
+      });
+
+      itemBoxes.forEach((box) => {
+        box.addEventListener('change', () => {
+          allBox.checked = itemBoxes.every((item) => item.checked);
+        });
+      });
+    });
   }
   if (topBtn) {
     topBtn.addEventListener('click', handleScrollTop);
