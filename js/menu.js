@@ -132,29 +132,44 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (recommendedSection && recommendedStage && floatingCards.length > 0 && !prefersReducedMotion) {
+    const STAGE_CX = 960;
+    const STAGE_CY = 540;
+    const ORBIT_ASPECT = 1.92;
+    const ORBIT_SPEED = 0.0018;
+
     const cardStates = Array.from(floatingCards).map((el) => ({
       el,
       baseX: 0,
       baseY: 0,
+      relX: 0,
+      relY: 0,
+      orbitR: 0,
+      startAngle: 0,
+      orbitDeltaX: 0,
+      orbitDeltaY: 0,
       x: 0,
       y: 0,
       vx: 0,
-      vy: 0,
-      dirty: false
+      vy: 0
     }));
 
     function cacheCardBaseCenters() {
-      const stageRect = recommendedStage.getBoundingClientRect();
       cardStates.forEach((state) => {
         state.baseX = state.el.offsetLeft + state.el.offsetWidth * 0.5;
         state.baseY = state.el.offsetTop + state.el.offsetHeight * 0.5;
+        state.relX = state.baseX - STAGE_CX;
+        state.relY = state.baseY - STAGE_CY;
+        const nx = state.relX / ORBIT_ASPECT;
+        const ny = state.relY;
+        state.orbitR = Math.hypot(nx, ny);
+        state.startAngle = Math.atan2(ny, nx);
       });
-      return stageRect;
     }
 
     cacheCardBaseCenters();
     window.addEventListener('resize', cacheCardBaseCenters, { passive: true });
 
+    let orbitAngle = 0;
     let lastPointerX = null;
     let lastPointerY = null;
 
@@ -172,8 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       for (let i = 0; i < cardStates.length; i += 1) {
         const state = cardStates[i];
-        const cx = state.baseX + state.x;
-        const cy = state.baseY + state.y;
+        const cx = state.baseX + state.orbitDeltaX + state.x;
+        const cy = state.baseY + state.orbitDeltaY + state.y;
         const dx = cx - px;
         const dy = cy - py;
         const dist = Math.hypot(dx, dy);
@@ -189,7 +204,6 @@ document.addEventListener('DOMContentLoaded', () => {
             state.vx = (state.vx / speed) * 4.5;
             state.vy = (state.vy / speed) * 4.5;
           }
-          state.dirty = true;
         }
       }
     }
@@ -204,37 +218,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function animatePushedCards() {
       if (isSectionVisible) {
+        orbitAngle += ORBIT_SPEED;
         const spring = 0.0018;
         const damping = 0.955;
         const maxOffset = 220;
 
         for (let i = 0; i < cardStates.length; i += 1) {
           const state = cardStates[i];
-          if (!state.dirty) continue;
 
-          state.vx = (state.vx - state.x * spring) * damping;
-          state.vy = (state.vy - state.y * spring) * damping;
-          state.x += state.vx;
-          state.y += state.vy;
+          // 중앙 기준 타원 궤도 시계방향 공전 (카드 자체 각도는 유지)
+          const curAngle = state.startAngle + orbitAngle;
+          const orbitX = Math.cos(curAngle) * state.orbitR * ORBIT_ASPECT;
+          const orbitY = Math.sin(curAngle) * state.orbitR;
+          state.orbitDeltaX = orbitX - state.relX;
+          state.orbitDeltaY = orbitY - state.relY;
 
-          if (state.x > maxOffset) state.x = maxOffset;
-          if (state.x < -maxOffset) state.x = -maxOffset;
-          if (state.y > maxOffset) state.y = maxOffset;
-          if (state.y < -maxOffset) state.y = -maxOffset;
+          // 포인터 밀어내기 및 천천히 제자리(궤도) 복귀
+          if (state.x !== 0 || state.y !== 0 || state.vx !== 0 || state.vy !== 0) {
+            state.vx = (state.vx - state.x * spring) * damping;
+            state.vy = (state.vy - state.y * spring) * damping;
+            state.x += state.vx;
+            state.y += state.vy;
 
-          if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05 && Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
-            state.x = 0;
-            state.y = 0;
-            state.vx = 0;
-            state.vy = 0;
-            state.dirty = false;
-            state.el.style.transform = `translate3d(0px, 0px, var(--base-z)) rotateZ(var(--base-rot))`;
-            continue;
+            if (state.x > maxOffset) state.x = maxOffset;
+            if (state.x < -maxOffset) state.x = -maxOffset;
+            if (state.y > maxOffset) state.y = maxOffset;
+            if (state.y < -maxOffset) state.y = -maxOffset;
+
+            if (Math.abs(state.x) < 0.05 && Math.abs(state.vx) < 0.05 && Math.abs(state.y) < 0.05 && Math.abs(state.vy) < 0.05) {
+              state.x = 0;
+              state.y = 0;
+              state.vx = 0;
+              state.vy = 0;
+            }
           }
 
+          const totalX = (state.orbitDeltaX + state.x).toFixed(1);
+          const totalY = (state.orbitDeltaY + state.y).toFixed(1);
           const tiltX = (-state.y * 0.08).toFixed(2);
           const tiltY = (state.x * 0.08).toFixed(2);
-          state.el.style.transform = `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          state.el.style.transform = `translate3d(${totalX}px, ${totalY}px, var(--base-z)) rotateZ(var(--base-rot)) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
         }
       }
 

@@ -743,9 +743,9 @@ img {
 
 /* 상단 아치 3장 */
 .floating_card_01 {
-  left: 330px;
-  top: 148px;
-  --base-rot: -14deg;
+  left: 346px;
+  top: 157px;
+  --base-rot: -18deg;
   --base-z: 40px;
   --rx: 12deg;
   --ry: 15deg;
@@ -755,9 +755,9 @@ img {
 }
 
 .floating_card_02 {
-  left: 805px;
-  top: 96px;
-  --base-rot: 6deg;
+  left: 768px;
+  top: 92px;
+  --base-rot: 21deg;
   --base-z: 10px;
   --rx: 14deg;
   --ry: -6deg;
@@ -767,9 +767,9 @@ img {
 }
 
 .floating_card_03 {
-  left: 1275px;
-  top: 152px;
-  --base-rot: 13deg;
+  left: 1190px;
+  top: 200px;
+  --base-rot: -17deg;
   --base-z: 45px;
   --rx: 11deg;
   --ry: -15deg;
@@ -778,11 +778,11 @@ img {
   transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
-/* 좌우 대칭 사이드 2장 */
+/* 좌우 사이드 2장 */
 .floating_card_07 {
-  left: 130px;
-  top: 438px;
-  --base-rot: 80deg;
+  left: 97px;
+  top: 460px;
+  --base-rot: 77deg;
   --base-z: 25px;
   --rx: 8deg;
   --ry: 14deg;
@@ -792,9 +792,9 @@ img {
 }
 
 .floating_card_06 {
-  left: 1465px;
-  top: 438px;
-  --base-rot: 98deg;
+  left: 1442px;
+  top: 513px;
+  --base-rot: 108deg;
   --base-z: 30px;
   --rx: -8deg;
   --ry: -14deg;
@@ -803,11 +803,11 @@ img {
   transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
-/* 하단 아치 2장 */
+/* 하단 아치 3장 */
 .floating_card_04 {
-  left: 445px;
-  top: 735px;
-  --base-rot: 10deg;
+  left: 367px;
+  top: 751px;
+  --base-rot: 18deg;
   --base-z: 55px;
   --rx: -12deg;
   --ry: 14deg;
@@ -817,14 +817,26 @@ img {
 }
 
 .floating_card_05 {
-  left: 1130px;
-  top: 735px;
-  --base-rot: -9deg;
+  left: 745px;
+  top: 771px;
+  --base-rot: -5deg;
   --base-z: 20px;
   --rx: -12deg;
   --ry: -10deg;
   --float-dur: 6.6s;
   --float-delay: -0.9s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
+}
+
+.floating_card_08 {
+  left: 1105px;
+  top: 720px;
+  --base-rot: 80deg;
+  --base-z: 35px;
+  --rx: -10deg;
+  --ry: -12deg;
+  --float-dur: 6.3s;
+  --float-delay: -1.5s;
   transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
