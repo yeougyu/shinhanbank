@@ -22,14 +22,14 @@
         </a>
 
         <nav class="primary_nav" aria-label="주요 메뉴">
-          <a href="#community_initiatives_section" class="primary_nav_link">은행소개</a>
-          <a href="#recommend_section" class="primary_nav_link">예금·적금</a>
-          <a href="#recommended_products_section" class="primary_nav_link">카드</a>
-          <a href="#recommend_section" class="primary_nav_link">투자상품</a>
-          <a href="#product_search_insights_section" class="primary_nav_link">증권사</a>
-          <a href="#frequently_used_services_section" class="primary_nav_link">맴버쉽</a>
-          <a href="#news_section" class="primary_nav_link">채용</a>
-          <a href="#site_footer" class="primary_nav_link">고객센터</a>
+          <a href="#gnb_about" class="primary_nav_link" data-menu="about">은행소개</a>
+          <a href="#gnb_deposit" class="primary_nav_link" data-menu="deposit">예금·적금</a>
+          <a href="#gnb_card" class="primary_nav_link" data-menu="card">카드</a>
+          <a href="#gnb_invest" class="primary_nav_link" data-menu="invest">투자상품</a>
+          <a href="#gnb_securities" class="primary_nav_link" data-menu="securities">증권사</a>
+          <a href="#gnb_membership" class="primary_nav_link" data-menu="membership">맴버쉽</a>
+          <a href="#gnb_recruit" class="primary_nav_link" data-menu="recruit">채용</a>
+          <a href="#gnb_support" class="primary_nav_link" data-menu="support">고객센터</a>
         </nav>
 
         <div class="utility_actions">
@@ -49,6 +49,101 @@
               <img src="./assets/images/icon-menu.svg" alt="" width="30" height="30">
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- GNB 호버 하위 메뉴 패널 (671:1259) -->
+      <div id="gnb_dropdown" class="gnb_dropdown" aria-hidden="true">
+        <div class="gnb_dropdown_panel" data-panel="about">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/about/greeting.html">인사말</a></li>
+            <li><a href="./pages/about/profile.html">프로필</a></li>
+            <li><a href="./pages/about/ethics.html">윤리 경영</a></li>
+            <li><a href="./pages/about/location.html">오시는 길</a></li>
+          </ul>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="deposit">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/deposit/savings-deposit.html">예금 상품</a></li>
+            <li><a href="./pages/deposit/installment.html">적금 상품</a></li>
+            <li><a href="./pages/deposit/compare.html">상품 비교</a></li>
+            <li><a href="./pages/deposit/rates.html">금리 안내</a></li>
+          </ul>
+        </div>
+
+        <div class="gnb_dropdown_panel gnb_dropdown_panel_tall" data-panel="card">
+          <div class="gnb_sub_columns">
+            <ul class="gnb_sub_col">
+              <li class="gnb_sub_heading">카드 안내</li>
+              <li><a href="./pages/card/find.html">카드 찾기</a></li>
+              <li><a href="./pages/card/credit.html">신용카드</a></li>
+              <li><a href="./pages/card/check.html">체크카드</a></li>
+              <li><a href="./pages/card/premium.html">프리미엄 카드</a></li>
+              <li><a href="./pages/card/government.html">정부지원사업카드</a></li>
+              <li><a href="./pages/card/partner.html">제휴카드</a></li>
+              <li><a href="./pages/card/prepaid.html">선불전자지급수단·선불카드</a></li>
+            </ul>
+            <ul class="gnb_sub_col">
+              <li class="gnb_sub_heading">카드 서비스</li>
+              <li><a href="./pages/card/status.html">카드 발급상황 조회</a></li>
+              <li><a href="./pages/card/register.html">카드 사용 등록</a></li>
+              <li><a href="./pages/card/apply.html">카드 간편 신청</a></li>
+              <li><a href="./pages/card/gift.html">기프트카드</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="invest">
+          <div class="gnb_sub_columns">
+            <ul class="gnb_sub_col">
+              <li class="gnb_sub_heading">펀드</li>
+              <li><a href="./pages/invest/fund.html">펀드상품</a></li>
+              <li><a href="./pages/invest/mmf.html">MMF</a></li>
+              <li><a href="./pages/invest/profile.html">투자성향 분석 / 조회</a></li>
+            </ul>
+            <ul class="gnb_sub_col">
+              <li class="gnb_sub_heading">추천 펀드</li>
+              <li><a href="./pages/invest/monthly.html">이달의 펀드</a></li>
+              <li><a href="./pages/invest/best.html">BEST 펀드</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="securities">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/securities/info.html">증권사 안내</a></li>
+            <li><a href="./pages/securities/account.html">계좌 개설</a></li>
+            <li><a href="./pages/securities/trade.html">주식 거래</a></li>
+            <li><a href="./pages/securities/fees.html">수수료 안내</a></li>
+          </ul>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="membership">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/membership/info.html">멤버십 안내</a></li>
+            <li><a href="./pages/membership/grade.html">등급 안내</a></li>
+            <li><a href="./pages/membership/benefits.html">등급별 혜택</a></li>
+            <li><a href="./pages/membership/partner.html">제휴 혜택</a></li>
+          </ul>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="recruit">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/recruit/info.html">채용 안내</a></li>
+            <li><a href="./pages/recruit/openings.html">진행 중인 공고</a></li>
+            <li><a href="./pages/recruit/jobs.html">직무 소개</a></li>
+            <li><a href="./pages/recruit/contact.html">채용 문의</a></li>
+          </ul>
+        </div>
+
+        <div class="gnb_dropdown_panel" data-panel="support">
+          <ul class="gnb_sub_col">
+            <li><a href="./pages/support/faq.html">자주 묻는 질문</a></li>
+            <li><a href="./pages/support/consult.html">상담 안내</a></li>
+            <li><a href="./pages/support/guide.html">이용 안내</a></li>
+            <li><a href="./pages/support/notice.html">공지사항</a></li>
+          </ul>
         </div>
       </div>
     </header>
