@@ -585,14 +585,56 @@ img {
 }
 
 /* ==========================================================================
-   5. 은행에서 추천하는 상품 타이틀 배너 (645:1874)
+   5. 은행에서 추천하는 상품 타이틀 배너 (657:3363 · 3D 공간 연출)
    ========================================================================== */
 .recommended_products_section {
   position: relative;
   width: 100%;
   height: 1080px;
   overflow: hidden;
-  background: linear-gradient(180deg, rgb(247, 251, 253) 0%, rgb(232, 244, 248) 34.297%, rgb(246, 250, 253) 58.927%, rgb(232, 244, 248) 100%);
+  perspective: 1500px;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e4f0fb 26%, #d5e4f5 58%, #e2eef7 100%);
+}
+
+.recommended_3d_particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.recommended_center_glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 680px;
+  height: 680px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(196, 188, 255, 0.42) 24%,
+    rgba(165, 208, 255, 0.22) 52%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 1;
+  animation: glowPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
 }
 
 .recommended_stage {
@@ -601,18 +643,23 @@ img {
   height: 1080px;
   left: 50%;
   transform: translateX(-50%);
+  transform-style: preserve-3d;
+  z-index: 2;
+  will-change: transform;
 }
 
 .recommended_banner_title {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 90px);
   font-size: clamp(44px, 6.25vw, 120px);
   letter-spacing: -2.4px;
   color: #000000;
   white-space: nowrap;
-  z-index: 2;
+  z-index: 5;
+  text-shadow: 0 12px 36px rgba(255, 255, 255, 0.9), 0 0 24px rgba(173, 186, 255, 0.45);
+  pointer-events: none;
 }
 
 .recommended_banner_title .font_medium {
@@ -627,51 +674,178 @@ img {
   position: absolute;
   width: 324px;
   height: 204px;
-  z-index: 1;
-  transition: transform 0.35s ease;
+  z-index: 2;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.floating_card_inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 24px 48px rgba(32, 54, 112, 0.22),
+    0 6px 16px rgba(140, 120, 230, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, filter 0.45s ease;
+  animation: cardLevitate var(--float-dur, 6s) ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+}
+
+.floating_card_inner::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.48) 48%,
+    rgba(204, 185, 255, 0.28) 54%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: translateX(-75%) rotate(12deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.floating_card:hover {
+  z-index: 6;
+}
+
+.floating_card:hover .floating_card_inner {
+  transform: translateZ(95px) scale(1.09) rotateX(0deg) rotateY(0deg);
+  box-shadow:
+    0 36px 70px rgba(0, 70, 255, 0.26),
+    0 0 32px rgba(190, 175, 255, 0.55);
+  filter: blur(0px) brightness(1.04);
+}
+
+.floating_card:hover .floating_card_inner::after {
+  transform: translateX(75%) rotate(12deg);
 }
 
 .floating_card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 14px;
+}
+
+.floating_card_01 img,
+.floating_card_05 img {
+  transform: scale(1.14);
+}
+
+.floating_card_03 img {
+  transform: scale(1.12);
+}
+
+@keyframes cardLevitate {
+  0% {
+    transform: translate3d(0, -10px, 0) rotateX(var(--rx, 8deg)) rotateY(var(--ry, -12deg));
+  }
+  100% {
+    transform: translate3d(0, 12px, 28px) rotateX(calc(var(--rx, 8deg) * -0.6)) rotateY(calc(var(--ry, -12deg) * 0.6));
+  }
 }
 
 .floating_card_01 {
   left: 416px;
   top: 166px;
-  transform: rotate(-18deg);
+  --base-rot: -18deg;
+  --base-z: 50px;
+  --rx: 14deg;
+  --ry: 18deg;
+  --float-dur: 5.6s;
+  --float-delay: -0.6s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
 .floating_card_02 {
   left: 842px;
   top: 148px;
-  transform: rotate(21deg);
+  --base-rot: 21deg;
+  --base-z: -10px;
+  --rx: 16deg;
+  --ry: -8deg;
+  --float-dur: 6.4s;
+  --float-delay: -2.1s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
 .floating_card_03 {
   left: 1270px;
   top: 204px;
-  transform: rotate(-17deg);
+  --base-rot: -17deg;
+  --base-z: 65px;
+  --rx: 12deg;
+  --ry: -20deg;
+  --float-dur: 5.8s;
+  --float-delay: -1.4s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
 .floating_card_04 {
   left: 382px;
   top: 682px;
-  transform: rotate(18deg);
+  --base-rot: 18deg;
+  --base-z: 80px;
+  --rx: -14deg;
+  --ry: 20deg;
+  --float-dur: 6.1s;
+  --float-delay: -3.2s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
 .floating_card_05 {
   left: 816px;
   top: 757px;
-  transform: rotate(-5deg);
+  --base-rot: -5deg;
+  --base-z: 10px;
+  --rx: -16deg;
+  --ry: 6deg;
+  --float-dur: 6.8s;
+  --float-delay: -0.9s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
 }
 
 .floating_card_06 {
   left: 1212px;
-  top: 720px;
-  transform: rotate(108deg);
+  top: 763px;
+  --base-rot: 108deg;
+  --base-z: 55px;
+  --rx: -12deg;
+  --ry: -18deg;
+  --float-dur: 5.5s;
+  --float-delay: -2.6s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
+}
+
+.floating_card_07 {
+  left: 709px;
+  top: 460px;
+  --base-rot: 77deg;
+  --base-z: -70px;
+  --rx: 10deg;
+  --ry: 14deg;
+  --float-dur: 7.2s;
+  --float-delay: -1.8s;
+  transform: translate3d(0, 0, var(--base-z)) rotateZ(var(--base-rot));
+}
+
+.floating_card_07 .floating_card_inner {
+  filter: blur(0.6px) saturate(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recommended_center_glow,
+  .floating_card_inner {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
@@ -700,19 +874,33 @@ img {
 
 .product_row {
   height: 400px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 600px minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 180px;
+  column-gap: 48px;
 }
 
 .product_copy {
-  width: 550px;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
   color: #000000;
+}
+
+.product_row:nth-child(odd) .product_character {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.product_row:nth-child(even) .product_character {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .product_title {
@@ -1763,7 +1951,9 @@ img {
   .product_row {
     height: auto;
     padding: 40px 0;
+    display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 24px;
   }
 

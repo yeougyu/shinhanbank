@@ -138,114 +138,46 @@
         </ul>
       </section>
 
-      <!-- 4. 신한은행 새소식 (645:1825) -->
-      <section id="news_section" class="news_section" aria-labelledby="news_heading">
-        <div class="news_section_heading">
-          <p class="news_eyebrow">NEWS  NOW</p>
-          <h2 id="news_heading" class="news_title">신한은행 새소식</h2>
-        </div>
-
-        <div class="news_content">
-          <article class="featured_news_card">
-            <a href="#news_section" class="featured_news_link">
-              <div class="featured_image_wrap">
-                <img src="./assets/images/news-feature.png" alt="(중요안내) 안전한 금융거래를 위한 보안 강화안내" class="news_photo">
-                <span class="news_detail_badge news_detail_badge_lg">
-                  <span>자세히 보기</span>
-                  <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
-                </span>
-              </div>
-              <div class="featured_article_copy">
-                <div class="article_summary">
-                  <h3 class="featured_article_title">(중요안내) 안전한 금융거래를 위한 보안 강화안내</h3>
-                  <p class="featured_article_desc">안전한 금융서비스 이용을 위해 보안 관련 주요사항을 확인해 주세요.</p>
-                </div>
-                <time class="featured_article_date" datetime="2026-12-02">2026.12.02</time>
-              </div>
-            </a>
-          </article>
-
-          <ul class="news_list">
-            <li class="news_list_item">
-              <a href="#news_section" class="news_item_link">
-                <div class="news_thumb_wrap">
-                  <img src="./assets/images/news-thumb-01.png" alt="새로운 목돈 마련 적금 상품 출시" class="news_photo">
-                  <span class="news_detail_badge news_detail_badge_sm">
-                    <span>자세히 보기</span>
-                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
-                  </span>
-                </div>
-                <div class="news_item_copy">
-                  <div class="article_summary">
-                    <h3 class="news_item_title">새로운 목돈 마련 <br>적금 상품 출시</h3>
-                    <p class="news_item_desc">목표에 맞춰 저축할 수 있는 <br>신규 적금 상품을 만나보세요.</p>
-                  </div>
-                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
-                </div>
-              </a>
-            </li>
-
-            <li class="news_list_item">
-              <a href="#news_section" class="news_item_link">
-                <div class="news_thumb_wrap">
-                  <img src="./assets/images/news-thumb-02.png" alt="모바일 금융서비스 이용편의성 개선" class="news_photo">
-                  <span class="news_detail_badge news_detail_badge_sm">
-                    <span>자세히 보기</span>
-                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
-                  </span>
-                </div>
-                <div class="news_item_copy">
-                  <div class="article_summary">
-                    <h3 class="news_item_title">모바일 금융서비스<br>이용편의성 개선</h3>
-                    <p class="news_item_desc">더욱 편리해진 금융서비스 <br>이용 방법을 안내합니다.</p>
-                  </div>
-                  <time class="news_item_date" datetime="2026-11-28">2026.11.28</time>
-                </div>
-              </a>
-            </li>
-
-            <li class="news_list_item">
-              <a href="#news_section" class="news_item_link">
-                <div class="news_thumb_wrap">
-                  <img src="./assets/images/news-thumb-03.png" alt="신규 고객 대상 금융 혜택 이벤트" class="news_photo">
-                  <span class="news_detail_badge news_detail_badge_sm">
-                    <span>자세히 보기</span>
-                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
-                  </span>
-                </div>
-                <div class="news_item_copy">
-                  <div class="article_summary">
-                    <h3 class="news_item_title">신규 고객 대상 <br>금융 혜택 이벤트</h3>
-                    <p class="news_item_desc">다양한 혜택과 이벤트 내용을 <br>확인해 보세요.</p>
-                  </div>
-                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
-                </div>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- 5. 은행에서 추천하는 상품 타이틀 배너 (645:1874) -->
+      <!-- 4. 은행에서 추천하는 상품 타이틀 배너 (657:3363 · 3D 공간 효과) -->
       <section id="recommended_products_section" class="recommended_products_section" aria-labelledby="recommended_banner_title">
-        <div class="recommended_stage">
-          <div class="floating_card floating_card_01">
-            <img src="./assets/images/card-visual-01.png" alt="신한 추천 카드 1">
+        <canvas id="recommended_3d_particles" class="recommended_3d_particles" aria-hidden="true"></canvas>
+        <div class="recommended_center_glow" aria-hidden="true"></div>
+
+        <div id="recommended_stage" class="recommended_stage">
+          <div class="floating_card floating_card_01" data-depth="1.25">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-01.png" alt="신한 추천 카드 1">
+            </div>
           </div>
-          <div class="floating_card floating_card_02">
-            <img src="./assets/images/card-visual-02.png" alt="신한 추천 카드 2">
+          <div class="floating_card floating_card_02" data-depth="0.95">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-02.png" alt="신한 추천 카드 2">
+            </div>
           </div>
-          <div class="floating_card floating_card_03">
-            <img src="./assets/images/card-visual-03.png" alt="신한 추천 카드 3">
+          <div class="floating_card floating_card_03" data-depth="1.35">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-03.png" alt="신한 추천 카드 3">
+            </div>
           </div>
-          <div class="floating_card floating_card_04">
-            <img src="./assets/images/card-visual-04.png" alt="신한 추천 카드 4">
+          <div class="floating_card floating_card_04" data-depth="1.45">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-04.png" alt="신한 추천 카드 4">
+            </div>
           </div>
-          <div class="floating_card floating_card_05">
-            <img src="./assets/images/card-visual-05.png" alt="신한 추천 카드 5">
+          <div class="floating_card floating_card_05" data-depth="0.85">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-05.png" alt="신한 추천 카드 5">
+            </div>
           </div>
-          <div class="floating_card floating_card_06">
-            <img src="./assets/images/card-visual-06.png" alt="신한 추천 카드 6">
+          <div class="floating_card floating_card_06" data-depth="1.3">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-06.png" alt="신한 추천 카드 6">
+            </div>
+          </div>
+          <div class="floating_card floating_card_07" data-depth="0.6">
+            <div class="floating_card_inner">
+              <img src="./assets/images/card-visual-07.png" alt="신한 추천 카드 7">
+            </div>
           </div>
 
           <h2 id="recommended_banner_title" class="recommended_banner_title">
@@ -662,6 +594,94 @@
             <div class="service_divider"></div>
             <div class="service_label">공과금 납부</div>
           </a>
+        </div>
+      </section>
+
+      <!-- 9. 신한은행 새소식 (657:3706) -->
+      <section id="news_section" class="news_section" aria-labelledby="news_heading">
+        <div class="news_section_heading">
+          <p class="news_eyebrow">NEWS  NOW</p>
+          <h2 id="news_heading" class="news_title">신한은행 새소식</h2>
+        </div>
+
+        <div class="news_content">
+          <article class="featured_news_card">
+            <a href="#news_section" class="featured_news_link">
+              <div class="featured_image_wrap">
+                <img src="./assets/images/news-feature.png" alt="(중요안내) 안전한 금융거래를 위한 보안 강화안내" class="news_photo">
+                <span class="news_detail_badge news_detail_badge_lg">
+                  <span>자세히 보기</span>
+                  <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                </span>
+              </div>
+              <div class="featured_article_copy">
+                <div class="article_summary">
+                  <h3 class="featured_article_title">(중요안내) 안전한 금융거래를 위한 보안 강화안내</h3>
+                  <p class="featured_article_desc">안전한 금융서비스 이용을 위해 보안 관련 주요사항을 확인해 주세요.</p>
+                </div>
+                <time class="featured_article_date" datetime="2026-12-02">2026.12.02</time>
+              </div>
+            </a>
+          </article>
+
+          <ul class="news_list">
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-01.png" alt="새로운 목돈 마련 적금 상품 출시" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">새로운 목돈 마련 <br>적금 상품 출시</h3>
+                    <p class="news_item_desc">목표에 맞춰 저축할 수 있는 <br>신규 적금 상품을 만나보세요.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
+                </div>
+              </a>
+            </li>
+
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-02.png" alt="모바일 금융서비스 이용편의성 개선" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">모바일 금융서비스<br>이용편의성 개선</h3>
+                    <p class="news_item_desc">더욱 편리해진 금융서비스 <br>이용 방법을 안내합니다.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-11-28">2026.11.28</time>
+                </div>
+              </a>
+            </li>
+
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-03.png" alt="신규 고객 대상 금융 혜택 이벤트" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">신규 고객 대상 <br>금융 혜택 이벤트</h3>
+                    <p class="news_item_desc">다양한 혜택과 이벤트 내용을 <br>확인해 보세요.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
+                </div>
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
     </main>
