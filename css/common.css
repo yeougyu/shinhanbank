@@ -1576,7 +1576,8 @@ img {
   padding: 0 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .savings_amount_input {
@@ -1586,11 +1587,15 @@ img {
   font-size: 16px;
   font-weight: 700;
   color: var(--clr-text-body);
-  text-align: center;
+  text-align: right;
   outline: none;
 }
 
-.amount_hint {
+.savings_amount_input::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.amount_unit {
   font-size: 16px;
   font-weight: 700;
   color: var(--clr-text-body);

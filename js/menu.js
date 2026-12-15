@@ -191,6 +191,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (productFilterForm) {
     productFilterForm.addEventListener('submit', handleProductFilterSubmit);
 
+    // 저축금액 숫자만 입력 및 천 단위 콤마 자동 포맷
+    const savingsAmountInput = document.getElementById('savings_amount');
+    if (savingsAmountInput) {
+      savingsAmountInput.addEventListener('input', () => {
+        const digitsOnly = savingsAmountInput.value.replace(/[^0-9]/g, '');
+        savingsAmountInput.value = digitsOnly ? Number(digitsOnly).toLocaleString('ko-KR') : '';
+      });
+    }
+
     // 체크형 상품 조회: '전체' 체크박스 ↔ 개별 항목 양방향 연동
     const checkboxGroups = productFilterForm.querySelectorAll('.checkbox_group');
     checkboxGroups.forEach((group) => {
