@@ -1,0 +1,1870 @@
+/* ==========================================================================
+   신한은행 리뉴얼 공통 스타일 (Figma 645:1680 기준)
+   ========================================================================== */
+
+:root {
+  --clr-ui-white: #ffffff;
+  --clr-primary-950: #16096c;
+  --clr-primary-200: #d3d5ff;
+  --clr-primary-100: #e7e8ff;
+  --clr-primary-50: #f2f3ff;
+  --clr-brand-blue: #0046ff;
+  --clr-gray-900: #111827;
+  --clr-gray-800: #1f2937;
+  --clr-gray-700: #374151;
+  --clr-gray-300: #d1d5db;
+  --clr-gray-200: #e5e7eb;
+  --clr-gray-100: #f3f4f6;
+  --clr-gray-50: #f9fafb;
+  --clr-text-body: #000000cc;
+  --clr-border-default: #00000029;
+  --clr-border-weak: #00000014;
+  --font-main: 'SUIT Variable', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sub: 'Noto Sans KR', 'SUIT Variable', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--clr-text-body);
+  background-color: var(--clr-ui-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.desktop_home {
+  width: 100%;
+  min-width: 320px;
+  position: relative;
+}
+
+/* ==========================================================================
+   1. 헤더 (645:1681)
+   ========================================================================== */
+.site_header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(13.6px);
+  -webkit-backdrop-filter: blur(13.6px);
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.site_header.is_scrolled {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+}
+
+.header_main_row {
+  width: min(1600px, calc(100% - 48px));
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.brand_logo {
+  width: 200px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.brand_logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.primary_nav {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  height: 88px;
+}
+
+.primary_nav_link {
+  font-size: 22px;
+  font-weight: 500;
+  color: #222222;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.primary_nav_link:hover,
+.primary_nav_link.is_active {
+  color: var(--clr-brand-blue);
+}
+
+.utility_actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.utility_btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.search_and_menu {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.icon_btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   2. 히어로 (645:1733)
+   ========================================================================== */
+.hero_section {
+  position: relative;
+  width: 100%;
+  height: 1080px;
+  padding-top: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+}
+
+.hero_bg_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.hero_panel {
+  position: relative;
+  z-index: 1;
+  width: min(1920px, 100%);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.hero_copy_wrap {
+  position: absolute;
+  left: 241px;
+  top: 173px;
+  color: #121310;
+}
+
+.hero_title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  margin-bottom: 42px;
+}
+
+.hero_title_line1 {
+  font-size: 70px;
+  font-weight: 600;
+}
+
+.hero_title_line2 {
+  font-size: 83px;
+  font-weight: 600;
+}
+
+.hero_title_line2 strong {
+  font-weight: 800;
+}
+
+.hero_desc {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin-left: 2px;
+  margin-bottom: 124px;
+}
+
+.hero_desc strong {
+  font-weight: 600;
+}
+
+.hero_tag_list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-left: 2px;
+  padding: 5px 9px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.45px;
+  color: #121310;
+  backdrop-filter: blur(3.35px);
+  -webkit-backdrop-filter: blur(3.35px);
+}
+
+/* ==========================================================================
+   3. 글로벌·ESG 배너 (645:1800)
+   ========================================================================== */
+.community_initiatives_section {
+  position: relative;
+  width: 100%;
+  min-height: 750px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f6fafd 0%, #deeff6 50%, #f6fafd 100%);
+}
+
+.rotating_ornament {
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  pointer-events: none;
+  opacity: 0.72;
+  animation: spinSlow 36s linear infinite;
+}
+
+.ornament_left {
+  left: -210px;
+  bottom: -170px;
+}
+
+.ornament_right {
+  right: -210px;
+  top: -170px;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.initiative_card_list {
+  position: relative;
+  z-index: 1;
+  width: min(1600px, calc(100% - 48px));
+  padding: 60px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.initiative_card {
+  display: flex;
+  flex-direction: column;
+  gap: 46px;
+  padding: 60px 80px;
+}
+
+.initiative_card_inclusive {
+  border-left: 1px solid #666666;
+}
+
+.initiative_card_copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #000000;
+}
+
+.initiative_sub {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.66px;
+  white-space: pre-wrap;
+}
+
+.initiative_title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.initiative_card_media {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.initiative_image_box {
+  width: 100%;
+  max-width: 640px;
+  height: 200px;
+  overflow: hidden;
+  position: relative;
+}
+
+.initiative_image_box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover_zoom:hover img {
+  transform: scale(1.05);
+}
+
+.hover_rightward img {
+  transform-origin: left center;
+}
+
+.hover_rightward:hover img {
+  transform: scale(1.05);
+}
+
+.initiative_tag_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 20px;
+  font-weight: 200;
+  color: #000000;
+}
+
+/* ==========================================================================
+   4. 신한은행 새소식 (645:1825)
+   ========================================================================== */
+.news_section {
+  width: 100%;
+  min-height: 1080px;
+  padding: 20px 24px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+  background: linear-gradient(180deg, #f6fafd 0%, #e8f4f8 50%, #f6fafd 90.865%);
+}
+
+.news_section_heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: #000000;
+}
+
+.news_eyebrow {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.66px;
+  white-space: pre;
+}
+
+.news_title {
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.news_content {
+  width: min(1498px, 100%);
+  padding: 0 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 120px;
+}
+
+.featured_news_card {
+  width: 624px;
+  flex-shrink: 0;
+}
+
+.featured_image_wrap {
+  width: 600px;
+  height: 500px;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.news_photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.featured_news_link:hover .news_photo,
+.news_item_link:hover .news_photo {
+  transform: scale(1.04);
+}
+
+.news_detail_badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid #000000;
+  border-radius: 999px;
+  color: #1b1b1b;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.news_detail_badge_lg {
+  height: 45px;
+  padding: 11px 16px;
+  font-size: 26px;
+}
+
+.news_detail_badge_sm {
+  right: 10px;
+  bottom: 6px;
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 18px;
+}
+
+.featured_news_link:hover .news_detail_badge,
+.news_item_link:hover .news_detail_badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.featured_article_copy {
+  width: 600px;
+  padding: 50px 0 50px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.article_summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.featured_article_title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -0.6px;
+}
+
+.featured_article_desc {
+  font-size: 20px;
+  font-weight: 400;
+  color: #444444;
+  letter-spacing: -0.6px;
+}
+
+.featured_article_date {
+  font-size: 19px;
+  font-weight: 500;
+  color: #000000;
+}
+
+.news_list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.news_list_item {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d5e4ed;
+}
+
+.news_list_item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.news_item_link {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.news_thumb_wrap {
+  width: 470px;
+  height: 172px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.news_item_copy {
+  flex: 1;
+  padding: 16px 0 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.news_item_title {
+  font-size: 30px;
+  font-weight: 600;
+  color: #111111;
+  letter-spacing: -0.6px;
+  line-height: 1.25;
+}
+
+.news_item_desc {
+  font-size: 21px;
+  font-weight: 400;
+  color: #444444;
+  letter-spacing: -0.63px;
+  line-height: 1.35;
+}
+
+.news_item_date {
+  font-size: 16px;
+  font-weight: 500;
+  color: #000000;
+}
+
+/* ==========================================================================
+   5. 은행에서 추천하는 상품 타이틀 배너 (645:1874)
+   ========================================================================== */
+.recommended_products_section {
+  position: relative;
+  width: 100%;
+  height: 1080px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(247, 251, 253) 0%, rgb(232, 244, 248) 34.297%, rgb(246, 250, 253) 58.927%, rgb(232, 244, 248) 100%);
+}
+
+.recommended_stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.recommended_banner_title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(44px, 6.25vw, 120px);
+  letter-spacing: -2.4px;
+  color: #000000;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.recommended_banner_title .font_medium {
+  font-weight: 500;
+}
+
+.recommended_banner_title strong {
+  font-weight: 800;
+}
+
+.floating_card {
+  position: absolute;
+  width: 324px;
+  height: 204px;
+  z-index: 1;
+  transition: transform 0.35s ease;
+}
+
+.floating_card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.floating_card_01 {
+  left: 416px;
+  top: 166px;
+  transform: rotate(-18deg);
+}
+
+.floating_card_02 {
+  left: 842px;
+  top: 148px;
+  transform: rotate(21deg);
+}
+
+.floating_card_03 {
+  left: 1270px;
+  top: 204px;
+  transform: rotate(-17deg);
+}
+
+.floating_card_04 {
+  left: 382px;
+  top: 682px;
+  transform: rotate(18deg);
+}
+
+.floating_card_05 {
+  left: 816px;
+  top: 757px;
+  transform: rotate(-5deg);
+}
+
+.floating_card_06 {
+  left: 1212px;
+  top: 720px;
+  transform: rotate(108deg);
+}
+
+/* ==========================================================================
+   6. 추천 상품 캐릭터 리스트 (645:1882)
+   ========================================================================== */
+.recommend_section {
+  width: 100%;
+  min-height: 3000px;
+  padding: 40px 24px 82px;
+  background: linear-gradient(180deg, rgb(232, 244, 248) 0%, rgb(247, 251, 253) 34.297%, rgb(232, 244, 248) 58.927%, rgb(246, 250, 253) 100%);
+}
+
+.product_list_container {
+  width: min(1600px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product_list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.product_row {
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 180px;
+}
+
+.product_copy {
+  width: 550px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: #000000;
+}
+
+.product_title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.product_subtitle {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.product_desc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.product_desc strong {
+  font-weight: 700;
+}
+
+.product_character {
+  width: 300px;
+  height: 360px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product_character.char_sol {
+  height: 385px;
+}
+
+.product_character.char_wide {
+  width: 380px;
+}
+
+.product_character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.recommend_more_btn {
+  display: block;
+  width: 380px;
+  height: 360px;
+  margin-top: 118px;
+  transition: transform 0.25s ease;
+}
+
+.recommend_more_btn:hover {
+  transform: translateY(-6px);
+}
+
+.recommend_more_btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   7. 상품 검색 및 관심도 인사이트 (645:1946)
+   ========================================================================== */
+.product_search_insights_section {
+  position: relative;
+  width: 100%;
+  min-height: 1080px;
+  padding-bottom: 100px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.insights_bg_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.quick_search_form {
+  position: relative;
+  z-index: 1;
+  width: min(1500px, calc(100% - 48px));
+  height: 100px;
+  padding: 8px 62px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick_field {
+  flex: 1;
+  height: 100%;
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.quick_field_icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: #d9d9d9;
+  flex-shrink: 0;
+}
+
+.quick_field_copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quick_field_label {
+  font-size: 16px;
+  font-weight: 400;
+  color: #777777;
+}
+
+.quick_field_input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--clr-text-body);
+  outline: none;
+}
+
+.quick_field_input::placeholder {
+  color: var(--clr-text-body);
+  opacity: 1;
+}
+
+.quick_search_button {
+  width: 170px;
+  height: 100%;
+  background: var(--clr-brand-blue);
+  border-radius: 6px;
+  font-family: var(--font-sub);
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: filter 0.2s ease;
+}
+
+.quick_search_button:hover {
+  filter: brightness(0.92);
+}
+
+.insights_panels_wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1340px, calc(100% - 48px));
+  margin-top: 89px;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.insights_panel {
+  width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 37px;
+}
+
+.insights_panel_title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--clr-text-body);
+  text-align: center;
+}
+
+.insights_card {
+  width: 100%;
+  height: 640px;
+  background: var(--clr-ui-white);
+  border: 0.8px solid var(--clr-border-weak);
+  border-radius: 19.2px;
+  overflow: hidden;
+}
+
+.interest_chart_card {
+  display: flex;
+  flex-direction: column;
+}
+
+.bubble_chart {
+  position: relative;
+  width: 100%;
+  height: 423px;
+  background: #ffffff;
+}
+
+.chart_bubble {
+  position: absolute;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bubble_savings {
+  width: 207.2px;
+  height: 207.2px;
+  left: 77.6px;
+  top: 56.2px;
+  background: #0046ff;
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.bubble_deposit {
+  width: 139.2px;
+  height: 139.2px;
+  left: 313.6px;
+  top: 246.6px;
+  background: #0046ff;
+  color: #ffffff;
+  font-size: 20.8px;
+  font-weight: 600;
+}
+
+.bubble_fund {
+  width: 84.8px;
+  height: 84.8px;
+  left: 313.6px;
+  top: 161.8px;
+  background: #e0f0f5;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bubble_loan {
+  width: 48px;
+  height: 48px;
+  left: 208.8px;
+  top: 263.4px;
+  background: #e0f0f5;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bubble_fx {
+  width: 30.4px;
+  height: 30.4px;
+  left: 229.6px;
+  top: 313.8px;
+  background: #ebf6f9;
+  color: #000000;
+  font-size: 11.2px;
+  font-weight: 400;
+}
+
+.chart_legend {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.chart_legend_list {
+  width: 292px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  row-gap: 27px;
+  column-gap: 48px;
+}
+
+.legend_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text-body);
+  white-space: pre;
+}
+
+.trending_products_card {
+  padding: 19px 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trending_products_content {
+  width: 459.2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.product_category_tabs {
+  display: flex;
+  align-items: center;
+  gap: 8.8px;
+}
+
+.category_tab {
+  width: 48px;
+  height: 32px;
+  border-radius: 24px;
+  background: #f9fafb;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--clr-text-body);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.category_tab.is_active {
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+}
+
+.trending_product_list {
+  width: 100%;
+  min-height: 496px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.trending_product_item {
+  height: 149px;
+  background: #ffffff;
+  border: 0.8px solid var(--clr-border-weak);
+  border-radius: 19.2px;
+  padding: 8px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.trending_product_item.is_hidden {
+  display: none;
+}
+
+.trending_tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category_tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 32px;
+  border-radius: 24px;
+  background: #f9fafb;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.feature_tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 32px;
+  border-radius: 24px;
+  background: #e0f0f5;
+  font-size: 10px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.trending_item_mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trending_product_name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.rate_badge {
+  width: 70px;
+  height: 70px;
+  border-radius: 999px;
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.trending_product_desc {
+  font-size: 15px;
+  font-weight: 500;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   8. 체크형 상품 조회 (645:2043)
+   ========================================================================== */
+.product_finder_section {
+  width: 100%;
+  min-height: 1080px;
+  padding: 105px 24px;
+  background: #f3f9fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product_finder_content {
+  width: min(1330px, 100%);
+  min-height: 870px;
+  background: #ffffff;
+  padding: 39px 15px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.finder_title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: #000000;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.finder_subtitle {
+  font-size: 20px;
+  font-weight: 500;
+  color: #000000;
+  margin-bottom: 18px;
+}
+
+.product_type_tabs {
+  width: min(1300px, 100%);
+  height: 100px;
+  padding: 20px 50px;
+  background: #e0f0f5;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 13px;
+}
+
+.finder_tab {
+  flex: 1;
+  max-width: 200px;
+  height: 59px;
+  border-radius: 20px;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  color: #000000;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.finder_tab.is_active {
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+}
+
+.product_filter_form {
+  width: min(1043px, 100%);
+  display: flex;
+  align-items: stretch;
+  gap: 49px;
+}
+
+.filter_labels {
+  width: 194px;
+  flex-shrink: 0;
+  background: #f7fbfd;
+  border-radius: 8px;
+  padding: 22px 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.filter_label_cell {
+  height: 30px;
+  background: #daedf1;
+  font-size: 16px;
+  font-weight: 500;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.filter_label_cell.has_help strong {
+  font-weight: 700;
+}
+
+.filter_options_box {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid var(--clr-border-default);
+  border-radius: 24px;
+  padding: 15px 40px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter_row {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+.filter_row_divider {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.savings_amount_input_wrap {
+  width: 100%;
+  height: 40px;
+  background: #e0f0f5;
+  border-radius: 8px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.savings_amount_input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text-body);
+  text-align: center;
+  outline: none;
+}
+
+.amount_hint {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text-body);
+  white-space: nowrap;
+}
+
+.savings_period_options {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+.period_btn {
+  height: 31px;
+  background: #f9fafb;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text-body);
+  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.period_btn.is_active {
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+}
+
+.checkbox_group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 21px;
+  padding: 6px 0;
+}
+
+.custom_checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #000000;
+  cursor: pointer;
+}
+
+.custom_checkbox input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.checkbox_box {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--clr-brand-blue);
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.custom_checkbox input:checked + .checkbox_box {
+  background: var(--clr-brand-blue);
+}
+
+.custom_checkbox input:checked + .checkbox_box::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+
+.region_select {
+  width: 132px;
+  height: 30px;
+  background: var(--clr-gray-50);
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text-body);
+}
+
+.search_products_button {
+  width: 100%;
+  height: 50px;
+  margin-top: 14px;
+  background: var(--clr-brand-blue);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #ffffff;
+  transition: filter 0.2s ease;
+}
+
+.search_products_button:hover {
+  filter: brightness(0.92);
+}
+
+/* ==========================================================================
+   9. 자주 찾는 서비스 (645:2176)
+   ========================================================================== */
+.frequently_used_services_section {
+  width: 100%;
+  min-height: 1100px;
+  padding: 84px 24px 98px;
+  background: linear-gradient(180deg, #e1f0f5 0%, #f6fbfd 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 57px;
+}
+
+.services_title {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.88px;
+  color: var(--clr-gray-900);
+}
+
+.services_bento_grid {
+  width: min(1300px, 100%);
+  display: grid;
+  grid-template-columns: 339px 325px 257px 331px;
+  grid-template-rows: 260px 260px 260px;
+  gap: 16px;
+  justify-content: center;
+}
+
+.service_card {
+  background: var(--clr-ui-white);
+  border: 1px solid var(--clr-border-weak);
+  border-radius: 24px;
+  padding: 10px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.service_card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+}
+
+.service_card_account {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+}
+
+.service_card_transfer {
+  grid-column: 2 / 4;
+  grid-row: 1 / 2;
+}
+
+.service_card_auto {
+  grid-column: 4 / 5;
+  grid-row: 1 / 2;
+}
+
+.service_card_cert {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+}
+
+.service_card_fx {
+  grid-column: 3 / 5;
+  grid-row: 2 / 3;
+}
+
+.service_card_tuition {
+  grid-column: 1 / 3;
+  grid-row: 3 / 4;
+}
+
+.service_card_utility {
+  grid-column: 3 / 5;
+  grid-row: 3 / 4;
+}
+
+.service_thumb {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 20px;
+  background: var(--clr-primary-50);
+  overflow: hidden;
+  position: relative;
+}
+
+.service_thumb img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.service_overlay_icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+}
+
+.service_divider {
+  width: 100%;
+  height: 1px;
+  background: #e5e7eb;
+  margin-top: 8px;
+}
+
+.service_label {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sub);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--clr-text-body);
+}
+
+/* ==========================================================================
+   10. 푸터 (645:2216)
+   ========================================================================== */
+.site_footer {
+  width: 100%;
+  min-height: 284px;
+  background: #1b2d4b;
+  color: var(--clr-gray-200);
+  font-family: var(--font-sub);
+  padding: 28px 24px 20px;
+}
+
+.footer_inner {
+  width: min(1576px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.footer_links_row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.footer_policy_links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 57px;
+  font-size: 15px;
+}
+
+.footer_policy_links .is_bold {
+  font-weight: 700;
+}
+
+.footer_policy_links .is_medium {
+  font-weight: 500;
+}
+
+.top_btn {
+  width: 49px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--clr-gray-800);
+  color: var(--clr-gray-200);
+  font-size: 32px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.top_btn:hover {
+  background: var(--clr-brand-blue);
+}
+
+.footer_contact_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  font-size: 21px;
+}
+
+.contact_tel {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.footer_bottom_row {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.footer_sns_certs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.footer_sns_list,
+.footer_certs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.footer_vbar {
+  width: 2px;
+  height: 36px;
+  background: var(--clr-gray-50);
+}
+
+.cert_logo_box {
+  width: 52px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--clr-primary-100);
+}
+
+.cert_nav_btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--clr-gray-200);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.family_sites {
+  display: flex;
+  gap: 10px;
+}
+
+.family_select_btn {
+  width: 230px;
+  height: 62px;
+  padding: 0 24px 0 32px;
+  border-radius: 10px;
+  background: var(--clr-gray-800);
+  border: 1px solid var(--clr-border-weak);
+  color: var(--clr-gray-200);
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.select_caret {
+  font-size: 22px;
+  white-space: pre;
+}
+
+/* 토스트 알림 */
+.status_toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.92);
+  color: #ffffff;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================================================
+   반응형 보완 (노트북 / 태블릿 / 모바일)
+   ========================================================================== */
+@media (max-width: 1440px) {
+  .primary_nav {
+    gap: 32px;
+  }
+
+  .primary_nav_link {
+    font-size: 18px;
+  }
+
+  .hero_copy_wrap {
+    left: 100px;
+  }
+
+  .news_content {
+    gap: 48px;
+  }
+
+  .featured_news_card,
+  .featured_image_wrap,
+  .featured_article_copy {
+    width: 480px;
+  }
+
+  .news_thumb_wrap {
+    width: 300px;
+  }
+
+  .services_bento_grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .primary_nav {
+    display: none;
+  }
+
+  .primary_nav.is_open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 100px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    padding: 24px;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .initiative_card_list {
+    grid-template-columns: 1fr;
+  }
+
+  .initiative_card_inclusive {
+    border-left: 0;
+    border-top: 1px solid #666666;
+  }
+
+  .news_content {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .featured_news_card,
+  .featured_image_wrap,
+  .featured_article_copy,
+  .news_list {
+    width: 100%;
+  }
+
+  .product_row {
+    height: auto;
+    padding: 40px 0;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .quick_search_form {
+    height: auto;
+    padding: 16px;
+    flex-direction: column;
+  }
+
+  .quick_field,
+  .quick_search_button {
+    width: 100%;
+    height: 72px;
+  }
+
+  .insights_panels_wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .insights_panel {
+    width: min(540px, 100%);
+  }
+
+  .product_type_tabs {
+    height: auto;
+    padding: 16px;
+    flex-wrap: wrap;
+    border-radius: 20px;
+  }
+
+  .product_filter_form {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .filter_labels {
+    display: none;
+  }
+
+  .services_bento_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .service_card {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    height: 260px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero_copy_wrap {
+    left: 24px;
+    right: 24px;
+    top: 120px;
+  }
+
+  .hero_title_line1 {
+    font-size: 40px;
+  }
+
+  .hero_title_line2 {
+    font-size: 48px;
+  }
+
+  .hero_desc {
+    font-size: 18px;
+    margin-bottom: 48px;
+  }
+
+  .initiative_card {
+    padding: 36px 20px;
+  }
+
+  .initiative_title {
+    font-size: 32px;
+  }
+
+  .news_item_link {
+    flex-direction: column;
+  }
+
+  .news_thumb_wrap {
+    width: 100%;
+  }
+
+  .recommended_banner_title {
+    font-size: 48px;
+  }
+
+  .product_copy {
+    width: 100%;
+  }
+
+  .product_desc {
+    font-size: 18px;
+  }
+
+  .services_bento_grid {
+    grid-template-columns: 1fr;
+  }
+}

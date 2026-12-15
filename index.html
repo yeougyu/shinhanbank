@@ -1,11 +1,732 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shinhanbank</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>신한은행</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="./css/common.css">
+  <script src="./js/menu.js" defer></script>
 </head>
 <body>
-    
+  <div id="desktop_home" class="desktop_home">
+    <!-- 1. 헤더 (645:1681) -->
+    <header id="site_header" class="site_header">
+      <div class="header_main_row">
+        <a href="#hero_section" class="brand_logo" aria-label="신한은행 홈">
+          <img src="./assets/images/logo-shinhan.png" alt="신한은행 로고">
+        </a>
+
+        <nav class="primary_nav" aria-label="주요 메뉴">
+          <a href="#community_initiatives_section" class="primary_nav_link">은행소개</a>
+          <a href="#recommend_section" class="primary_nav_link">예금·적금</a>
+          <a href="#recommended_products_section" class="primary_nav_link">카드</a>
+          <a href="#recommend_section" class="primary_nav_link">투자상품</a>
+          <a href="#product_search_insights_section" class="primary_nav_link">증권사</a>
+          <a href="#frequently_used_services_section" class="primary_nav_link">맴버쉽</a>
+          <a href="#news_section" class="primary_nav_link">채용</a>
+          <a href="#site_footer" class="primary_nav_link">고객센터</a>
+        </nav>
+
+        <div class="utility_actions">
+          <button type="button" class="utility_btn login_action">
+            <img src="./assets/images/icon-login.svg" alt="" width="24" height="24">
+            <span>로그인</span>
+          </button>
+          <button type="button" class="utility_btn language_switcher">
+            <img src="./assets/images/icon-global.svg" alt="" width="24" height="24">
+            <span>EN</span>
+          </button>
+          <div class="search_and_menu">
+            <button type="button" class="icon_btn search_trigger" aria-label="검색">
+              <img src="./assets/images/icon-search.svg" alt="" width="30" height="30">
+            </button>
+            <button type="button" class="icon_btn menu_trigger" id="menu_trigger" aria-label="전체 메뉴" aria-expanded="false">
+              <img src="./assets/images/icon-menu.svg" alt="" width="30" height="30">
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 2. 히어로 (645:1733) -->
+      <section id="hero_section" class="hero_section" aria-label="신한은행 고객만족도 수상 안내">
+        <img src="./assets/images/hero-bg.png" alt="" class="hero_bg_img" aria-hidden="true">
+        <div class="hero_panel">
+          <div class="hero_copy_wrap">
+            <h1 class="hero_title">
+              <span class="hero_title_line1">고객만족도 9년 연속</span>
+              <span class="hero_title_line2"><strong>5관왕 </strong>수상</span>
+            </h1>
+            <p class="hero_desc">
+              고객의 말씀에 귀를 귀울이며, 더 쉽고 편안한<br>
+              서비스를 제공하는 <strong>금융동반자</strong>가 되겠습니다.
+            </p>
+            <div class="hero_tag_list" aria-label="수상 부문">
+              <span>#한국서비스품질지수</span>
+              <span>#한국산업의 고객만족도</span>
+              <span>#한국산업의서비스품질지수</span>
+              <span>#국가고객만족도</span>
+              <span>#고객이 가장추천하는 기업</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 글로벌·ESG 배너 (645:1800) -->
+      <section id="community_initiatives_section" class="community_initiatives_section" aria-label="신한은행 사회공헌 및 포용금융">
+        <div class="rotating_ornament ornament_left" aria-hidden="true">
+          <svg viewBox="0 0 560 560" width="560" height="560">
+            <defs>
+              <path id="circle_path_left" d="M 280, 280 m -220, 0 a 220,220 0 1,1 440,0 a 220,220 0 1,1 -440,0" />
+            </defs>
+            <text fill="#bbdaee" font-size="38" font-family="'SUIT Variable', sans-serif" letter-spacing="10">
+              <textPath href="#circle_path_left">Shinhan Bank · Global · Shinhan Bank · Global · </textPath>
+            </text>
+          </svg>
+        </div>
+        <div class="rotating_ornament ornament_right" aria-hidden="true">
+          <svg viewBox="0 0 560 560" width="560" height="560">
+            <defs>
+              <path id="circle_path_right" d="M 280, 280 m -220, 0 a 220,220 0 1,1 440,0 a 220,220 0 1,1 -440,0" />
+            </defs>
+            <text fill="#bbdaee" font-size="38" font-family="'SUIT Variable', sans-serif" letter-spacing="10">
+              <textPath href="#circle_path_right">Shinhan Bank · Global · Shinhan Bank · Global · </textPath>
+            </text>
+          </svg>
+        </div>
+
+        <ul class="initiative_card_list">
+          <li class="initiative_card initiative_card_sustainability">
+            <div class="initiative_card_copy">
+              <p class="initiative_sub">일상속 간단한 실천을 통해 지구를 지켜요</p>
+              <h2 class="initiative_title">신한이 지구를 지키는 습관!</h2>
+            </div>
+            <div class="initiative_card_media">
+              <div class="initiative_image_box hover_zoom">
+                <img src="./assets/images/banner-esg.png" alt="신한이 지구를 지키는 습관">
+              </div>
+              <div class="initiative_tag_list">
+                <span>#ESG</span>
+                <span>#다회용기</span>
+                <span>#함께해요</span>
+              </div>
+            </div>
+          </li>
+
+          <li class="initiative_card initiative_card_inclusive">
+            <div class="initiative_card_copy">
+              <p class="initiative_sub">어려울 때 일수록 고객에게 힘이 되는  포용,상생금융으로 함께하겠습니다.</p>
+              <h2 class="initiative_title">고객과 함께하는 포용 금융</h2>
+            </div>
+            <div class="initiative_card_media">
+              <div class="initiative_image_box hover_rightward">
+                <img src="./assets/images/banner-inclusive.png" alt="고객과 함께하는 포용 금융">
+              </div>
+              <div class="initiative_tag_list">
+                <span>#고객중심</span>
+                <span>#함께성장</span>
+                <span>#든든한 파트너</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. 신한은행 새소식 (645:1825) -->
+      <section id="news_section" class="news_section" aria-labelledby="news_heading">
+        <div class="news_section_heading">
+          <p class="news_eyebrow">NEWS  NOW</p>
+          <h2 id="news_heading" class="news_title">신한은행 새소식</h2>
+        </div>
+
+        <div class="news_content">
+          <article class="featured_news_card">
+            <a href="#news_section" class="featured_news_link">
+              <div class="featured_image_wrap">
+                <img src="./assets/images/news-feature.png" alt="(중요안내) 안전한 금융거래를 위한 보안 강화안내" class="news_photo">
+                <span class="news_detail_badge news_detail_badge_lg">
+                  <span>자세히 보기</span>
+                  <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                </span>
+              </div>
+              <div class="featured_article_copy">
+                <div class="article_summary">
+                  <h3 class="featured_article_title">(중요안내) 안전한 금융거래를 위한 보안 강화안내</h3>
+                  <p class="featured_article_desc">안전한 금융서비스 이용을 위해 보안 관련 주요사항을 확인해 주세요.</p>
+                </div>
+                <time class="featured_article_date" datetime="2026-12-02">2026.12.02</time>
+              </div>
+            </a>
+          </article>
+
+          <ul class="news_list">
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-01.png" alt="새로운 목돈 마련 적금 상품 출시" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">새로운 목돈 마련 <br>적금 상품 출시</h3>
+                    <p class="news_item_desc">목표에 맞춰 저축할 수 있는 <br>신규 적금 상품을 만나보세요.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
+                </div>
+              </a>
+            </li>
+
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-02.png" alt="모바일 금융서비스 이용편의성 개선" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">모바일 금융서비스<br>이용편의성 개선</h3>
+                    <p class="news_item_desc">더욱 편리해진 금융서비스 <br>이용 방법을 안내합니다.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-11-28">2026.11.28</time>
+                </div>
+              </a>
+            </li>
+
+            <li class="news_list_item">
+              <a href="#news_section" class="news_item_link">
+                <div class="news_thumb_wrap">
+                  <img src="./assets/images/news-thumb-03.png" alt="신규 고객 대상 금융 혜택 이벤트" class="news_photo">
+                  <span class="news_detail_badge news_detail_badge_sm">
+                    <span>자세히 보기</span>
+                    <img src="./assets/images/icon-arrow-news.svg" alt="" width="24" height="15">
+                  </span>
+                </div>
+                <div class="news_item_copy">
+                  <div class="article_summary">
+                    <h3 class="news_item_title">신규 고객 대상 <br>금융 혜택 이벤트</h3>
+                    <p class="news_item_desc">다양한 혜택과 이벤트 내용을 <br>확인해 보세요.</p>
+                  </div>
+                  <time class="news_item_date" datetime="2026-12-02">2026.12.02</time>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. 은행에서 추천하는 상품 타이틀 배너 (645:1874) -->
+      <section id="recommended_products_section" class="recommended_products_section" aria-labelledby="recommended_banner_title">
+        <div class="recommended_stage">
+          <div class="floating_card floating_card_01">
+            <img src="./assets/images/card-visual-01.png" alt="신한 추천 카드 1">
+          </div>
+          <div class="floating_card floating_card_02">
+            <img src="./assets/images/card-visual-02.png" alt="신한 추천 카드 2">
+          </div>
+          <div class="floating_card floating_card_03">
+            <img src="./assets/images/card-visual-03.png" alt="신한 추천 카드 3">
+          </div>
+          <div class="floating_card floating_card_04">
+            <img src="./assets/images/card-visual-04.png" alt="신한 추천 카드 4">
+          </div>
+          <div class="floating_card floating_card_05">
+            <img src="./assets/images/card-visual-05.png" alt="신한 추천 카드 5">
+          </div>
+          <div class="floating_card floating_card_06">
+            <img src="./assets/images/card-visual-06.png" alt="신한 추천 카드 6">
+          </div>
+
+          <h2 id="recommended_banner_title" class="recommended_banner_title">
+            <span class="font_medium">은행에서</span> <strong>추천하는 상품</strong>
+          </h2>
+        </div>
+      </section>
+
+      <!-- 6. 추천 상품 캐릭터 리스트 (645:1882) -->
+      <section id="recommend_section" class="recommend_section" aria-label="추천 금융상품 목록">
+        <div class="product_list_container">
+          <ul class="product_list">
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">신규 적금</h3>
+                <p class="product_subtitle">첫 거래 고객 우대금리 혜택</p>
+                <div class="product_desc">
+                  <p><strong>가입 기간:</strong> 6개월 ~ 최대 36개월</p>
+                  <p><strong>가입 금액:</strong> 월 1만 원 이상 자유 적립</p>
+                  <p><strong>우대 조건:</strong> 급여이체·카드실적 충족 시</p>
+                </div>
+              </div>
+              <div class="product_character char_sol">
+                <img src="./assets/images/char-sol.png" alt="신한 프렌즈 쏠 캐릭터">
+              </div>
+            </li>
+
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">신규 펀드</h3>
+                <p class="product_subtitle">내 투자 성향에 맞춘 펀드 추천</p>
+                <div class="product_desc">
+                  <p><strong>상품 구성:</strong> 안정형부터 수익추구형까지 다양한 선택</p>
+                  <p><strong>가입 금액:</strong> 월 1만 원부터 부담 없는 소액 적립</p>
+                  <p><strong>가입 혜택:</strong> 온라인 가입 시 판매수수료 우대</p>
+                </div>
+              </div>
+              <div class="product_character">
+                <img src="./assets/images/char-shoo.png" alt="신한 프렌즈 슈 캐릭터">
+              </div>
+            </li>
+
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">주택 청약</h3>
+                <p class="product_subtitle">내 집 마련의 첫걸음</p>
+                <div class="product_desc">
+                  <p><strong>가입 대상:</strong> 국내 거주 개인 누구나(전 금융기관 1계좌)</p>
+                  <p><strong>납입 금액:</strong> 월 2만 원 이상 50만 원 이하 자유 적립</p>
+                  <p><strong>주요 혜택:</strong> 청약 자격 부여 및 연말정산 소득공제</p>
+                </div>
+              </div>
+              <div class="product_character">
+                <img src="./assets/images/char-moli.png" alt="신한 프렌즈 몰리 캐릭터">
+              </div>
+            </li>
+
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">정부 지원 상품</h3>
+                <p class="product_subtitle">정부와 함께 키우는 자산 형성</p>
+                <div class="product_desc">
+                  <p><strong>가입 대상:</strong> 청년·서민·소상공인 등 조건 충족 고객</p>
+                  <p><strong>상품 구성:</strong> 정책형 우대 적금 및 저금리 지원 대출</p>
+                  <p><strong>주요 혜택:</strong> 이자 지원·비과세 등 실질적 금융 혜택</p>
+                </div>
+              </div>
+              <div class="product_character">
+                <img src="./assets/images/char-rino.png" alt="신한 프렌즈 리노 캐릭터">
+              </div>
+            </li>
+
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">자동차 대출</h3>
+                <p class="product_subtitle">내 차 마련의 시작</p>
+                <div class="product_desc">
+                  <p><strong>대출 대상:</strong> 신차·중고차 구매 및 타사 할부 전환 고객</p>
+                  <p><strong>대출 한도:</strong> 차량 가격 범위 내 최대 1억 원까지</p>
+                  <p><strong>주요 혜택:</strong> 영업점 방문 없는 비대면 간편 신청·우대금리</p>
+                </div>
+              </div>
+              <div class="product_character">
+                <img src="./assets/images/char-lululala.png" alt="신한 프렌즈 루루라라 캐릭터">
+              </div>
+            </li>
+
+            <li class="product_row">
+              <div class="product_copy">
+                <h3 class="product_title">연금 우대</h3>
+                <p class="product_subtitle">노후를 위한 맞춤형 연금 플랜</p>
+                <div class="product_desc">
+                  <p><strong>대출 대상:</strong> 연금 수급 고객 및 은퇴 준비 직장인</p>
+                  <p><strong>대출 한도:</strong> 연금우대 예·적금부터 개인·퇴직연금까지</p>
+                  <p><strong>주요 혜택:</strong> 우대금리 제공·세액공제 및 수수료 우대</p>
+                </div>
+              </div>
+              <div class="product_character char_wide">
+                <img src="./assets/images/char-laydoremi.png" alt="신한 프렌즈 레이와 도레미 캐릭터">
+              </div>
+            </li>
+          </ul>
+
+          <a href="#product_finder_section" class="recommend_more_btn" aria-label="추가 상품 보러가기">
+            <img src="./assets/images/char-pli.png" alt="추가 상품 보러가기 플리 캐릭터">
+          </a>
+        </div>
+      </section>
+
+      <!-- 7. 상품 검색 및 관심도 인사이트 (645:1946) -->
+      <section id="product_search_insights_section" class="product_search_insights_section" aria-label="금융상품 빠른 검색 및 관심도 현황">
+        <img src="./assets/images/myinterface-bg.png" alt="" class="insights_bg_img" aria-hidden="true">
+
+        <form id="quick_search_form" class="quick_search_form" aria-label="빠른 상품 검색">
+          <label class="quick_field">
+            <span class="quick_field_icon" aria-hidden="true"></span>
+            <span class="quick_field_copy">
+              <span class="quick_field_label">상품 유형</span>
+              <input type="text" name="product_type" class="quick_field_input" placeholder="Ex(예금·대출·펀드·투자·기타)">
+            </span>
+          </label>
+
+          <label class="quick_field">
+            <span class="quick_field_icon" aria-hidden="true"></span>
+            <span class="quick_field_copy">
+              <span class="quick_field_label">금융 목적</span>
+              <input type="text" name="financial_goal" class="quick_field_input" placeholder="Ex(저축·주택·생활·투자·기타)">
+            </span>
+          </label>
+
+          <label class="quick_field">
+            <span class="quick_field_icon" aria-hidden="true"></span>
+            <span class="quick_field_copy">
+              <span class="quick_field_label">가입 대상</span>
+              <input type="text" name="eligibility" class="quick_field_input" placeholder="Ex(청년·직장인·시니어·기타)">
+            </span>
+          </label>
+
+          <button type="submit" class="quick_search_button">검색</button>
+        </form>
+
+        <div class="insights_panels_wrap">
+          <div class="insights_panel">
+            <h2 class="insights_panel_title">상품별 관심도 비중</h2>
+            <div class="insights_card interest_chart_card">
+              <div class="bubble_chart" aria-label="상품별 관심도 버블 차트">
+                <div class="chart_bubble bubble_savings"><span>적금</span></div>
+                <div class="chart_bubble bubble_deposit"><span>예금</span></div>
+                <div class="chart_bubble bubble_fund"><span>펀드</span></div>
+                <div class="chart_bubble bubble_loan"><span>대출</span></div>
+                <div class="chart_bubble bubble_fx"><span>외환</span></div>
+              </div>
+              <div class="chart_legend">
+                <ul class="chart_legend_list">
+                  <li class="legend_item">
+                    <img src="./assets/images/chart-segment-01.svg" alt="" width="19" height="19">
+                    <span>적금 42%</span>
+                  </li>
+                  <li class="legend_item">
+                    <img src="./assets/images/chart-segment-02.svg" alt="" width="19" height="19">
+                    <span>예금 37%</span>
+                  </li>
+                  <li class="legend_item">
+                    <img src="./assets/images/chart-segment-03.svg" alt="" width="19" height="19">
+                    <span>펀드 14%</span>
+                  </li>
+                  <li class="legend_item">
+                    <img src="./assets/images/chart-segment-04.svg" alt="" width="19" height="19">
+                    <span>대출  6%</span>
+                  </li>
+                  <li class="legend_item">
+                    <img src="./assets/images/chart-segment-05.svg" alt="" width="19" height="19">
+                    <span>외환  1%</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="insights_panel">
+            <h2 class="insights_panel_title">최근 검색량이 많아진 상품</h2>
+            <div class="insights_card trending_products_card">
+              <div class="trending_products_content">
+                <div class="product_category_tabs" role="tablist" aria-label="인기 상품 분류">
+                  <button type="button" class="category_tab is_active" role="tab" aria-selected="true" data-category="all">전체</button>
+                  <button type="button" class="category_tab" role="tab" aria-selected="false" data-category="savings">적금</button>
+                  <button type="button" class="category_tab" role="tab" aria-selected="false" data-category="deposit">예금</button>
+                  <button type="button" class="category_tab" role="tab" aria-selected="false" data-category="fund">펀드</button>
+                  <button type="button" class="category_tab" role="tab" aria-selected="false" data-category="fx">외환</button>
+                  <button type="button" class="category_tab" role="tab" aria-selected="false" data-category="loan">대출</button>
+                </div>
+
+                <ul id="trending_product_list" class="trending_product_list">
+                  <li class="trending_product_item" data-category="deposit">
+                    <div class="trending_item_top">
+                      <div class="trending_tags">
+                        <span class="category_tag">예금</span>
+                        <span class="feature_tag">상품특성</span>
+                      </div>
+                    </div>
+                    <div class="trending_item_mid">
+                      <p class="trending_product_name">상품이름 : 신한 쏠편한 정기예금</p>
+                      <span class="rate_badge">연 4.2%</span>
+                    </div>
+                    <p class="trending_product_desc">상품설명 : 안정적인 목돈 마련을 위한 자유로운 가입금액의 정기예금</p>
+                  </li>
+
+                  <li class="trending_product_item" data-category="fund">
+                    <div class="trending_item_top">
+                      <div class="trending_tags">
+                        <span class="category_tag">펀드</span>
+                        <span class="feature_tag">고위험</span>
+                      </div>
+                    </div>
+                    <div class="trending_item_mid">
+                      <p class="trending_product_name">상품이름 : 신한 미국테크 성장 펀드</p>
+                      <span class="rate_badge">+7.56%</span>
+                    </div>
+                    <p class="trending_product_desc">상품설명 :기업에 투자하는 고위험·고수익 추구형 펀드</p>
+                  </li>
+
+                  <li class="trending_product_item" data-category="loan">
+                    <div class="trending_item_top">
+                      <div class="trending_tags">
+                        <span class="category_tag">대출</span>
+                        <span class="feature_tag">낮은이자</span>
+                        <span class="feature_tag">정부지원</span>
+                      </div>
+                    </div>
+                    <div class="trending_item_mid">
+                      <p class="trending_product_name">상품이름 : 신한 햇살론뱅크</p>
+                      <span class="rate_badge">연 3.5%</span>
+                    </div>
+                    <p class="trending_product_desc">상품설명 : 취약계층의 안정적인 금융생활을 지원하는 정책</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. 체크형 상품 조회 (645:2043) -->
+      <section id="product_finder_section" class="product_finder_section" aria-labelledby="finder_heading">
+        <div class="product_finder_content">
+          <h2 id="finder_heading" class="finder_title">내 상황에 맞게 체크해서 상품을 찾아보세요</h2>
+          <p class="finder_subtitle">체크항목을 선택해 검색해주세요</p>
+
+          <div class="product_type_tabs" role="tablist" aria-label="금융상품 유형">
+            <button type="button" class="finder_tab is_active" role="tab" aria-selected="true" data-type="정기예금">정기예금</button>
+            <button type="button" class="finder_tab" role="tab" aria-selected="false" data-type="적금">적금</button>
+            <button type="button" class="finder_tab" role="tab" aria-selected="false" data-type="주택담보대출">주택담보대출</button>
+            <button type="button" class="finder_tab" role="tab" aria-selected="false" data-type="전세자금대출">전세자금대출</button>
+            <button type="button" class="finder_tab" role="tab" aria-selected="false" data-type="개인신용대출">개인신용대출</button>
+          </div>
+
+          <form id="product_filter_form" class="product_filter_form">
+            <div class="filter_labels" aria-hidden="true">
+              <div class="filter_label_cell">저축금액</div>
+              <div class="filter_label_cell">저축 예정기간</div>
+              <div class="filter_label_cell">금융권역</div>
+              <div class="filter_label_cell has_help"><span>이자계산방식</span><strong>?</strong></div>
+              <div class="filter_label_cell">지역 선택</div>
+              <div class="filter_label_cell has_help"><span>가입대상</span><strong>?</strong></div>
+              <div class="filter_label_cell">가입방법</div>
+              <div class="filter_label_cell">우대조건</div>
+            </div>
+
+            <div class="filter_options_box">
+              <div class="filter_row filter_row_amount">
+                <div class="savings_amount_input_wrap">
+                  <input type="text" id="savings_amount" name="savings_amount" class="savings_amount_input" placeholder="EX)최대 1천만원" aria-label="저축금액 입력">
+                  <span class="amount_hint">ex) 100,000원</span>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_period">
+                <div class="savings_period_options" role="group" aria-label="저축 예정기간">
+                  <button type="button" class="period_btn is_active" data-period="1개월">1개월</button>
+                  <button type="button" class="period_btn" data-period="3개월">3개월</button>
+                  <button type="button" class="period_btn" data-period="6개월">6개월</button>
+                  <button type="button" class="period_btn" data-period="12개월">12개월</button>
+                  <button type="button" class="period_btn" data-period="24개월">24개월</button>
+                  <button type="button" class="period_btn" data-period="36개월">36개월</button>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_divider">
+                <div class="checkbox_group" role="group" aria-label="금융권역">
+                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="은행"><span class="checkbox_box"></span><span>은행</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="저축은행"><span class="checkbox_box"></span><span>저축은행</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="신협조합"><span class="checkbox_box"></span><span>신협조합</span></label>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_divider">
+                <div class="checkbox_group" role="group" aria-label="이자계산방식">
+                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="단리"><span class="checkbox_box"></span><span>단리</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="복리"><span class="checkbox_box"></span><span>복리</span></label>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_divider">
+                <div class="region_select_wrap">
+                  <select id="region_select" name="region" class="region_select" aria-label="지역 선택">
+                    <option value="">지역 선택</option>
+                    <option value="서울">서울</option>
+                    <option value="경기">경기</option>
+                    <option value="인천">인천</option>
+                    <option value="부산">부산</option>
+                    <option value="대구">대구</option>
+                    <option value="전국">전국</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_divider">
+                <div class="checkbox_group" role="group" aria-label="가입대상">
+                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="제한없음"><span class="checkbox_box"></span><span>제한없음</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="정책·우대지원"><span class="checkbox_box"></span><span>정책·우대지원</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="특정대상"><span class="checkbox_box"></span><span>특정대상</span></label>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_divider">
+                <div class="checkbox_group" role="group" aria-label="가입방법">
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전체"><span class="checkbox_box"></span><span>전체</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="영업점"><span class="checkbox_box"></span><span>영업점</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="인터넷"><span class="checkbox_box"></span><span>인터넷</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="스마트폰"><span class="checkbox_box"></span><span>스마트폰</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="모집인"><span class="checkbox_box"></span><span>모집인</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전화(텔레뱅킹)"><span class="checkbox_box"></span><span>전화(텔레뱅킹)</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="기타"><span class="checkbox_box"></span><span>기타</span></label>
+                </div>
+              </div>
+
+              <div class="filter_row filter_row_preferential">
+                <div class="checkbox_group" role="group" aria-label="우대조건">
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="비대면 가입"><span class="checkbox_box"></span><span>비대면 가입</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="재예치"><span class="checkbox_box"></span><span>재예치</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="주거래(급여,연금 이체 등)"><span class="checkbox_box"></span><span>주거래(급여,연금 이체 등)</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="첫거래"><span class="checkbox_box"></span><span>첫거래</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="연령"><span class="checkbox_box"></span><span>연령</span></label>
+                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="타상품가입·실적"><span class="checkbox_box"></span><span>타상품가입·실적</span></label>
+                </div>
+              </div>
+
+              <button type="submit" class="search_products_button">금융상품 검색</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 9. 자주 찾는 서비스 (645:2176) -->
+      <section id="frequently_used_services_section" class="frequently_used_services_section" aria-labelledby="services_heading">
+        <h2 id="services_heading" class="services_title">자주 찾는 서비스</h2>
+
+        <div class="services_bento_grid">
+          <a href="#frequently_used_services_section" class="service_card service_card_account">
+            <div class="service_thumb">
+              <img src="./assets/images/service-07.png" alt="계좌조회">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">계좌조회</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_transfer">
+            <div class="service_thumb">
+              <img src="./assets/images/service-06.png" alt="빠른이체">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">빠른이체</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_auto">
+            <div class="service_thumb">
+              <img src="./assets/images/service-05.png" alt="자동이체 관리">
+              <img src="./assets/images/icon-service-arrow.svg" alt="" class="service_overlay_icon" width="76" height="76">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">자동이체 관리</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_cert">
+            <div class="service_thumb">
+              <img src="./assets/images/service-03.png" alt="증명서 발급">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">증명서 발급</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_fx">
+            <div class="service_thumb">
+              <img src="./assets/images/service-04.png" alt="환율 조회 및 환전">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">환율 조회 및 환전</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_tuition">
+            <div class="service_thumb">
+              <img src="./assets/images/service-01.png" alt="대학 등록금">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">대학 등록금</div>
+          </a>
+
+          <a href="#frequently_used_services_section" class="service_card service_card_utility">
+            <div class="service_thumb">
+              <img src="./assets/images/service-02.png" alt="공과금 납부">
+            </div>
+            <div class="service_divider"></div>
+            <div class="service_label">공과금 납부</div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 10. 푸터 (645:2216) -->
+    <footer id="site_footer" class="site_footer">
+      <div class="footer_inner">
+        <div class="footer_links_row">
+          <nav class="footer_policy_links" aria-label="약관 및 정책">
+            <a href="#site_footer" class="is_bold">개인정보처리방침</a>
+            <a href="#site_footer" class="is_medium">신용정보활용체제</a>
+            <a href="#site_footer" class="is_bold">전자민원</a>
+            <a href="#site_footer">사고신고</a>
+            <a href="#site_footer">보호금융상품등록부</a>
+            <a href="#site_footer" class="is_bold">상품공시실</a>
+            <a href="#site_footer">영업점안내</a>
+            <a href="#site_footer" class="is_bold">상담신청</a>
+            <a href="#site_footer">웹접근성이용안내</a>
+            <a href="#site_footer" class="is_bold">위치기반서비스약관</a>
+          </nav>
+          <button type="button" id="top_btn" class="top_btn" aria-label="맨 위로 이동">↑</button>
+        </div>
+
+        <div class="footer_contact_row">
+          <span class="contact_label">고객센터</span>
+          <strong class="contact_tel">1599-8000</strong>
+          <span class="contact_hours">평일 09:00~18:00 (은행 휴무일 제외)</span>
+          <span class="contact_copy">© SHINHAN BANK. All rights reserved.</span>
+        </div>
+
+        <div class="footer_bottom_row">
+          <div class="footer_sns_certs">
+            <div class="footer_sns_list">
+              <a href="#site_footer" class="sns_item" aria-label="SNS 1"><img src="./assets/images/sns-01.png" alt="" width="48" height="48"></a>
+              <a href="#site_footer" class="sns_item" aria-label="SNS 2"><img src="./assets/images/sns-02.png" alt="" width="48" height="48"></a>
+              <a href="#site_footer" class="sns_item" aria-label="SNS 3"><img src="./assets/images/sns-03.png" alt="" width="48" height="48"></a>
+              <a href="#site_footer" class="sns_item" aria-label="SNS 4"><img src="./assets/images/sns-04.png" alt="" width="48" height="48"></a>
+            </div>
+            <span class="footer_vbar" aria-hidden="true"></span>
+            <div class="footer_certs">
+              <span class="cert_logo_box" aria-hidden="true"></span>
+              <span class="cert_logo_box" aria-hidden="true"></span>
+              <span class="cert_logo_box" aria-hidden="true"></span>
+              <span class="cert_logo_box" aria-hidden="true"></span>
+              <button type="button" class="cert_nav_btn" aria-label="이전 인증 마크">‹</button>
+              <button type="button" class="cert_nav_btn" aria-label="다음 인증 마크">›</button>
+            </div>
+          </div>
+
+          <div class="family_sites">
+            <button type="button" class="family_select_btn" aria-haspopup="listbox" aria-expanded="false">
+              <span>글로벌</span>
+              <span class="select_caret">|  ⌃</span>
+            </button>
+            <button type="button" class="family_select_btn" aria-haspopup="listbox" aria-expanded="false">
+              <span>패밀리</span>
+              <span class="select_caret">|  ⌃</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 검색 결과 알림 토스트 -->
+  <div id="status_toast" class="status_toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
