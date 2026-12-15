@@ -1675,16 +1675,29 @@ img {
   margin-bottom: 2px;
 }
 
-.region_select {
-  width: 132px;
-  height: 30px;
+.region_input {
+  width: 220px;
+  height: 36px;
   background: var(--clr-gray-50);
-  border: 1px solid #e5e7eb;
+  border: 1.5px solid #d1d5db;
   border-radius: 8px;
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: 16px;
   font-weight: 700;
   color: var(--clr-text-body);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.region_input::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+  font-weight: 500;
+}
+
+.region_input:focus {
+  border-color: #0046ff;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(0, 70, 255, 0.14);
 }
 
 .search_products_button {
