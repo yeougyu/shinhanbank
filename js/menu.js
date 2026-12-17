@@ -36,6 +36,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function dismissIntro() {
       if (introPreloader.classList.contains('is_closing')) return;
+      const heroVideo = document.getElementById('hero_bg_video');
+      if (heroVideo) {
+        try {
+          heroVideo.currentTime = 0;
+          heroVideo.play().catch(() => {});
+        } catch (e) {
+          // 자동재생 정책 예외 무시
+        }
+      }
       introPreloader.classList.add('is_closing');
       document.body.classList.remove('is_intro_locked');
       setTimeout(() => {
