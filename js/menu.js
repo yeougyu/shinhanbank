@@ -404,6 +404,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const FINDER_HELP_TOOLTIPS = {
+    적립방식: [
+      { key: '정액적립식', desc: '매월 일정한 금액을 납입하는 방식' },
+      { key: '자유적립식', desc: '금액을 정하지 않고 자유롭게 납입하는 방식' }
+    ],
     이자계산방식: [
       { key: '단리', desc: '원금에 대해서만 약정한 이자율을 적용하여 이자를 지급하는 방식' },
       { key: '복리', desc: '가입기간 중 월 또는 연 단위로 발생한 이자를 원금에 합산하고 합산한 금액을 새로운 원금으로 하여 그 다음 월 또는 연의 이자를 계산하는 방식' }
@@ -412,6 +416,18 @@ document.addEventListener('DOMContentLoaded', () => {
       { key: '제한없음', desc: '일반인 대상의 상품' },
       { key: '서민전용', desc: '기초생활수급자 등 서민우대상품으로 상세정보의 가입대상 요건 확인' },
       { key: '일부제한', desc: '특정인 대상 상품으로 상세정보의 가입대상 요건 확인' }
+    ],
+    LTV: [
+      { desc: 'LTV는 담보인정비율로 주택 가격대비 대출금액의 비율로써 선순위채권 및 임차보증금 등은 없다고 가정하여 단순계산한 비율' }
+    ],
+    금리방식: [
+      { key: '고정금리', desc: '대출상품에 적용되는 금리가 계약기간동안 변하지 않는 것' },
+      { key: '변동금리', desc: '금리가 일정주기별로 변동되는 것' }
+    ],
+    상환방식: [
+      { key: '원리금분할상환', desc: '원금과 이자를 합해 매달 동일한 금액을 상환하는 방식' },
+      { key: '원금분할상환', desc: '매달 일정한 원금과 함께 전월 잔액에 비례한 이자를 상환하는 방식' },
+      { key: '만기일시상환', desc: '매달 이자만 내다가 만기에 원금을 전부 상환하는 방식' }
     ]
   };
 
@@ -419,9 +435,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const items = FINDER_HELP_TOOLTIPS[labelKey];
     if (!items) return '';
     const rows = items
-      .map(
-        (item) =>
-          `<div class="filter_help_item"><span class="filter_help_key">${item.key}:</span><span>${item.desc}</span></div>`
+      .map((item) =>
+        item.key
+          ? `<div class="filter_help_item"><span class="filter_help_key">${item.key}:</span><span>${item.desc}</span></div>`
+          : `<div class="filter_help_item"><span>${item.desc}</span></div>`
       )
       .join('');
     return `<div class="filter_help_tooltip" role="tooltip"><div class="filter_help_list">${rows}</div></div>`;

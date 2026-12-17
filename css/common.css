@@ -1944,8 +1944,9 @@ body.is_intro_locked .desktop_home main {
   left: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%) translateX(-4px);
-  width: 318px;
-  padding: 12px 14px;
+  width: max-content;
+  max-width: 390px;
+  padding: 12px 16px;
   background: #ffffff;
   border: 1px solid #4b5563;
   border-radius: 6px;
