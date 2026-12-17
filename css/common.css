@@ -554,6 +554,35 @@ body.is_intro_locked .desktop_home main {
   overflow: hidden;
 }
 
+.hero_morph_layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  will-change: transform, width, height, opacity;
+}
+
+.hero_morph_layer.is_morphing {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow: 0 22px 48px rgba(17, 36, 92, 0.16);
+}
+
+.hero_morph_layer.is_docked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.initiative_image_box.is_morph_hidden img {
+  opacity: 0;
+}
+
 .hero_copy_wrap {
   position: relative;
   z-index: 2;
@@ -562,6 +591,7 @@ body.is_intro_locked .desktop_home main {
   margin: 0 auto;
   padding: clamp(160px, 28vh, 320px) 24px 0 177px;
   color: #121310;
+  will-change: transform, opacity;
 }
 
 .hero_title {

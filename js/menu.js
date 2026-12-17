@@ -43,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (heroVideo) {
         try {
-          heroVideo.currentTime = 0;
           heroVideo.play().catch(() => {});
         } catch (e) {
           // 자동재생 정책 예외 무시
@@ -338,6 +337,112 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (topBtn) {
     topBtn.addEventListener('click', handleScrollTop);
+  }
+
+  /* ========================================================================
+     히어로 동영상 -> 두 번째 섹션 '포용 금융' 3번째 이미지 스크롤 모핑 안착
+     ======================================================================== */
+  const heroSectionEl = document.getElementById('hero_section');
+  const heroPanelEl = document.getElementById('hero_panel');
+  const heroMorphLayer = document.getElementById('hero_morph_layer');
+  const heroCopyWrap = document.getElementById('hero_copy_wrap');
+  const inclusiveTargetBox = document.getElementById('inclusive_target_box');
+  const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (heroSectionEl && heroPanelEl && heroMorphLayer && inclusiveTargetBox && !prefersReducedMotionGlobal) {
+    let morphRafPending = false;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function updateHeroVideoMorph() {
+      morphRafPending = false;
+
+      if (window.innerWidth <= 1180) {
+        heroMorphLayer.classList.remove('is_morphing', 'is_docked');
+        heroMorphLayer.style.transform = '';
+        heroMorphLayer.style.width = '';
+        heroMorphLayer.style.height = '';
+        heroMorphLayer.style.opacity = '';
+        inclusiveTargetBox.classList.remove('is_morph_hidden');
+        if (heroCopyWrap) {
+          heroCopyWrap.style.opacity = '';
+          heroCopyWrap.style.transform = '';
+        }
+        return;
+      }
+
+      const heroHeight = heroSectionEl.offsetHeight || window.innerHeight;
+      const scrollY = window.scrollY;
+      const morphEnd = heroHeight * 0.94;
+      const p = Math.max(0, Math.min(1, scrollY / morphEnd));
+
+      // 히어로 카피는 스크롤 초반(0~38%)에 부드럽게 위로 페이드 아웃
+      if (heroCopyWrap) {
+        const copyAlpha = Math.max(0, 1 - p / 0.38);
+        const copyShiftY = -Math.min(1, p / 0.38) * 36;
+        heroCopyWrap.style.opacity = copyAlpha.toFixed(3);
+        heroCopyWrap.style.transform = `translate3d(0, ${copyShiftY.toFixed(1)}px, 0)`;
+      }
+
+      if (p <= 0.002) {
+        heroMorphLayer.classList.remove('is_morphing', 'is_docked');
+        heroMorphLayer.style.transform = '';
+        heroMorphLayer.style.width = '';
+        heroMorphLayer.style.height = '';
+        heroMorphLayer.style.opacity = '';
+        inclusiveTargetBox.classList.add('is_morph_hidden');
+        return;
+      }
+
+      if (p >= 0.998) {
+        heroMorphLayer.classList.remove('is_morphing');
+        heroMorphLayer.classList.add('is_docked');
+        heroMorphLayer.style.transform = '';
+        heroMorphLayer.style.width = '';
+        heroMorphLayer.style.height = '';
+        heroMorphLayer.style.opacity = '0';
+        inclusiveTargetBox.classList.remove('is_morph_hidden');
+        return;
+      }
+
+      const heroRect = heroPanelEl.getBoundingClientRect();
+      const targetRect = inclusiveTargetBox.getBoundingClientRect();
+      const eased = easeInOutCubic(p);
+
+      const curLeft = heroRect.left + (targetRect.left - heroRect.left) * eased;
+      const curTop = heroRect.top + (targetRect.top - heroRect.top) * eased;
+      const curW = heroRect.width + (targetRect.width - heroRect.width) * eased;
+      const curH = heroRect.height + (targetRect.height - heroRect.height) * eased;
+
+      heroMorphLayer.classList.remove('is_docked');
+      heroMorphLayer.classList.add('is_morphing');
+      heroMorphLayer.style.transform = `translate3d(${curLeft.toFixed(1)}px, ${curTop.toFixed(1)}px, 0)`;
+      heroMorphLayer.style.width = `${curW.toFixed(1)}px`;
+      heroMorphLayer.style.height = `${curH.toFixed(1)}px`;
+
+      // 도착 직전(84%~100%) 포용 금융 이미지와 자연스럽게 교차 페이드
+      if (p >= 0.84) {
+        inclusiveTargetBox.classList.remove('is_morph_hidden');
+        const fadeOut = 1 - (p - 0.84) / 0.16;
+        heroMorphLayer.style.opacity = Math.max(0, fadeOut).toFixed(3);
+      } else {
+        inclusiveTargetBox.classList.add('is_morph_hidden');
+        heroMorphLayer.style.opacity = '1';
+      }
+    }
+
+    function scheduleHeroMorph() {
+      if (!morphRafPending) {
+        morphRafPending = true;
+        window.requestAnimationFrame(updateHeroVideoMorph);
+      }
+    }
+
+    window.addEventListener('scroll', scheduleHeroMorph, { passive: true });
+    window.addEventListener('resize', scheduleHeroMorph, { passive: true });
+    updateHeroVideoMorph();
   }
 
   /* ========================================================================
