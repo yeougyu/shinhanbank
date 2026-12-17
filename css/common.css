@@ -746,44 +746,125 @@ body.is_intro_locked .desktop_home main {
   padding: 60px;
 }
 
-/* 물감 퍼짐 후 가운데(7번 이미지) 확대 등장 → 양옆 카드 펼침 등장 */
-.community_initiatives_section.is_ink_ready .initiative_card_awards {
+/* 물감 퍼짐 후 왼쪽(1열) → 가운데(2열) → 오른쪽(3열) 순차 등장 */
+.community_initiatives_section.is_ink_ready .initiative_card_step {
   opacity: 0;
-  transform: scale(0.56);
-  transform-origin: center center;
-  transition:
-    opacity 0.85s ease,
-    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-
-.community_initiatives_section.is_ink_ready.is_center_revealed .initiative_card_awards {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.community_initiatives_section.is_ink_ready .initiative_card_sustainability {
-  opacity: 0;
-  transform: translate3d(68px, 0, 0) scale(0.95);
+  transform: translate3d(-26px, 24px, 0) scale(0.96);
   transition:
     opacity 0.9s ease,
-    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
-.community_initiatives_section.is_ink_ready .initiative_card_inclusive {
-  opacity: 0;
-  transform: translate3d(-68px, 0, 0) scale(0.95);
-  transition:
-    opacity 0.9s ease,
-    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+.community_initiatives_section.is_ink_ready .initiative_card_step_1 {
+  transition-delay: 0.04s;
 }
 
-.community_initiatives_section.is_ink_ready.is_sides_revealed .initiative_card_sustainability,
-.community_initiatives_section.is_ink_ready.is_sides_revealed .initiative_card_inclusive {
+.community_initiatives_section.is_ink_ready .initiative_card_step_2 {
+  transition-delay: 0.3s;
+}
+
+.community_initiatives_section.is_ink_ready .initiative_card_step_3 {
+  transition-delay: 0.56s;
+}
+
+.community_initiatives_section.is_ink_ready.is_cards_revealed .initiative_card_step {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 스텔라 별빛 스크롤 라인 (#ABC3ED + #6A5CFF + #E8F4F8) */
+.recommend_section,
+.frequently_used_services_section,
+.news_section {
+  position: relative;
+  overflow: hidden;
+}
+
+.product_list_container,
+.services_title,
+.services_bento_grid,
+.news_section_heading,
+.news_content {
+  position: relative;
+  z-index: 2;
+}
+
+.stellar_scroll_track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.stellar_path_glow,
+.stellar_path_main,
+.stellar_path_core,
+.stellar_path_sparkle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stellar_path_glow {
+  stroke-width: 24;
+  opacity: 0.42;
+}
+
+.stellar_path_main {
+  stroke-width: 12;
+  opacity: 0.88;
+}
+
+.stellar_path_core {
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  opacity: 0.92;
+}
+
+.stellar_path_sparkle {
+  stroke: #ffffff;
+  stroke-width: 5.5;
+  stroke-dasharray: 2 34 1 22 3 48;
+  opacity: 0.85;
+  animation: stellarDustFlow 4.2s linear infinite;
+}
+
+.stellar_comet_head {
+  transition: opacity 0.25s ease;
+}
+
+.stellar_comet_head path {
+  animation: stellarCometTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes stellarDustFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -110;
+  }
+}
+
+@keyframes stellarCometTwinkle {
+  0% {
+    transform: scale(0.82) rotate(0deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.18) rotate(22deg);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1180px) {
+  .stellar_scroll_track {
+    display: none;
+  }
 }
 
 .initiative_card_bordered {

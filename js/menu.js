@@ -748,20 +748,14 @@ document.addEventListener('DOMContentLoaded', () => {
           inkProgress = Math.min(1, inkProgress + dt / INK_FORWARD_MS);
           drawInkState(inkProgress);
 
-          if (inkProgress >= 0.82) {
-            communityInkSection.classList.add('is_center_revealed');
+          if (inkProgress >= 0.8) {
+            communityInkSection.classList.add('is_cards_revealed');
           }
 
           if (inkProgress >= 1) {
             inkDirection = 0;
             inkLastTs = 0;
-            communityInkSection.classList.add('is_ink_done', 'is_center_revealed');
-            window.clearTimeout(sidesTimerId);
-            sidesTimerId = window.setTimeout(() => {
-              if (inkProgress >= 1) {
-                communityInkSection.classList.add('is_sides_revealed');
-              }
-            }, 380);
+            communityInkSection.classList.add('is_ink_done', 'is_cards_revealed');
             return;
           }
         } else {
@@ -790,7 +784,7 @@ document.addEventListener('DOMContentLoaded', () => {
       function playInkReverse() {
         if (inkDirection === -1 || inkProgress <= 0) return;
         window.clearTimeout(sidesTimerId);
-        communityInkSection.classList.remove('is_sides_revealed', 'is_center_revealed', 'is_ink_done');
+        communityInkSection.classList.remove('is_cards_revealed', 'is_ink_done');
         inkDirection = -1;
         inkLastTs = 0;
         drawInkState(inkProgress);
@@ -817,6 +811,127 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener('resize', resizeInkCanvas, { passive: true });
       window.addEventListener('scroll', syncInkWithScroll, { passive: true });
     }
+  }
+
+  /* ========================================================================
+     스텔라 별빛 스크롤 라인: 스크롤 위/아래 양방향 물 흐르듯 그려지는 별빛 궤적
+     ======================================================================== */
+  const stellarTrackSvgs = Array.from(document.querySelectorAll('[data-stellar-track]'));
+  if (stellarTrackSvgs.length > 0 && !prefersReducedMotionGlobal) {
+    const stellarTracks = stellarTrackSvgs
+      .map((svg) => {
+        const section = svg.closest('section');
+        const mainPath = svg.querySelector('.stellar_path_main');
+        const glowPath = svg.querySelector('.stellar_path_glow');
+        const corePath = svg.querySelector('.stellar_path_core');
+        const sparklePath = svg.querySelector('.stellar_path_sparkle');
+        const cometHead = svg.querySelector('.stellar_comet_head');
+        if (!section || !mainPath) return null;
+
+        const totalLen = mainPath.getTotalLength();
+        [mainPath, glowPath, corePath].forEach((p) => {
+          if (!p) return;
+          p.style.strokeDasharray = `${totalLen}`;
+          p.style.strokeDashoffset = `${totalLen}`;
+        });
+        if (sparklePath) {
+          sparklePath.style.opacity = '0';
+        }
+
+        return {
+          section,
+          mainPath,
+          glowPath,
+          corePath,
+          sparklePath,
+          cometHead,
+          totalLen,
+          currentP: 0,
+          targetP: 0
+        };
+      })
+      .filter(Boolean);
+
+    let stellarRafId = 0;
+    let stellarLastTs = 0;
+
+    function computeTrackProgress(section) {
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const startY = vh * 0.78;
+      const endY = -rect.height + vh * 0.35;
+      const raw = (startY - rect.top) / Math.max(1, startY - endY);
+      return Math.max(0, Math.min(1, raw));
+    }
+
+    function applyTrackProgress(track, p) {
+      const drawLen = track.totalLen * p;
+      const offset = track.totalLen - drawLen;
+
+      track.mainPath.style.strokeDashoffset = `${offset.toFixed(1)}`;
+      if (track.glowPath) track.glowPath.style.strokeDashoffset = `${offset.toFixed(1)}`;
+      if (track.corePath) track.corePath.style.strokeDashoffset = `${offset.toFixed(1)}`;
+
+      if (track.sparklePath) {
+        track.sparklePath.style.opacity = p > 0.04 ? Math.min(0.85, p * 1.4).toFixed(3) : '0';
+      }
+
+      if (track.cometHead) {
+        if (p > 0.008 && p < 0.996) {
+          const pt = track.mainPath.getPointAtLength(drawLen);
+          track.cometHead.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+          track.cometHead.setAttribute('opacity', '1');
+        } else {
+          track.cometHead.setAttribute('opacity', '0');
+        }
+      }
+    }
+
+    function stepStellarLines(ts) {
+      stellarRafId = 0;
+      const dt = stellarLastTs ? Math.min(0.05, (ts - stellarLastTs) / 1000) : 1 / 60;
+      stellarLastTs = ts;
+
+      const smooth = 1 - Math.exp(-5.4 * dt);
+      let needsMore = false;
+
+      for (let i = 0; i < stellarTracks.length; i += 1) {
+        const track = stellarTracks[i];
+        track.targetP = computeTrackProgress(track.section);
+        const diff = track.targetP - track.currentP;
+        if (Math.abs(diff) < 0.0006) {
+          track.currentP = track.targetP;
+        } else {
+          track.currentP += diff * smooth;
+          needsMore = true;
+        }
+        applyTrackProgress(track, track.currentP);
+      }
+
+      if (needsMore) {
+        stellarRafId = window.requestAnimationFrame(stepStellarLines);
+      } else {
+        stellarLastTs = 0;
+      }
+    }
+
+    function scheduleStellarLines() {
+      if (window.innerWidth <= 1180) return;
+      if (!stellarRafId) {
+        stellarLastTs = 0;
+        stellarRafId = window.requestAnimationFrame(stepStellarLines);
+      }
+    }
+
+    // 초기 동기화
+    stellarTracks.forEach((track) => {
+      track.currentP = computeTrackProgress(track.section);
+      track.targetP = track.currentP;
+      applyTrackProgress(track, track.currentP);
+    });
+
+    window.addEventListener('scroll', scheduleStellarLines, { passive: true });
+    window.addEventListener('resize', scheduleStellarLines, { passive: true });
   }
 
   /* ========================================================================

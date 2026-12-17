@@ -205,7 +205,7 @@
       <section id="hero_section" class="hero_section" aria-label="신한은행 메인 영상 및 소개">
         <div class="hero_panel">
           <video id="hero_bg_video" class="hero_bg_video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-            <source src="./assets/vid/main_v2.1.1.mp4" type="video/mp4">
+            <source src="./assets/vid/main_v3.0.mp4" type="video/mp4">
           </video>
           <div class="hero_copy_wrap">
             <h1 class="hero_title">
@@ -220,9 +220,37 @@
         </div>
       </section>
 
-      <!-- 3. 글로벌·ESG·고객만족도 3단 배너 (물감 소용돌이 확산 + 순차 등장) -->
+      <!-- 3. 글로벌·ESG·고객만족도 3단 배너 (757:13739 · 물감 확산 + 스텔라 별빛 라인 + 좌→우 순차 등장) -->
       <section id="community_initiatives_section" class="community_initiatives_section" aria-label="신한은행 사회공헌·수상·포용금융">
         <canvas id="initiative_ink_canvas" class="initiative_ink_canvas" aria-hidden="true"></canvas>
+        <svg class="stellar_scroll_track" data-stellar-track="section2" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="stellar_grad_s2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#E8F4F8" />
+              <stop offset="28%" stop-color="#ABC3ED" />
+              <stop offset="56%" stop-color="#6A5CFF" />
+              <stop offset="82%" stop-color="#ABC3ED" />
+              <stop offset="100%" stop-color="#E8F4F8" />
+            </linearGradient>
+            <filter id="stellar_glow_s2" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="stellar_path_glow" d="M 1810 156 L 120 156 Q 96 156 96 180 L 96 896 Q 96 920 120 920 L 1640 920" stroke="url(#stellar_grad_s2)" filter="url(#stellar_glow_s2)" />
+          <path class="stellar_path_main" d="M 1810 156 L 120 156 Q 96 156 96 180 L 96 896 Q 96 920 120 920 L 1640 920" stroke="url(#stellar_grad_s2)" />
+          <path class="stellar_path_core" d="M 1810 156 L 120 156 Q 96 156 96 180 L 96 896 Q 96 920 120 920 L 1640 920" />
+          <g class="stellar_comet_head" opacity="0">
+            <circle r="20" fill="rgba(106, 92, 255, 0.32)" filter="url(#stellar_glow_s2)" />
+            <circle r="9" fill="rgba(232, 244, 248, 0.92)" />
+            <path d="M 0 -17 L 3.8 -3.8 L 17 0 L 3.8 3.8 L 0 17 L -3.8 3.8 L -17 0 L -3.8 -3.8 Z" fill="#ffffff" />
+            <circle cx="-18" cy="-10" r="2.6" fill="#E8F4F8" />
+            <circle cx="15" cy="12" r="2" fill="#ABC3ED" />
+          </g>
+        </svg>
         <div class="rotating_ornament ornament_left" aria-hidden="true">
           <svg viewBox="0 0 560 560" width="560" height="560">
             <defs>
@@ -245,24 +273,7 @@
         </div>
 
         <ul class="initiative_card_list">
-          <li class="initiative_card initiative_card_sustainability">
-            <div class="initiative_card_copy initiative_copy_spaced">
-              <p class="initiative_sub">일상속 간단한 실천을 통해 지구를 지켜요</p>
-              <h2 class="initiative_title">신한이 지구를 <br>지키는 습관!</h2>
-            </div>
-            <div class="initiative_card_media">
-              <div class="initiative_image_box hover_zoom">
-                <img src="./assets/images/banner-esg.png" alt="신한이 지구를 지키는 습관">
-              </div>
-              <div class="initiative_tag_list">
-                <span>#ESG</span>
-                <span>#다회용기</span>
-                <span>#함께해요</span>
-              </div>
-            </div>
-          </li>
-
-          <li class="initiative_card initiative_card_awards initiative_card_bordered">
+          <li class="initiative_card initiative_card_awards initiative_card_step initiative_card_step_1">
             <div class="initiative_card_copy">
               <p class="initiative_sub">
                 고객의 말씀에 귀를 귀울이며, 더 쉽고 편안한<br>
@@ -293,7 +304,24 @@
             </div>
           </li>
 
-          <li class="initiative_card initiative_card_inclusive initiative_card_bordered">
+          <li class="initiative_card initiative_card_sustainability initiative_card_bordered initiative_card_step initiative_card_step_2">
+            <div class="initiative_card_copy initiative_copy_spaced">
+              <p class="initiative_sub">일상속 간단한 실천을 통해 지구를 지켜요</p>
+              <h2 class="initiative_title">신한이 지구를 <br>지키는 습관!</h2>
+            </div>
+            <div class="initiative_card_media">
+              <div class="initiative_image_box hover_zoom">
+                <img src="./assets/images/banner-esg.png" alt="신한이 지구를 지키는 습관">
+              </div>
+              <div class="initiative_tag_list">
+                <span>#ESG</span>
+                <span>#다회용기</span>
+                <span>#함께해요</span>
+              </div>
+            </div>
+          </li>
+
+          <li class="initiative_card initiative_card_inclusive initiative_card_bordered initiative_card_step initiative_card_step_3">
             <div class="initiative_card_copy">
               <p class="initiative_sub">
                 어려울 때 일수록 고객에게 힘이 되는 <br>
@@ -368,8 +396,36 @@
         </div>
       </section>
 
-      <!-- 6. 추천 상품 캐릭터 리스트 (645:1882) -->
+      <!-- 6. 추천 상품 캐릭터 리스트 (757:13874 · 스텔라 별빛 라인) -->
       <section id="recommend_section" class="recommend_section" aria-label="추천 금융상품 목록">
+        <svg class="stellar_scroll_track" data-stellar-track="section4" viewBox="0 0 1920 3000" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="stellar_grad_s4" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E8F4F8" />
+              <stop offset="25%" stop-color="#ABC3ED" />
+              <stop offset="52%" stop-color="#6A5CFF" />
+              <stop offset="78%" stop-color="#ABC3ED" />
+              <stop offset="100%" stop-color="#E8F4F8" />
+            </linearGradient>
+            <filter id="stellar_glow_s4" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="stellar_path_glow" d="M 190 95 L 1602 95 Q 1626 95 1626 119 L 1626 1126 Q 1626 1150 1602 1150 L 194 1150 Q 170 1150 170 1174 L 170 2476 Q 170 2500 194 2500 L 1575 2500" stroke="url(#stellar_grad_s4)" filter="url(#stellar_glow_s4)" />
+          <path class="stellar_path_main" d="M 190 95 L 1602 95 Q 1626 95 1626 119 L 1626 1126 Q 1626 1150 1602 1150 L 194 1150 Q 170 1150 170 1174 L 170 2476 Q 170 2500 194 2500 L 1575 2500" stroke="url(#stellar_grad_s4)" />
+          <path class="stellar_path_core" d="M 190 95 L 1602 95 Q 1626 95 1626 119 L 1626 1126 Q 1626 1150 1602 1150 L 194 1150 Q 170 1150 170 1174 L 170 2476 Q 170 2500 194 2500 L 1575 2500" />
+          <g class="stellar_comet_head" opacity="0">
+            <circle r="20" fill="rgba(106, 92, 255, 0.32)" filter="url(#stellar_glow_s4)" />
+            <circle r="9" fill="rgba(232, 244, 248, 0.92)" />
+            <path d="M 0 -17 L 3.8 -3.8 L 17 0 L 3.8 3.8 L 0 17 L -3.8 3.8 L -17 0 L -3.8 -3.8 Z" fill="#ffffff" />
+            <circle cx="-18" cy="-10" r="2.6" fill="#E8F4F8" />
+            <circle cx="15" cy="12" r="2" fill="#ABC3ED" />
+          </g>
+        </svg>
         <div class="product_list_container">
           <ul class="product_list">
             <li class="product_row">
@@ -709,8 +765,36 @@
         </div>
       </section>
 
-      <!-- 9. 자주 찾는 서비스 (645:2176) -->
+      <!-- 9. 자주 찾는 서비스 (757:14175 · 스텔라 별빛 라인) -->
       <section id="frequently_used_services_section" class="frequently_used_services_section" aria-labelledby="services_heading">
+        <svg class="stellar_scroll_track" data-stellar-track="section7" viewBox="0 0 1920 1100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="stellar_grad_s7" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E8F4F8" />
+              <stop offset="30%" stop-color="#ABC3ED" />
+              <stop offset="58%" stop-color="#6A5CFF" />
+              <stop offset="84%" stop-color="#ABC3ED" />
+              <stop offset="100%" stop-color="#E8F4F8" />
+            </linearGradient>
+            <filter id="stellar_glow_s7" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="stellar_path_glow" d="M 173 74 L 1648 74 Q 1672 74 1672 98 L 1672 1020 Q 1672 1044 1648 1044 L 213 1044" stroke="url(#stellar_grad_s7)" filter="url(#stellar_glow_s7)" />
+          <path class="stellar_path_main" d="M 173 74 L 1648 74 Q 1672 74 1672 98 L 1672 1020 Q 1672 1044 1648 1044 L 213 1044" stroke="url(#stellar_grad_s7)" />
+          <path class="stellar_path_core" d="M 173 74 L 1648 74 Q 1672 74 1672 98 L 1672 1020 Q 1672 1044 1648 1044 L 213 1044" />
+          <g class="stellar_comet_head" opacity="0">
+            <circle r="20" fill="rgba(106, 92, 255, 0.32)" filter="url(#stellar_glow_s7)" />
+            <circle r="9" fill="rgba(232, 244, 248, 0.92)" />
+            <path d="M 0 -17 L 3.8 -3.8 L 17 0 L 3.8 3.8 L 0 17 L -3.8 3.8 L -17 0 L -3.8 -3.8 Z" fill="#ffffff" />
+            <circle cx="-18" cy="-10" r="2.6" fill="#E8F4F8" />
+            <circle cx="15" cy="12" r="2" fill="#ABC3ED" />
+          </g>
+        </svg>
         <h2 id="services_heading" class="services_title">자주 찾는 서비스</h2>
 
         <div class="services_bento_grid">
@@ -773,8 +857,36 @@
         </div>
       </section>
 
-      <!-- 9. 신한은행 새소식 (657:3706) -->
+      <!-- 9. 신한은행 새소식 (757:14220 · 스텔라 별빛 라인) -->
       <section id="news_section" class="news_section" aria-labelledby="news_heading">
+        <svg class="stellar_scroll_track" data-stellar-track="section8" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="stellar_grad_s8" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E8F4F8" />
+              <stop offset="28%" stop-color="#ABC3ED" />
+              <stop offset="56%" stop-color="#6A5CFF" />
+              <stop offset="84%" stop-color="#ABC3ED" />
+              <stop offset="100%" stop-color="#E8F4F8" />
+            </linearGradient>
+            <filter id="stellar_glow_s8" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="stellar_path_glow" d="M 198 81 L 198 920 Q 198 944 222 944 L 1646 944 Q 1670 944 1670 968 L 1670 1022 Q 1670 1046 1646 1046 L 930 1046" stroke="url(#stellar_grad_s8)" filter="url(#stellar_glow_s8)" />
+          <path class="stellar_path_main" d="M 198 81 L 198 920 Q 198 944 222 944 L 1646 944 Q 1670 944 1670 968 L 1670 1022 Q 1670 1046 1646 1046 L 930 1046" stroke="url(#stellar_grad_s8)" />
+          <path class="stellar_path_core" d="M 198 81 L 198 920 Q 198 944 222 944 L 1646 944 Q 1670 944 1670 968 L 1670 1022 Q 1670 1046 1646 1046 L 930 1046" />
+          <g class="stellar_comet_head" opacity="0">
+            <circle r="20" fill="rgba(106, 92, 255, 0.32)" filter="url(#stellar_glow_s8)" />
+            <circle r="9" fill="rgba(232, 244, 248, 0.92)" />
+            <path d="M 0 -17 L 3.8 -3.8 L 17 0 L 3.8 3.8 L 0 17 L -3.8 3.8 L -17 0 L -3.8 -3.8 Z" fill="#ffffff" />
+            <circle cx="-18" cy="-10" r="2.6" fill="#E8F4F8" />
+            <circle cx="15" cy="12" r="2" fill="#ABC3ED" />
+          </g>
+        </svg>
         <div class="news_section_heading">
           <p class="news_eyebrow">NEWS  NOW</p>
           <h2 id="news_heading" class="news_title">신한은행 새소식</h2>
