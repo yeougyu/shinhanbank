@@ -616,6 +616,8 @@ body.is_intro_locked {
 .initiative_card_copy {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  min-height: 152px;
   gap: 8px;
   color: #000000;
   word-break: keep-all;
@@ -659,7 +661,6 @@ body.is_intro_locked {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: auto;
 }
 
 .initiative_image_box {
