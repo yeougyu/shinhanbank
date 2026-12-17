@@ -37,6 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function dismissIntro() {
       if (introPreloader.classList.contains('is_closing')) return;
       const heroVideo = document.getElementById('hero_bg_video');
+      const introLogoStage = introPreloader.querySelector('.intro_logo_stage');
+      const introLogoImg = introPreloader.querySelector('.intro_logo_img');
+      const headerLogoImg = document.querySelector('#site_header .brand_logo img');
+
       if (heroVideo) {
         try {
           heroVideo.currentTime = 0;
@@ -45,8 +49,51 @@ document.addEventListener('DOMContentLoaded', () => {
           // 자동재생 정책 예외 무시
         }
       }
-      introPreloader.classList.add('is_closing');
-      document.body.classList.remove('is_intro_locked');
+
+      // 헤더 로고 실제 렌더링 영역(object-fit: contain 반영)으로 정확히 이동·축소
+      if (introLogoStage && introLogoImg && headerLogoImg) {
+        document.body.classList.remove('is_intro_locked');
+        void introLogoStage.offsetWidth;
+
+        const fromRect = introLogoImg.getBoundingClientRect();
+        const toBox = headerLogoImg.getBoundingClientRect();
+        const natW = headerLogoImg.naturalWidth || fromRect.width;
+        const natH = headerLogoImg.naturalHeight || fromRect.height;
+        const natRatio = natW / natH;
+
+        let targetW = toBox.width;
+        let targetH = toBox.height;
+        if (targetW / targetH > natRatio) {
+          targetW = targetH * natRatio;
+        } else {
+          targetH = targetW / natRatio;
+        }
+
+        const fromCX = fromRect.left + fromRect.width * 0.5;
+        const fromCY = fromRect.top + fromRect.height * 0.5;
+        const toCX = toBox.left + toBox.width * 0.5;
+        const toCY = toBox.top + toBox.height * 0.5;
+
+        const dx = toCX - fromCX;
+        const dy = toCY - fromCY;
+        const scale = fromRect.width > 0 ? targetW / fromRect.width : 0.23;
+
+        headerLogoImg.classList.add('is_flying_target');
+        introPreloader.classList.add('is_closing');
+
+        window.requestAnimationFrame(() => {
+          introLogoStage.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        });
+
+        setTimeout(() => {
+          headerLogoImg.classList.remove('is_flying_target');
+          introLogoStage.classList.add('is_docked');
+        }, 1140);
+      } else {
+        document.body.classList.remove('is_intro_locked');
+        introPreloader.classList.add('is_closing');
+      }
+
       setTimeout(() => {
         introPreloader.remove();
       }, 1900);
