@@ -403,6 +403,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const FINDER_HELP_TOOLTIPS = {
+    이자계산방식: [
+      { key: '단리', desc: '원금에 대해서만 약정한 이자율을 적용하여 이자를 지급하는 방식' },
+      { key: '복리', desc: '가입기간 중 월 또는 연 단위로 발생한 이자를 원금에 합산하고 합산한 금액을 새로운 원금으로 하여 그 다음 월 또는 연의 이자를 계산하는 방식' }
+    ],
+    가입대상: [
+      { key: '제한없음', desc: '일반인 대상의 상품' },
+      { key: '서민전용', desc: '기초생활수급자 등 서민우대상품으로 상세정보의 가입대상 요건 확인' },
+      { key: '일부제한', desc: '특정인 대상 상품으로 상세정보의 가입대상 요건 확인' }
+    ]
+  };
+
+  function buildHelpTooltipHtml(labelKey) {
+    const items = FINDER_HELP_TOOLTIPS[labelKey];
+    if (!items) return '';
+    const rows = items
+      .map(
+        (item) =>
+          `<div class="filter_help_item"><span class="filter_help_key">${item.key}:</span><span>${item.desc}</span></div>`
+      )
+      .join('');
+    return `<div class="filter_help_tooltip" role="tooltip"><div class="filter_help_list">${rows}</div></div>`;
+  }
+
   function renderProductFilterForm(tabType) {
     if (!filterLabelsEl || !filterOptionsBodyEl) return;
     const schema = FINDER_SCHEMAS[tabType] || FINDER_SCHEMAS.정기예금;
@@ -412,7 +436,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const classes = ['filter_label_cell'];
         if (row.help) classes.push('has_help');
         if (row.multiline) classes.push('filter_label_cell_multiline');
-        const content = row.help ? `<span>${row.label}</span><strong>?</strong>` : row.label;
+        const tooltipHtml = row.help ? buildHelpTooltipHtml(row.label) : '';
+        const content = row.help
+          ? `<span>${row.label}</span><span class="filter_help_trigger" tabindex="0" aria-label="${row.label} 안내">?${tooltipHtml}</span>`
+          : row.label;
         return `<div class="${classes.join(' ')}">${content}</div>`;
       })
       .join('');
