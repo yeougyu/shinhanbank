@@ -246,71 +246,137 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function handleProductTabChange(event) {
-    const clickedTab = event.currentTarget;
-    finderTabs.forEach((tab) => {
-      const isSelected = tab === clickedTab;
-      tab.classList.toggle('is_active', isSelected);
-      tab.setAttribute('aria-selected', String(isSelected));
-    });
-  }
+  /* ========================================================================
+     체크형 상품 조회: 5개 탭별 동적 폼(정기예금·적금·주택담보·전세자금·개인신용)
+     ======================================================================== */
+  const filterLabelsEl = document.getElementById('filter_labels');
+  const filterOptionsBodyEl = document.getElementById('filter_options_body');
 
-  function handlePeriodChange(event) {
-    const clickedBtn = event.currentTarget;
-    periodBtns.forEach((btn) => {
-      btn.classList.toggle('is_active', btn === clickedBtn);
-    });
-  }
+  const FINDER_SCHEMAS = {
+    정기예금: [
+      { label: '저축금액', type: 'amount', name: 'savings_amount', placeholder: 'ex) 100,000', unit: '원' },
+      { label: '저축 예정기간', type: 'period', options: ['1개월', '3개월', '6개월', '12개월', '24개월', '36개월'] },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], defaultAll: true, divider: true },
+      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], defaultAll: true, divider: true },
+      { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
+      { label: '가입대상', help: true, type: 'checkbox', name: 'eligibility_opt', options: ['제한없음', '정책·우대지원', '특정대상'], divider: true },
+      { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'], divider: true },
+      { label: '우대조건', type: 'checkbox', name: 'preferential', options: ['비대면 가입', '재예치', '주거래(급여,연금 이체 등)', '첫거래', '연령', '타상품가입·실적'] }
+    ],
+    적금: [
+      { label: '저축금액', type: 'amount', name: 'savings_amount', placeholder: 'ex) 100,000', unit: '원', calcTarget: 'total_savings' },
+      { label: '저축 예정기간', type: 'period', options: ['1개월', '3개월', '6개월', '12개월', '24개월', '36개월'], calcTarget: 'total_savings' },
+      { label: '총 저축 금액', type: 'amount', name: 'total_savings', placeholder: 'ex) 3,600,000', unit: '원', readonly: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], defaultAll: true, divider: true },
+      { label: '적립방식', help: true, type: 'checkbox', name: 'installment_type', options: ['전체', '정액적립식', '자유적립식'], defaultAll: true, divider: true },
+      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], defaultAll: true, divider: true },
+      { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
+      { label: '가입대상', help: true, type: 'checkbox', name: 'eligibility_opt', options: ['제한없음', '정책·우대지원', '특정대상'], divider: true },
+      { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'], divider: true },
+      { label: '우대조건', type: 'checkbox', name: 'preferential', options: ['비대면 가입', '재예치', '주거래(급여,연금 이체 등)', '첫거래', '연령', '타상품가입·실적'] }
+    ],
+    주택담보대출: [
+      { label: '주택가격', type: 'amount', name: 'house_price', placeholder: 'ex) 300,000,000', unit: '원', calcRatio: 'ltv_ratio' },
+      { label: '대출금액', type: 'amount', name: 'loan_amount', placeholder: 'ex) 100,000,000', unit: '원', calcRatio: 'ltv_ratio' },
+      { label: '대출기간', type: 'amount', name: 'loan_term', placeholder: '10', unit: '년' },
+      { label: 'LTV', help: true, type: 'amount', name: 'ltv_ratio', placeholder: '33.3', unit: '%', readonly: true },
+      { label: '주택종류', type: 'segment', name: 'housing_type', options: ['아파트', '아파트 외'], controlsRegion: true },
+      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], defaultAll: true, divider: true },
+      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], defaultAll: true, divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], defaultAll: true, divider: true },
+      { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true, regionToggleBy: 'housing_type' },
+      { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
+    ],
+    전세자금대출: [
+      { label: '전세금', type: 'amount', name: 'jeonse_price', placeholder: 'ex) 300,000,000', unit: '원', calcRatio: 'jeonse_ratio' },
+      { label: '대출금액', type: 'amount', name: 'loan_amount', placeholder: 'ex) 100,000,000', unit: '원', calcRatio: 'jeonse_ratio' },
+      { label: '대출기간', type: 'amount', name: 'loan_term', placeholder: '10', unit: '년' },
+      { label: '전세금대비<br>대출비율', multiline: true, type: 'amount', name: 'jeonse_ratio', placeholder: '33.3', unit: '%', readonly: true },
+      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], defaultAll: true, divider: true },
+      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], defaultAll: true, divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], defaultAll: true, divider: true },
+      { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
+      { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
+    ],
+    개인신용대출: [
+      { label: '금융권역', type: 'segment', name: 'credit_institution', options: ['은행', '비은행(은행계 카드포함)'] },
+      { label: '대출종류', type: 'checkbox', name: 'credit_loan_type', options: ['전체', '일반신용대출', '마이너스한도대출'], defaultAll: true, divider: true },
+      { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
+    ]
+  };
 
-  function handleQuickSearchSubmit(event) {
-    event.preventDefault();
-    const formData = new FormData(quickSearchForm);
-    const type = String(formData.get('product_type') || '').trim() || '전체';
-    const goal = String(formData.get('financial_goal') || '').trim() || '전체';
-    const target = String(formData.get('eligibility') || '').trim() || '전체';
-    showStatusToast(`빠른 검색 조건 적용: 유형(${type}) · 목적(${goal}) · 대상(${target})`);
-  }
+  function bindProductFilterInteractions() {
+    if (!productFilterForm) return;
 
-  function handleProductFilterSubmit(event) {
-    event.preventDefault();
-    const activeTab = document.querySelector('.finder_tab.is_active');
-    const activePeriod = document.querySelector('.period_btn.is_active');
-    const tabName = activeTab ? activeTab.dataset.type : '정기예금';
-    const periodName = activePeriod ? activePeriod.dataset.period : '1개월';
-    showStatusToast(`${tabName} (${periodName}) 조건으로 상품을 조회했습니다.`);
-  }
+    // 1) 숫자 입력 필드 천 단위 콤마 포맷 + 적금 총 저축 금액 / 대출 LTV 자동 계산
+    const numericInputs = productFilterForm.querySelectorAll('.savings_amount_input:not([readonly])');
 
-  function handleScrollTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+    function updateCalculatedFields() {
+      // 적금 총 저축 금액 자동 계산
+      const totalEl = productFilterForm.querySelector('input[name="total_savings"]');
+      const monthlyEl = productFilterForm.querySelector('input[name="savings_amount"]');
+      const activePeriodBtn = productFilterForm.querySelector('.period_btn.is_active');
+      if (totalEl && monthlyEl && activePeriodBtn) {
+        const monthly = Number(monthlyEl.value.replace(/[^0-9]/g, '')) || 0;
+        const months = parseInt(activePeriodBtn.dataset.period, 10) || 1;
+        totalEl.value = monthly > 0 ? (monthly * months).toLocaleString('ko-KR') : '';
+      }
 
-  window.addEventListener('scroll', handleHeaderScroll, { passive: true });
-  handleHeaderScroll();
-
-  if (menuTrigger) {
-    menuTrigger.addEventListener('click', handleMenuToggle);
-  }
-
-  categoryTabs.forEach((tab) => tab.addEventListener('click', handleCategoryChange));
-  finderTabs.forEach((tab) => tab.addEventListener('click', handleProductTabChange));
-  periodBtns.forEach((btn) => btn.addEventListener('click', handlePeriodChange));
-
-  if (quickSearchForm) {
-    quickSearchForm.addEventListener('submit', handleQuickSearchSubmit);
-  }
-  if (productFilterForm) {
-    productFilterForm.addEventListener('submit', handleProductFilterSubmit);
-
-    // 저축금액 숫자만 입력 및 천 단위 콤마 자동 포맷
-    const savingsAmountInput = document.getElementById('savings_amount');
-    if (savingsAmountInput) {
-      savingsAmountInput.addEventListener('input', () => {
-        const digitsOnly = savingsAmountInput.value.replace(/[^0-9]/g, '');
-        savingsAmountInput.value = digitsOnly ? Number(digitsOnly).toLocaleString('ko-KR') : '';
-      });
+      // 주택담보대출 LTV / 전세자금대출 비율 자동 계산
+      const ratioEl = productFilterForm.querySelector('input[name="ltv_ratio"], input[name="jeonse_ratio"]');
+      const baseEl = productFilterForm.querySelector('input[name="house_price"], input[name="jeonse_price"]');
+      const loanEl = productFilterForm.querySelector('input[name="loan_amount"]');
+      if (ratioEl && baseEl && loanEl) {
+        const baseVal = Number(baseEl.value.replace(/[^0-9]/g, '')) || 0;
+        const loanVal = Number(loanEl.value.replace(/[^0-9]/g, '')) || 0;
+        if (baseVal > 0 && loanVal > 0) {
+          ratioEl.value = Math.min(100, (loanVal / baseVal) * 100).toFixed(1);
+        } else {
+          ratioEl.value = '';
+        }
+      }
     }
 
-    // 체크형 상품 조회: '전체' 체크박스 ↔ 개별 항목 양방향 연동
+    numericInputs.forEach((input) => {
+      input.addEventListener('input', () => {
+        const digitsOnly = input.value.replace(/[^0-9]/g, '');
+        input.value = digitsOnly ? Number(digitsOnly).toLocaleString('ko-KR') : '';
+        updateCalculatedFields();
+      });
+    });
+
+    // 2) 기간 선택 버튼
+    const currentPeriodBtns = productFilterForm.querySelectorAll('.period_btn');
+    currentPeriodBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPeriodBtns.forEach((item) => item.classList.toggle('is_active', item === btn));
+        updateCalculatedFields();
+      });
+    });
+
+    // 3) 2분할 토글 버튼 (아파트/아파트 외, 은행/비은행)
+    const segmentGroups = productFilterForm.querySelectorAll('.finder_segment_group');
+    segmentGroups.forEach((group) => {
+      const segBtns = group.querySelectorAll('.finder_segment_btn');
+      const controlsRegion = group.dataset.controlsRegion === 'true';
+      segBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          segBtns.forEach((item) => {
+            const isSelected = item === btn;
+            item.classList.toggle('is_active', isSelected);
+            item.setAttribute('aria-pressed', String(isSelected));
+          });
+          if (controlsRegion) {
+            const regionWrap = productFilterForm.querySelector('.region_input_wrap[data-region-toggle]');
+            if (regionWrap) {
+              regionWrap.classList.toggle('is_field_hidden', btn.dataset.value === '아파트 외');
+            }
+          }
+        });
+      });
+    });
+
+    // 4) '전체' 체크박스 ↔ 개별 항목 양방향 연동
     const checkboxGroups = productFilterForm.querySelectorAll('.checkbox_group');
     checkboxGroups.forEach((group) => {
       const allBox = group.querySelector('input[type="checkbox"][value="전체"]');
@@ -335,6 +401,136 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
     });
+  }
+
+  function renderProductFilterForm(tabType) {
+    if (!filterLabelsEl || !filterOptionsBodyEl) return;
+    const schema = FINDER_SCHEMAS[tabType] || FINDER_SCHEMAS.정기예금;
+
+    filterLabelsEl.innerHTML = schema
+      .map((row) => {
+        const classes = ['filter_label_cell'];
+        if (row.help) classes.push('has_help');
+        if (row.multiline) classes.push('filter_label_cell_multiline');
+        const content = row.help ? `<span>${row.label}</span><strong>?</strong>` : row.label;
+        return `<div class="${classes.join(' ')}">${content}</div>`;
+      })
+      .join('');
+
+    filterOptionsBodyEl.innerHTML = schema
+      .map((row) => {
+        const rowClasses = ['filter_row'];
+        if (row.divider) rowClasses.push('filter_row_divider');
+
+        if (row.type === 'amount') {
+          return `
+            <div class="${rowClasses.join(' ')} filter_row_amount">
+              <div class="savings_amount_input_wrap">
+                <input type="text" inputmode="numeric" name="${row.name}" class="savings_amount_input" placeholder="${row.placeholder}" aria-label="${row.label.replace(/<[^>]+>/g, ' ')}" ${row.readonly ? 'readonly' : ''}>
+                <span class="amount_unit">${row.unit}</span>
+              </div>
+            </div>`;
+        }
+
+        if (row.type === 'period') {
+          const btns = row.options
+            .map((opt, idx) => `<button type="button" class="period_btn${idx === 0 ? ' is_active' : ''}" data-period="${opt}">${opt}</button>`)
+            .join('');
+          return `
+            <div class="${rowClasses.join(' ')} filter_row_period">
+              <div class="savings_period_options" role="group" aria-label="${row.label}">${btns}</div>
+            </div>`;
+        }
+
+        if (row.type === 'segment') {
+          const btns = row.options
+            .map((opt, idx) => `<button type="button" class="finder_segment_btn${idx === 0 ? ' is_active' : ''}" data-value="${opt}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${opt}</button>`)
+            .join('');
+          return `
+            <div class="${rowClasses.join(' ')}">
+              <div class="finder_segment_group" role="group" aria-label="${row.label}" data-name="${row.name}" data-controls-region="${row.controlsRegion ? 'true' : 'false'}">${btns}</div>
+            </div>`;
+        }
+
+        if (row.type === 'region') {
+          return `
+            <div class="${rowClasses.join(' ')}">
+              <div class="region_input_wrap"${row.regionToggleBy ? ` data-region-toggle="${row.regionToggleBy}"` : ''}>
+                <input type="text" name="${row.name}" class="region_input" placeholder="${row.placeholder}" aria-label="${row.label}">
+              </div>
+            </div>`;
+        }
+
+        const boxes = row.options
+          .map((opt) => {
+            const isChecked = row.defaultAll && opt === '전체' ? ' checked' : '';
+            return `<label class="custom_checkbox"><input type="checkbox" name="${row.name}" value="${opt}"${isChecked}><span class="checkbox_box"></span><span>${opt}</span></label>`;
+          })
+          .join('');
+        return `
+          <div class="${rowClasses.join(' ')}">
+            <div class="checkbox_group" role="group" aria-label="${row.label}">${boxes}</div>
+          </div>`;
+      })
+      .join('');
+
+    bindProductFilterInteractions();
+  }
+
+  function handleProductTabChange(event) {
+    const clickedTab = event.currentTarget;
+    const selectedType = clickedTab.dataset.type || '정기예금';
+    finderTabs.forEach((tab) => {
+      const isSelected = tab === clickedTab;
+      tab.classList.toggle('is_active', isSelected);
+      tab.setAttribute('aria-selected', String(isSelected));
+    });
+    renderProductFilterForm(selectedType);
+  }
+
+  function handleQuickSearchSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(quickSearchForm);
+    const type = String(formData.get('product_type') || '').trim() || '전체';
+    const goal = String(formData.get('financial_goal') || '').trim() || '전체';
+    const target = String(formData.get('eligibility') || '').trim() || '전체';
+    showStatusToast(`빠른 검색 조건 적용: 유형(${type}) · 목적(${goal}) · 대상(${target})`);
+  }
+
+  function handleProductFilterSubmit(event) {
+    event.preventDefault();
+    const activeTab = document.querySelector('.finder_tab.is_active');
+    const activePeriod = productFilterForm ? productFilterForm.querySelector('.period_btn.is_active') : null;
+    const activeSegment = productFilterForm ? productFilterForm.querySelector('.finder_segment_btn.is_active') : null;
+    const tabName = activeTab ? activeTab.dataset.type : '정기예금';
+    const subLabel = activePeriod
+      ? activePeriod.dataset.period
+      : activeSegment
+        ? activeSegment.dataset.value
+        : '선택 조건';
+    showStatusToast(`${tabName} (${subLabel}) 조건으로 상품을 조회했습니다.`);
+  }
+
+  function handleScrollTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.addEventListener('scroll', handleHeaderScroll, { passive: true });
+  handleHeaderScroll();
+
+  if (menuTrigger) {
+    menuTrigger.addEventListener('click', handleMenuToggle);
+  }
+
+  categoryTabs.forEach((tab) => tab.addEventListener('click', handleCategoryChange));
+  finderTabs.forEach((tab) => tab.addEventListener('click', handleProductTabChange));
+
+  if (quickSearchForm) {
+    quickSearchForm.addEventListener('submit', handleQuickSearchSubmit);
+  }
+  if (productFilterForm) {
+    productFilterForm.addEventListener('submit', handleProductFilterSubmit);
+    renderProductFilterForm('정기예금');
   }
   if (topBtn) {
     topBtn.addEventListener('click', handleScrollTop);

@@ -611,7 +611,7 @@
           </div>
 
           <form id="product_filter_form" class="product_filter_form">
-            <div class="filter_labels" aria-hidden="true">
+            <div id="filter_labels" class="filter_labels" aria-hidden="true">
               <div class="filter_label_cell">저축금액</div>
               <div class="filter_label_cell">저축 예정기간</div>
               <div class="filter_label_cell">금융권역</div>
@@ -623,75 +623,77 @@
             </div>
 
             <div class="filter_options_box">
-              <div class="filter_row filter_row_amount">
-                <div class="savings_amount_input_wrap">
-                  <input type="text" inputmode="numeric" id="savings_amount" name="savings_amount" class="savings_amount_input" placeholder="ex) 100,000" aria-label="저축금액 숫자 입력">
-                  <span class="amount_unit">원</span>
+              <div id="filter_options_body" class="filter_options_body">
+                <div class="filter_row filter_row_amount">
+                  <div class="savings_amount_input_wrap">
+                    <input type="text" inputmode="numeric" id="savings_amount" name="savings_amount" class="savings_amount_input" placeholder="ex) 100,000" aria-label="저축금액 숫자 입력">
+                    <span class="amount_unit">원</span>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_period">
-                <div class="savings_period_options" role="group" aria-label="저축 예정기간">
-                  <button type="button" class="period_btn is_active" data-period="1개월">1개월</button>
-                  <button type="button" class="period_btn" data-period="3개월">3개월</button>
-                  <button type="button" class="period_btn" data-period="6개월">6개월</button>
-                  <button type="button" class="period_btn" data-period="12개월">12개월</button>
-                  <button type="button" class="period_btn" data-period="24개월">24개월</button>
-                  <button type="button" class="period_btn" data-period="36개월">36개월</button>
+                <div class="filter_row filter_row_period">
+                  <div class="savings_period_options" role="group" aria-label="저축 예정기간">
+                    <button type="button" class="period_btn is_active" data-period="1개월">1개월</button>
+                    <button type="button" class="period_btn" data-period="3개월">3개월</button>
+                    <button type="button" class="period_btn" data-period="6개월">6개월</button>
+                    <button type="button" class="period_btn" data-period="12개월">12개월</button>
+                    <button type="button" class="period_btn" data-period="24개월">24개월</button>
+                    <button type="button" class="period_btn" data-period="36개월">36개월</button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_divider">
-                <div class="checkbox_group" role="group" aria-label="금융권역">
-                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="은행"><span class="checkbox_box"></span><span>은행</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="저축은행"><span class="checkbox_box"></span><span>저축은행</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="institution" value="신협조합"><span class="checkbox_box"></span><span>신협조합</span></label>
+                <div class="filter_row filter_row_divider">
+                  <div class="checkbox_group" role="group" aria-label="금융권역">
+                    <label class="custom_checkbox"><input type="checkbox" name="institution" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="institution" value="은행"><span class="checkbox_box"></span><span>은행</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="institution" value="저축은행"><span class="checkbox_box"></span><span>저축은행</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="institution" value="신협조합"><span class="checkbox_box"></span><span>신협조합</span></label>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_divider">
-                <div class="checkbox_group" role="group" aria-label="이자계산방식">
-                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="단리"><span class="checkbox_box"></span><span>단리</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="복리"><span class="checkbox_box"></span><span>복리</span></label>
+                <div class="filter_row filter_row_divider">
+                  <div class="checkbox_group" role="group" aria-label="이자계산방식">
+                    <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="전체" checked><span class="checkbox_box"></span><span>전체</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="단리"><span class="checkbox_box"></span><span>단리</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="interest_type" value="복리"><span class="checkbox_box"></span><span>복리</span></label>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_divider">
-                <div class="region_input_wrap">
-                  <input type="text" id="region_input" name="region" class="region_input" placeholder="ex)서울" aria-label="지역 입력">
+                <div class="filter_row filter_row_divider">
+                  <div class="region_input_wrap">
+                    <input type="text" id="region_input" name="region" class="region_input" placeholder="ex)서울" aria-label="지역 입력">
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_divider">
-                <div class="checkbox_group" role="group" aria-label="가입대상">
-                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="제한없음"><span class="checkbox_box"></span><span>제한없음</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="정책·우대지원"><span class="checkbox_box"></span><span>정책·우대지원</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="특정대상"><span class="checkbox_box"></span><span>특정대상</span></label>
+                <div class="filter_row filter_row_divider">
+                  <div class="checkbox_group" role="group" aria-label="가입대상">
+                    <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="제한없음"><span class="checkbox_box"></span><span>제한없음</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="정책·우대지원"><span class="checkbox_box"></span><span>정책·우대지원</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="eligibility_opt" value="특정대상"><span class="checkbox_box"></span><span>특정대상</span></label>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_divider">
-                <div class="checkbox_group" role="group" aria-label="가입방법">
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전체"><span class="checkbox_box"></span><span>전체</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="영업점"><span class="checkbox_box"></span><span>영업점</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="인터넷"><span class="checkbox_box"></span><span>인터넷</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="스마트폰"><span class="checkbox_box"></span><span>스마트폰</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="모집인"><span class="checkbox_box"></span><span>모집인</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전화(텔레뱅킹)"><span class="checkbox_box"></span><span>전화(텔레뱅킹)</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="기타"><span class="checkbox_box"></span><span>기타</span></label>
+                <div class="filter_row filter_row_divider">
+                  <div class="checkbox_group" role="group" aria-label="가입방법">
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전체"><span class="checkbox_box"></span><span>전체</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="영업점"><span class="checkbox_box"></span><span>영업점</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="인터넷"><span class="checkbox_box"></span><span>인터넷</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="스마트폰"><span class="checkbox_box"></span><span>스마트폰</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="모집인"><span class="checkbox_box"></span><span>모집인</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="전화(텔레뱅킹)"><span class="checkbox_box"></span><span>전화(텔레뱅킹)</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="apply_method" value="기타"><span class="checkbox_box"></span><span>기타</span></label>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter_row filter_row_preferential">
-                <div class="checkbox_group" role="group" aria-label="우대조건">
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="비대면 가입"><span class="checkbox_box"></span><span>비대면 가입</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="재예치"><span class="checkbox_box"></span><span>재예치</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="주거래(급여,연금 이체 등)"><span class="checkbox_box"></span><span>주거래(급여,연금 이체 등)</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="첫거래"><span class="checkbox_box"></span><span>첫거래</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="연령"><span class="checkbox_box"></span><span>연령</span></label>
-                  <label class="custom_checkbox"><input type="checkbox" name="preferential" value="타상품가입·실적"><span class="checkbox_box"></span><span>타상품가입·실적</span></label>
+                <div class="filter_row filter_row_preferential">
+                  <div class="checkbox_group" role="group" aria-label="우대조건">
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="비대면 가입"><span class="checkbox_box"></span><span>비대면 가입</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="재예치"><span class="checkbox_box"></span><span>재예치</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="주거래(급여,연금 이체 등)"><span class="checkbox_box"></span><span>주거래(급여,연금 이체 등)</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="첫거래"><span class="checkbox_box"></span><span>첫거래</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="연령"><span class="checkbox_box"></span><span>연령</span></label>
+                    <label class="custom_checkbox"><input type="checkbox" name="preferential" value="타상품가입·실적"><span class="checkbox_box"></span><span>타상품가입·실적</span></label>
+                  </div>
                 </div>
               </div>
 

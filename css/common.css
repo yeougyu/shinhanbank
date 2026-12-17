@@ -1882,7 +1882,7 @@ body.is_intro_locked .desktop_home main {
 .product_filter_form {
   width: min(1043px, 100%);
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 49px;
 }
 
@@ -1906,7 +1906,15 @@ body.is_intro_locked .desktop_home main {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: 6px;
+}
+
+.filter_label_cell_multiline {
+  height: 36px;
+  margin: -3px 0;
+  font-size: 13px;
+  line-height: 1.15;
 }
 
 .filter_label_cell.has_help strong {
@@ -1919,6 +1927,11 @@ body.is_intro_locked .desktop_home main {
   border: 1px solid var(--clr-border-default);
   border-radius: 24px;
   padding: 6px 40px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter_options_body {
   display: flex;
   flex-direction: column;
 }
@@ -1987,6 +2000,36 @@ body.is_intro_locked .desktop_home main {
 .period_btn.is_active {
   background: var(--clr-brand-blue);
   color: #ffffff;
+}
+
+.finder_segment_group {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 4px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.finder_segment_btn {
+  height: 36px;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--clr-text-body);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.finder_segment_btn.is_active {
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+}
+
+.region_input_wrap.is_field_hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .checkbox_group {
