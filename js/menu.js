@@ -341,6 +341,245 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
+     2번 섹션: #C4D7F5 → 8번 그라데이션 물감 소용돌이 양방향 확산 + 순차 등장/역재생
+     ======================================================================== */
+  const communityInkSection = document.getElementById('community_initiatives_section');
+  const inkCanvas = document.getElementById('initiative_ink_canvas');
+  const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (communityInkSection && inkCanvas && !prefersReducedMotionGlobal) {
+    const inkCtx = inkCanvas.getContext('2d');
+    if (inkCtx) {
+      let inkWidth = 0;
+      let inkHeight = 0;
+      let inkProgress = 0;
+      let inkDirection = 0; // 1: 정방향(퍼짐), -1: 역방향(되돌아감), 0: 정지
+      let inkRafId = 0;
+      let inkLastTs = 0;
+      let sidesTimerId = 0;
+
+      const INK_BASE_COLOR = '#C4D7F5';
+      const INK_FORWARD_MS = 1550;
+      const INK_REVERSE_MS = 1150;
+
+      communityInkSection.classList.add('is_ink_ready');
+
+      function easeInOutCubicInk(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function traceOrganicBlob(ctx, cx, cy, baseR, rot, wobbleStrength, phase) {
+        const steps = 84;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i += 1) {
+          const theta = (i / steps) * Math.PI * 2;
+          const wave1 = Math.sin(theta * 3 + rot * 1.4 + phase) * 0.14;
+          const wave2 = Math.cos(theta * 5 - rot * 2.1 + phase * 1.3) * 0.085;
+          const wave3 = Math.sin(theta * 2 + rot * 0.9) * 0.11;
+          const r = Math.max(0, baseR * (1 + (wave1 + wave2 + wave3) * wobbleStrength));
+          const x = cx + Math.cos(theta) * r;
+          const y = cy + Math.sin(theta) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawSwirlArc(ctx, cx, cy, radius, startAng, sweep, lineWidth, strokeStyle) {
+        if (radius <= 2 || lineWidth <= 0.5) return;
+        const segments = 32;
+        ctx.beginPath();
+        for (let i = 0; i <= segments; i += 1) {
+          const f = i / segments;
+          const ang = startAng + sweep * f;
+          const spiralR = radius * (0.94 + 0.14 * Math.sin(f * Math.PI) + 0.05 * Math.cos(ang * 3));
+          const x = cx + Math.cos(ang) * spiralR;
+          const y = cy + Math.sin(ang) * spiralR;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      function drawInkState(t) {
+        const cx = inkWidth * 0.5;
+        const cy = inkHeight * 0.5;
+        const maxR = Math.hypot(cx, cy) * 1.24;
+
+        inkCtx.fillStyle = INK_BASE_COLOR;
+        inkCtx.fillRect(0, 0, inkWidth, inkHeight);
+
+        if (t <= 0.001) return;
+
+        const targetGrad = inkCtx.createLinearGradient(0, 0, 0, inkHeight);
+        targetGrad.addColorStop(0, '#F7FBFD');
+        targetGrad.addColorStop(0.27, '#EFF7FB');
+        targetGrad.addColorStop(0.63, '#E8F4F8');
+        targetGrad.addColorStop(1, '#F7FBFD');
+
+        if (t >= 0.999) {
+          inkCtx.fillStyle = targetGrad;
+          inkCtx.fillRect(0, 0, inkWidth, inkHeight);
+          return;
+        }
+
+        const eased = easeInOutCubicInk(t);
+        const mainR = maxR * eased;
+        const spin = t * 2.75;
+        const wobble = Math.max(0.06, 1 - Math.pow(t, 2.2));
+
+        traceOrganicBlob(inkCtx, cx, cy, mainR, spin, wobble, 0.4);
+        inkCtx.fillStyle = targetGrad;
+        inkCtx.fill();
+
+        if (t > 0.04 && t < 0.94) {
+          const ringFade = 1 - Math.max(0, (t - 0.72) / 0.22);
+          drawSwirlArc(
+            inkCtx,
+            cx,
+            cy,
+            mainR * 1.11,
+            spin - 0.6,
+            Math.PI * 1.18,
+            Math.max(4, mainR * 0.14 * ringFade),
+            targetGrad
+          );
+          drawSwirlArc(
+            inkCtx,
+            cx,
+            cy,
+            mainR * 1.16,
+            spin + Math.PI * 0.85,
+            Math.PI * 0.92,
+            Math.max(3, mainR * 0.1 * ringFade),
+            targetGrad
+          );
+        }
+
+        if (t > 0.08 && t < 0.86) {
+          const cutFade = Math.sin(Math.min(1, (t - 0.08) / 0.78) * Math.PI);
+          drawSwirlArc(
+            inkCtx,
+            cx,
+            cy,
+            mainR * 0.78,
+            spin * 1.15 + 0.4,
+            Math.PI * 1.32,
+            Math.max(0, mainR * 0.075 * cutFade),
+            INK_BASE_COLOR
+          );
+          drawSwirlArc(
+            inkCtx,
+            cx,
+            cy,
+            mainR * 0.56,
+            -spin * 0.95 + 2.1,
+            Math.PI * 1.12,
+            Math.max(0, mainR * 0.055 * cutFade),
+            INK_BASE_COLOR
+          );
+        }
+      }
+
+      function resizeInkCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        inkWidth = communityInkSection.clientWidth || window.innerWidth;
+        inkHeight = communityInkSection.clientHeight || 1080;
+        inkCanvas.width = Math.round(inkWidth * dpr);
+        inkCanvas.height = Math.round(inkHeight * dpr);
+        inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawInkState(inkProgress);
+      }
+
+      function stepInkAnimation(ts) {
+        inkRafId = 0;
+        if (inkDirection === 0) {
+          inkLastTs = 0;
+          return;
+        }
+
+        const dt = inkLastTs ? Math.min(50, ts - inkLastTs) : 16.67;
+        inkLastTs = ts;
+
+        if (inkDirection > 0) {
+          inkProgress = Math.min(1, inkProgress + dt / INK_FORWARD_MS);
+          drawInkState(inkProgress);
+
+          if (inkProgress >= 0.82) {
+            communityInkSection.classList.add('is_center_revealed');
+          }
+
+          if (inkProgress >= 1) {
+            inkDirection = 0;
+            inkLastTs = 0;
+            communityInkSection.classList.add('is_ink_done', 'is_center_revealed');
+            window.clearTimeout(sidesTimerId);
+            sidesTimerId = window.setTimeout(() => {
+              if (inkProgress >= 1) {
+                communityInkSection.classList.add('is_sides_revealed');
+              }
+            }, 380);
+            return;
+          }
+        } else {
+          inkProgress = Math.max(0, inkProgress - dt / INK_REVERSE_MS);
+          drawInkState(inkProgress);
+
+          if (inkProgress <= 0) {
+            inkDirection = 0;
+            inkLastTs = 0;
+            return;
+          }
+        }
+
+        inkRafId = window.requestAnimationFrame(stepInkAnimation);
+      }
+
+      function playInkForward() {
+        if (inkDirection === 1 || inkProgress >= 1) return;
+        inkDirection = 1;
+        inkLastTs = 0;
+        if (!inkRafId) {
+          inkRafId = window.requestAnimationFrame(stepInkAnimation);
+        }
+      }
+
+      function playInkReverse() {
+        if (inkDirection === -1 || inkProgress <= 0) return;
+        window.clearTimeout(sidesTimerId);
+        communityInkSection.classList.remove('is_sides_revealed', 'is_center_revealed', 'is_ink_done');
+        inkDirection = -1;
+        inkLastTs = 0;
+        drawInkState(inkProgress);
+        if (!inkRafId) {
+          inkRafId = window.requestAnimationFrame(stepInkAnimation);
+        }
+      }
+
+      function syncInkWithScroll() {
+        const rect = communityInkSection.getBoundingClientRect();
+        const vh = window.innerHeight;
+
+        // 2번 섹션이 화면에 들어오면 정방향 퍼짐 재생
+        if (rect.top <= vh * 0.56 && rect.bottom >= vh * 0.15) {
+          playInkForward();
+        } else if (rect.top > vh * 0.56) {
+          // 위로 스크롤해서 2번 섹션 위쪽으로 올라가면 양옆·가운데 접히며 물감 역재생
+          playInkReverse();
+        }
+      }
+
+      resizeInkCanvas();
+      syncInkWithScroll();
+      window.addEventListener('resize', resizeInkCanvas, { passive: true });
+      window.addEventListener('scroll', syncInkWithScroll, { passive: true });
+    }
+  }
+
+  /* ========================================================================
      은행에서 추천하는 상품: 60fps 최적화 포인터 밀어내기 + 방사형 입자
      ======================================================================== */
   const recommendedSection = document.getElementById('recommended_products_section');

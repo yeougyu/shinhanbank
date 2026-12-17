@@ -629,16 +629,45 @@ body.is_intro_locked .desktop_home main {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(180deg, rgb(197, 218, 242) 0%, rgb(239, 247, 251) 2%, rgb(232, 244, 248) 50%, rgb(247, 251, 253) 100%);
+  background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 27%, #e8f4f8 63%, #f7fbfd 100%);
+}
+
+.community_initiatives_section.is_ink_ready {
+  background: #c4d7f5;
+}
+
+.community_initiatives_section.is_ink_done {
+  background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 27%, #e8f4f8 63%, #f7fbfd 100%);
+}
+
+.initiative_ink_canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.community_initiatives_section.is_ink_done .initiative_ink_canvas {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .rotating_ornament {
   position: absolute;
   width: 560px;
   height: 560px;
+  z-index: 1;
   pointer-events: none;
   opacity: 0.72;
+  transition: opacity 0.9s ease;
   animation: spinSlow 36s linear infinite;
+}
+
+.community_initiatives_section.is_ink_ready:not(.is_ink_done) .rotating_ornament {
+  opacity: 0;
 }
 
 .ornament_left {
@@ -658,7 +687,7 @@ body.is_intro_locked .desktop_home main {
 
 .initiative_card_list {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(1600px, calc(100% - 48px));
   padding: 60px 0;
   display: grid;
@@ -671,6 +700,46 @@ body.is_intro_locked .desktop_home main {
   gap: 46px;
   min-height: 600px;
   padding: 60px;
+}
+
+/* 물감 퍼짐 후 가운데(7번 이미지) 확대 등장 → 양옆 카드 펼침 등장 */
+.community_initiatives_section.is_ink_ready .initiative_card_awards {
+  opacity: 0;
+  transform: scale(0.56);
+  transform-origin: center center;
+  transition:
+    opacity 0.85s ease,
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.community_initiatives_section.is_ink_ready.is_center_revealed .initiative_card_awards {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.community_initiatives_section.is_ink_ready .initiative_card_sustainability {
+  opacity: 0;
+  transform: translate3d(68px, 0, 0) scale(0.95);
+  transition:
+    opacity 0.9s ease,
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.community_initiatives_section.is_ink_ready .initiative_card_inclusive {
+  opacity: 0;
+  transform: translate3d(-68px, 0, 0) scale(0.95);
+  transition:
+    opacity 0.9s ease,
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.community_initiatives_section.is_ink_ready.is_sides_revealed .initiative_card_sustainability,
+.community_initiatives_section.is_ink_ready.is_sides_revealed .initiative_card_inclusive {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .initiative_card_bordered {
