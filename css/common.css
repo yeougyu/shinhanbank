@@ -300,8 +300,8 @@ img {
 
 .hero_copy_wrap {
   position: absolute;
-  left: 241px;
-  top: 173px;
+  left: 181px;
+  top: 383px;
   color: #121310;
 }
 
@@ -309,7 +309,6 @@ img {
   display: flex;
   flex-direction: column;
   line-height: 1.1;
-  margin-bottom: 42px;
 }
 
 .hero_title_line1 {
@@ -361,17 +360,17 @@ img {
 }
 
 /* ==========================================================================
-   3. 글로벌·ESG 배너 (645:1800)
+   3. 글로벌·ESG·고객만족도 3단 배너 (713:1160)
    ========================================================================== */
 .community_initiatives_section {
   position: relative;
   width: 100%;
-  min-height: 750px;
+  min-height: 1080px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #f6fafd 0%, #deeff6 50%, #f6fafd 100%);
+  background: linear-gradient(180deg, #f6fafd 0%, #e8f4f8 50%, #f7fbfd 100%);
 }
 
 .rotating_ornament {
@@ -404,49 +403,73 @@ img {
   width: min(1600px, calc(100% - 48px));
   padding: 60px 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .initiative_card {
   display: flex;
   flex-direction: column;
   gap: 46px;
-  padding: 60px 80px;
+  min-height: 600px;
+  padding: 60px;
 }
 
-.initiative_card_inclusive {
+.initiative_card_bordered {
   border-left: 1px solid #666666;
 }
 
 .initiative_card_copy {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 8px;
   color: #000000;
+  word-break: keep-all;
+}
+
+.initiative_copy_spaced {
+  gap: 31px;
 }
 
 .initiative_sub {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 400;
-  letter-spacing: -0.66px;
-  white-space: pre-wrap;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  color: #121310;
+}
+
+.initiative_sub strong {
+  font-weight: 600;
 }
 
 .initiative_title {
-  font-size: 50px;
+  font-size: 42px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.08;
+  color: #000000;
+}
+
+.initiative_title_awards {
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #121310;
+}
+
+.initiative_title_awards strong {
+  font-weight: 800;
 }
 
 .initiative_card_media {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: auto;
 }
 
 .initiative_image_box {
   width: 100%;
-  max-width: 640px;
+  max-width: 400px;
   height: 200px;
   overflow: hidden;
   position: relative;
@@ -471,10 +494,16 @@ img {
   transform: scale(1.05);
 }
 
+.initiative_tag_rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .initiative_tag_list {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 14px 18px;
   font-size: 20px;
   font-weight: 200;
   color: #000000;
@@ -2061,7 +2090,7 @@ img {
     grid-template-columns: 1fr;
   }
 
-  .initiative_card_inclusive {
+  .initiative_card_bordered {
     border-left: 0;
     border-top: 1px solid #666666;
   }
