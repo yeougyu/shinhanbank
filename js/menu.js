@@ -346,19 +346,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroPanelEl = document.getElementById('hero_panel');
   const heroMorphLayer = document.getElementById('hero_morph_layer');
   const heroCopyWrap = document.getElementById('hero_copy_wrap');
+  const communitySectionEl = document.getElementById('community_initiatives_section');
   const inclusiveTargetBox = document.getElementById('inclusive_target_box');
   const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (heroSectionEl && heroPanelEl && heroMorphLayer && inclusiveTargetBox && !prefersReducedMotionGlobal) {
-    let morphRafPending = false;
+    let morphRafId = 0;
+    let lastFrameTs = 0;
+    let targetP = 0;
+    let currentP = 0;
 
-    function easeInOutCubic(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    if (communitySectionEl) {
+      communitySectionEl.classList.add('is_morph_ready');
     }
 
-    function updateHeroVideoMorph() {
-      morphRafPending = false;
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
 
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function computeTargetProgress() {
+      const heroHeight = heroSectionEl.offsetHeight || window.innerHeight;
+      const morphEnd = heroHeight * 1.04;
+      return Math.max(0, Math.min(1, window.scrollY / morphEnd));
+    }
+
+    function renderHeroVideoMorph(p) {
       if (window.innerWidth <= 1180) {
         heroMorphLayer.classList.remove('is_morphing', 'is_docked');
         heroMorphLayer.style.transform = '';
@@ -366,6 +382,9 @@ document.addEventListener('DOMContentLoaded', () => {
         heroMorphLayer.style.height = '';
         heroMorphLayer.style.opacity = '';
         inclusiveTargetBox.classList.remove('is_morph_hidden');
+        if (communitySectionEl) {
+          communitySectionEl.classList.add('is_cards_revealed');
+        }
         if (heroCopyWrap) {
           heroCopyWrap.style.opacity = '';
           heroCopyWrap.style.transform = '';
@@ -373,17 +392,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const heroHeight = heroSectionEl.offsetHeight || window.innerHeight;
-      const scrollY = window.scrollY;
-      const morphEnd = heroHeight * 0.94;
-      const p = Math.max(0, Math.min(1, scrollY / morphEnd));
-
-      // 히어로 카피는 스크롤 초반(0~38%)에 부드럽게 위로 페이드 아웃
+      // 히어로 카피는 스크롤 초반(0~42%)에 서서히 위로 페이드 아웃
       if (heroCopyWrap) {
-        const copyAlpha = Math.max(0, 1 - p / 0.38);
-        const copyShiftY = -Math.min(1, p / 0.38) * 36;
+        const copyProgress = Math.min(1, p / 0.42);
+        const copyAlpha = 1 - easeInOutQuad(copyProgress);
+        const copyShiftY = -copyProgress * 42;
         heroCopyWrap.style.opacity = copyAlpha.toFixed(3);
         heroCopyWrap.style.transform = `translate3d(0, ${copyShiftY.toFixed(1)}px, 0)`;
+      }
+
+      // 동영상이 1열 포용 금융 이미지 자리에 완전히 안착한 뒤(97% 이상)
+      // 1열 글씨·해시태그가 먼저 올라오고, 이어서 2열 → 3열 카드가 순차 등장
+      if (communitySectionEl) {
+        if (p >= 0.97) {
+          communitySectionEl.classList.add('is_cards_revealed');
+        } else if (p < 0.25) {
+          communitySectionEl.classList.remove('is_cards_revealed');
+        }
       }
 
       if (p <= 0.002) {
@@ -392,57 +417,91 @@ document.addEventListener('DOMContentLoaded', () => {
         heroMorphLayer.style.width = '';
         heroMorphLayer.style.height = '';
         heroMorphLayer.style.opacity = '';
+        heroMorphLayer.style.boxShadow = '';
         inclusiveTargetBox.classList.add('is_morph_hidden');
         return;
       }
 
-      if (p >= 0.998) {
+      if (p >= 0.992) {
         heroMorphLayer.classList.remove('is_morphing');
         heroMorphLayer.classList.add('is_docked');
         heroMorphLayer.style.transform = '';
         heroMorphLayer.style.width = '';
         heroMorphLayer.style.height = '';
         heroMorphLayer.style.opacity = '0';
+        heroMorphLayer.style.boxShadow = '';
         inclusiveTargetBox.classList.remove('is_morph_hidden');
         return;
       }
 
       const heroRect = heroPanelEl.getBoundingClientRect();
       const targetRect = inclusiveTargetBox.getBoundingClientRect();
-      const eased = easeInOutCubic(p);
+      const heroHeight = heroSectionEl.offsetHeight || window.innerHeight;
+      const morphEnd = heroHeight * 1.04;
+      const heroTopDoc = heroRect.top + window.scrollY;
+      const startTop = heroTopDoc - p * morphEnd;
+      const eased = easeInOutSine(p);
 
       const curLeft = heroRect.left + (targetRect.left - heroRect.left) * eased;
-      const curTop = heroRect.top + (targetRect.top - heroRect.top) * eased;
+      const curTop = startTop + (targetRect.top - startTop) * eased;
       const curW = heroRect.width + (targetRect.width - heroRect.width) * eased;
       const curH = heroRect.height + (targetRect.height - heroRect.height) * eased;
+
+      // 안착에 가까워질수록 그림자를 서서히 줄여 자연스럽게 스며들도록 처리
+      const shadowAlpha = Math.max(0, 0.14 * (1 - Math.pow(p, 2)));
 
       heroMorphLayer.classList.remove('is_docked');
       heroMorphLayer.classList.add('is_morphing');
       heroMorphLayer.style.transform = `translate3d(${curLeft.toFixed(1)}px, ${curTop.toFixed(1)}px, 0)`;
       heroMorphLayer.style.width = `${curW.toFixed(1)}px`;
       heroMorphLayer.style.height = `${curH.toFixed(1)}px`;
+      heroMorphLayer.style.opacity = '1';
+      heroMorphLayer.style.boxShadow = `0 22px 48px rgba(17, 36, 92, ${shadowAlpha.toFixed(3)})`;
 
-      // 도착 직전(84%~100%) 포용 금융 이미지와 자연스럽게 교차 페이드
-      if (p >= 0.84) {
-        inclusiveTargetBox.classList.remove('is_morph_hidden');
-        const fadeOut = 1 - (p - 0.84) / 0.16;
-        heroMorphLayer.style.opacity = Math.max(0, fadeOut).toFixed(3);
+      // 완전히 안착하기 전까지는 원본 이미지를 숨겨 이중 겹침을 방지
+      inclusiveTargetBox.classList.add('is_morph_hidden');
+    }
+
+    function stepHeroMorph(ts) {
+      morphRafId = 0;
+      const dt = lastFrameTs ? Math.min(0.05, (ts - lastFrameTs) / 1000) : 1 / 60;
+      lastFrameTs = ts;
+
+      targetP = computeTargetProgress();
+      // 프레임률 독립적 감쇠 보간 (느긋하고 부드럽게 따라오는 관성)
+      const smoothFactor = 1 - Math.exp(-3.4 * dt);
+      currentP += (targetP - currentP) * smoothFactor;
+
+      const diff = Math.abs(targetP - currentP);
+      if (diff < 0.0005) {
+        currentP = targetP;
+      }
+
+      renderHeroVideoMorph(currentP);
+
+      // 모핑 중이거나 목표치에 도달하지 않았으면 계속 부드럽게 보간
+      if (diff >= 0.0005) {
+        morphRafId = window.requestAnimationFrame(stepHeroMorph);
       } else {
-        inclusiveTargetBox.classList.add('is_morph_hidden');
-        heroMorphLayer.style.opacity = '1';
+        lastFrameTs = 0;
       }
     }
 
     function scheduleHeroMorph() {
-      if (!morphRafPending) {
-        morphRafPending = true;
-        window.requestAnimationFrame(updateHeroVideoMorph);
+      targetP = computeTargetProgress();
+      if (!morphRafId) {
+        lastFrameTs = 0;
+        morphRafId = window.requestAnimationFrame(stepHeroMorph);
       }
     }
 
+    // 초기 로드 시 현재 스크롤 위치에 맞춰 즉시 동기화
+    currentP = computeTargetProgress();
+    targetP = currentP;
+    renderHeroVideoMorph(currentP);
+
     window.addEventListener('scroll', scheduleHeroMorph, { passive: true });
     window.addEventListener('resize', scheduleHeroMorph, { passive: true });
-    updateHeroVideoMorph();
   }
 
   /* ========================================================================
