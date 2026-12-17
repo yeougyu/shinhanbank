@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.classList.remove('is_intro_locked');
       setTimeout(() => {
         introPreloader.remove();
-      }, 800);
+      }, 1900);
     }
 
     if (introEnterBtn) {

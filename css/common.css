@@ -87,12 +87,12 @@ body.is_intro_locked {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+  transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.8s;
 }
 
 .intro_preloader.is_closing {
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.04);
   visibility: hidden;
   pointer-events: none;
 }
@@ -123,7 +123,7 @@ body.is_intro_locked {
 .intro_content {
   position: relative;
   z-index: 1;
-  width: min(920px, calc(100% - 48px));
+  width: min(1280px, calc(100% - 48px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -209,10 +209,15 @@ body.is_intro_locked {
 
 .intro_subtitle {
   font-family: 'SUIT Variable', sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: #555a66;
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #5b34fa 0%, #1dadf7 34%, #00d4ff 65%, #7503f8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  word-break: keep-all;
 }
 
 .intro_enter_btn {
@@ -221,39 +226,44 @@ body.is_intro_locked {
   gap: 18px;
   padding: 10px 14px;
   font-family: 'SUIT Variable', sans-serif;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: 0.06em;
-  color: #2c3445;
-  transition: color 0.25s ease, gap 0.3s ease;
+  transition: gap 0.3s ease, filter 0.25s ease;
+}
+
+.intro_btn_label {
+  background: linear-gradient(90deg, #5b34fa 0%, #1dadf7 34%, #00d4ff 65%, #7503f8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .intro_btn_line {
   width: 84px;
-  height: 1px;
-  background: #cfd6e3;
-  transition: width 0.3s ease, background-color 0.25s ease;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(91, 52, 250, 0.45) 0%, rgba(29, 173, 247, 0.85) 50%, rgba(117, 3, 248, 0.45) 100%);
+  transition: width 0.3s ease, opacity 0.25s ease;
 }
 
 .intro_btn_star {
-  font-size: 15px;
-  color: #9aa7bf;
+  font-size: 16px;
+  color: #5b34fa;
   transition: color 0.25s ease, transform 0.35s ease;
 }
 
 .intro_enter_btn:hover {
-  color: var(--clr-brand-blue);
-  gap: 22px;
+  gap: 24px;
+  filter: drop-shadow(0 4px 14px rgba(29, 173, 247, 0.32));
 }
 
 .intro_enter_btn:hover .intro_btn_line {
-  width: 100px;
-  background: var(--clr-brand-blue);
+  width: 108px;
 }
 
 .intro_enter_btn:hover .intro_btn_star {
-  color: var(--clr-brand-blue);
-  transform: rotate(45deg) scale(1.15);
+  color: #00d4ff;
+  transform: rotate(45deg) scale(1.2);
 }
 
 .desktop_home {
