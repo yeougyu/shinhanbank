@@ -1,6 +1,60 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  /* ========================================================================
+     0. 인트로 로딩 화면 (0% -> 100% 드로잉 로딩 후 시작 버튼 표시)
+     ======================================================================== */
+  const introPreloader = document.getElementById('intro_preloader');
+  const introProgressBar = document.getElementById('intro_progress_bar');
+  const introProgressText = document.getElementById('intro_progress_text');
+  const introEnterBtn = document.getElementById('intro_enter_btn');
+
+  if (introPreloader) {
+    const startTime = performance.now();
+    const loadDuration = 1450;
+
+    window.requestAnimationFrame(() => {
+      introPreloader.classList.add('is_loading');
+    });
+
+    function stepIntroProgress(now) {
+      const progress = Math.min(1, (now - startTime) / loadDuration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const percent = Math.round(eased * 100);
+
+      if (introProgressBar) introProgressBar.style.width = `${percent}%`;
+      if (introProgressText) introProgressText.textContent = `${percent}%`;
+
+      if (progress < 1) {
+        window.requestAnimationFrame(stepIntroProgress);
+      } else {
+        introPreloader.classList.add('is_ready');
+      }
+    }
+
+    window.requestAnimationFrame(stepIntroProgress);
+
+    function dismissIntro() {
+      if (introPreloader.classList.contains('is_closing')) return;
+      introPreloader.classList.add('is_closing');
+      document.body.classList.remove('is_intro_locked');
+      setTimeout(() => {
+        introPreloader.remove();
+      }, 800);
+    }
+
+    if (introEnterBtn) {
+      introEnterBtn.addEventListener('click', dismissIntro);
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (introPreloader.classList.contains('is_ready') && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        dismissIntro();
+      }
+    });
+  }
+
   const siteHeader = document.getElementById('site_header');
   const menuTrigger = document.getElementById('menu_trigger');
   const primaryNav = document.querySelector('.primary_nav');

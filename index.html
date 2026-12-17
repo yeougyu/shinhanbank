@@ -12,7 +12,51 @@
   <link rel="stylesheet" href="./css/common.css">
   <script src="./js/menu.js" defer></script>
 </head>
-<body>
+<body class="is_intro_locked">
+  <!-- 0. 인트로 로딩 화면 (STARTRAIL 스타일 · 신한 블루프린트 로고) -->
+  <div id="intro_preloader" class="intro_preloader" role="dialog" aria-modal="true" aria-label="신한은행 인트로 화면">
+    <svg class="intro_bg_guides" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="rgba(120, 145, 195, 0.18)" stroke-width="1" stroke-dasharray="4 6">
+        <circle cx="960" cy="1480" r="820" />
+        <circle cx="960" cy="1480" r="1060" />
+        <circle cx="960" cy="1480" r="1300" />
+        <circle cx="960" cy="1480" r="1540" />
+        <line x1="960" y1="0" x2="960" y2="1080" stroke-dasharray="3 8" />
+        <line x1="0" y1="540" x2="1920" y2="540" stroke-dasharray="3 8" />
+      </g>
+      <g fill="rgba(120, 145, 195, 0.45)">
+        <path class="intro_star star_1" d="M110 250 L113 259 L122 262 L113 265 L110 274 L107 265 L98 262 L107 259 Z" />
+        <path class="intro_star star_2" d="M1785 215 L1788 224 L1797 227 L1788 230 L1785 239 L1782 230 L1773 227 L1782 224 Z" />
+        <path class="intro_star star_3" d="M1748 470 L1752 482 L1764 486 L1752 490 L1748 502 L1744 490 L1732 486 L1744 482 Z" />
+        <path class="intro_star star_4" d="M148 640 L151 648 L159 651 L151 654 L148 662 L145 654 L137 651 L145 648 Z" />
+      </g>
+    </svg>
+
+    <div class="intro_content">
+      <div class="intro_logo_stage">
+        <img src="./assets/images/intro-shinhan-blueprint.png" alt="Shinhan bank" class="intro_logo_img">
+      </div>
+
+      <div id="intro_loading_wrap" class="intro_loading_wrap">
+        <div class="intro_progress_track">
+          <div id="intro_progress_bar" class="intro_progress_bar"></div>
+        </div>
+        <span id="intro_progress_text" class="intro_progress_text">0%</span>
+      </div>
+
+      <div id="intro_ready_wrap" class="intro_ready_wrap">
+        <p class="intro_subtitle">고객의 기준이 신한의 기준입니다.</p>
+        <button type="button" id="intro_enter_btn" class="intro_enter_btn">
+          <span class="intro_btn_star" aria-hidden="true">✦</span>
+          <span class="intro_btn_line" aria-hidden="true"></span>
+          <span class="intro_btn_label">신한은행 시작하기</span>
+          <span class="intro_btn_line" aria-hidden="true"></span>
+          <span class="intro_btn_star" aria-hidden="true">✦</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="desktop_home" class="desktop_home">
     <!-- 1. 헤더 (645:1681) -->
     <header id="site_header" class="site_header">

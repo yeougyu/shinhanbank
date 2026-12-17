@@ -71,6 +71,191 @@ img {
   max-width: 100%;
 }
 
+body.is_intro_locked {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   0. 인트로 로딩 화면 (STARTRAIL 스타일 · 신한 블루프린트 로고)
+   ========================================================================== */
+.intro_preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+}
+
+.intro_preloader.is_closing {
+  opacity: 0;
+  transform: scale(1.03);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro_bg_guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.intro_star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: introStarTwinkle 3.6s ease-in-out infinite alternate;
+}
+
+.intro_star.star_2 { animation-delay: 0.9s; }
+.intro_star.star_3 { animation-delay: 1.7s; }
+.intro_star.star_4 { animation-delay: 2.4s; }
+
+@keyframes introStarTwinkle {
+  0% { opacity: 0.25; transform: scale(0.85); }
+  100% { opacity: 0.85; transform: scale(1.15); }
+}
+
+.intro_content {
+  position: relative;
+  z-index: 1;
+  width: min(920px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.intro_logo_stage {
+  width: min(760px, 100%);
+  margin-bottom: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro_logo_img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  clip-path: inset(0 100% 0 0);
+  transform: scale(0.97);
+  transition: clip-path 1.5s cubic-bezier(0.22, 1, 0.36, 1), transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_preloader.is_loading .intro_logo_img,
+.intro_preloader.is_ready .intro_logo_img {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+
+.intro_loading_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.intro_preloader.is_ready .intro_loading_wrap {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+}
+
+.intro_progress_track {
+  width: 240px;
+  height: 1.5px;
+  background: rgba(120, 145, 195, 0.22);
+  overflow: hidden;
+}
+
+.intro_progress_bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #00c6ff 0%, #0046ff 55%, #6a28ff 100%);
+  transition: width 0.08s linear;
+}
+
+.intro_progress_text {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #6b7280;
+}
+
+.intro_ready_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro_preloader.is_ready .intro_ready_wrap {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.intro_subtitle {
+  font-family: 'SUIT Variable', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #555a66;
+}
+
+.intro_enter_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  font-family: 'SUIT Variable', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #2c3445;
+  transition: color 0.25s ease, gap 0.3s ease;
+}
+
+.intro_btn_line {
+  width: 84px;
+  height: 1px;
+  background: #cfd6e3;
+  transition: width 0.3s ease, background-color 0.25s ease;
+}
+
+.intro_btn_star {
+  font-size: 15px;
+  color: #9aa7bf;
+  transition: color 0.25s ease, transform 0.35s ease;
+}
+
+.intro_enter_btn:hover {
+  color: var(--clr-brand-blue);
+  gap: 22px;
+}
+
+.intro_enter_btn:hover .intro_btn_line {
+  width: 100px;
+  background: var(--clr-brand-blue);
+}
+
+.intro_enter_btn:hover .intro_btn_star {
+  color: var(--clr-brand-blue);
+  transform: rotate(45deg) scale(1.15);
+}
+
 .desktop_home {
   width: 100%;
   min-width: 320px;
