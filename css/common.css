@@ -610,7 +610,7 @@ body.is_intro_locked {
 }
 
 .initiative_card_bordered {
-  border-left: 1px solid #666666;
+  border-left: 0;
 }
 
 .initiative_card_copy {
