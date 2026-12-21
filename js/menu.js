@@ -1,6 +1,20 @@
 'use strict';
 
+// 새로고침 시 브라우저의 이전 스크롤 복원을 비활성화하고 항상 맨 첫 화면(최상단)에서 시작
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+window.addEventListener('beforeunload', () => {
+  window.scrollTo(0, 0);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  window.addEventListener('load', () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  });
+
   /* ========================================================================
      0. 인트로 로딩 화면 (0% -> 100% 드로잉 로딩 후 시작 버튼 표시)
      ======================================================================== */
@@ -1564,9 +1578,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyCenterGlowState(y, opacity, pliT, ts) {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
-      // 3번 섹션에서 아래 4번 섹션으로 내려올 때 구체가 1.0배 -> 1.58배로 넉넉하게 커져 글씨를 감싸듯 밝힘
+      // 3번 섹션에서 아래 4번 섹션으로 내려올 때 구체가 1.0배 -> 1.88배로 넉넉하게 커져 글씨를 감싸듯 밝힘
       const descentExpandT = easeInOutSineOrb(clamp01Orb((y - sec3CenterY) / 480));
-      const orbScale = (1 + descentExpandT * 0.58) * pulse;
+      const orbScale = (1 + descentExpandT * 0.88) * pulse;
       centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${orbScale.toFixed(4)})`;
       centerGlowOrb.style.opacity = opacity.toFixed(3);
       centerGlowOrb.style.visibility = opacity <= 0.002 ? 'hidden' : 'visible';
