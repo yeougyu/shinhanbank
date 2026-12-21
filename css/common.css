@@ -1905,9 +1905,9 @@ body.is_intro_locked .desktop_home main {
 .recommend_orb_halo {
   position: absolute;
   left: 50%;
-  top: 304px;
-  width: 620px;
-  height: 620px;
+  top: 278px;
+  width: 540px;
+  height: 540px;
   border-radius: 50%;
   transform: translate3d(-50%, -50%, 0) scale(1);
   z-index: 1;
@@ -1938,7 +1938,7 @@ body.is_intro_locked .desktop_home main {
 .recommend_more_cat_img {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: 36px;
   width: 1809px;
   height: 1132px;
   max-width: none;
@@ -1953,7 +1953,7 @@ body.is_intro_locked .desktop_home main {
 .recommend_more_pill {
   position: absolute;
   left: 50%;
-  top: 304px;
+  top: 272px;
   z-index: 3;
   transform: translate3d(-50%, -50%, 0);
   display: inline-flex;

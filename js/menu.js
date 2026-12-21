@@ -1483,8 +1483,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let stickyEndScrollY = 0;
     let useStickyFinale = true;
     let rowTriggerYs = [];
-    let currentOrbY = 0;
-    let targetOrbY = 0;
+    let currentRelY = 0;
+    let targetRelY = 0;
     let currentOrbOpacity = 1;
     let targetOrbOpacity = 1;
     let currentPliT = 0;
@@ -1553,37 +1553,40 @@ document.addEventListener('DOMContentLoaded', () => {
         const sec4EndY = sec4TopInMain + recommendSectionEl.offsetHeight;
         const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
         return {
-          y: Math.min(sec4EndY, y),
+          viewCenterInMain,
+          relY: Math.min(sec4EndY, y) - viewCenterInMain,
           opacity: 1 - fadeT,
           pliT: fadeT >= 0.65 ? 1 : 0,
           pillT: fadeT >= 0.85 ? 1 : 0
         };
       }
 
-      // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 1.88배로 하강)
+      // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 화면 정중앙 고정 하강)
       if (scrollY <= stickyStartScrollY) {
-        const orbY = viewCenterInMain <= sec3CenterY + 90 ? sec3CenterY : viewCenterInMain;
-        return { y: orbY, opacity: 1, pliT: 0, pillT: 0 };
+        // 3번 섹션 중앙(sec3CenterY)에서 4번 섹션으로 내려올 때 튐 없이 부드럽게 화면 중앙(relY = 0)으로 합류
+        const relY = viewCenterInMain < sec3CenterY ? sec3CenterY - viewCenterInMain : 0;
+        return { viewCenterInMain, relY, opacity: 1, pliT: 0, pillT: 0 };
       }
 
       // Phase B: 4번 섹션 하단 Sticky 고정 구간
-      // 0% ~ 34%: 구체가 화면 맨 아래로 완전히 내려가며 소멸
+      // 0% ~ 34%: 구체가 화면 중앙에서 아래로 단조 하강하며 완전히 소멸 (위로 튀는 현상 원천 차단)
       // 34% ~ 54%: 스크롤을 내려도 화면이 잠시 멈춰있는 여백(대기 구간)
       // 54% ~ 78%: 좀 더 스크롤을 내리면 플리가 아래에서 위로 구체를 들고 부드럽게 올라와 안착
       // 78% ~ 92%: 안착 완료 후 구체 정중앙에 '추가 상품 보러가기 →' 버튼형 메시지 등장
       if (scrollY < stickyEndScrollY) {
         const stickyP = clamp01Orb((scrollY - stickyStartScrollY) / stickyRunway);
         const dropT = clamp01Orb(stickyP / 0.34);
-        const orbY = viewCenterInMain + easeInOutSineOrb(dropT) * (vh * 0.62);
+        const relY = dropT * (vh * 0.68);
         const opacity = 1 - clamp01Orb((dropT - 0.52) / 0.48);
         const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.54) / 0.24));
         const pillT = easeOutCubicOrb(clamp01Orb((stickyP - 0.78) / 0.14));
-        return { y: orbY, opacity, pliT, pillT };
+        return { viewCenterInMain, relY, opacity, pliT, pillT };
       }
 
       // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리+구체+버튼 유지 — 4번 섹션 내부 고정)
       return {
-        y: sec4TopInMain + recommendSectionEl.offsetHeight - 360,
+        viewCenterInMain,
+        relY: sec4TopInMain + recommendSectionEl.offsetHeight - 360 - viewCenterInMain,
         opacity: 0,
         pliT: 1,
         pillT: 1
@@ -1631,15 +1634,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     measureCenterGlowBounds();
     const initTargets = computeCenterGlowTargets();
-    currentOrbY = initTargets.y;
-    targetOrbY = initTargets.y;
+    currentRelY = initTargets.relY;
+    targetRelY = initTargets.relY;
     currentOrbOpacity = initTargets.opacity;
     targetOrbOpacity = initTargets.opacity;
     currentPliT = initTargets.pliT;
     targetPliT = initTargets.pliT;
     currentPillT = initTargets.pillT;
     targetPillT = initTargets.pillT;
-    applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, 0);
+    applyCenterGlowState(
+      initTargets.viewCenterInMain + currentRelY,
+      currentOrbOpacity,
+      currentPliT,
+      currentPillT,
+      0
+    );
 
     if (!prefersReducedMotion) {
       function stepCenterGlow(ts) {
@@ -1648,30 +1657,36 @@ document.addEventListener('DOMContentLoaded', () => {
         orbLastTs = ts;
 
         const targets = computeCenterGlowTargets();
-        targetOrbY = targets.y;
+        targetRelY = targets.relY;
         targetOrbOpacity = targets.opacity;
         targetPliT = targets.pliT;
         targetPillT = targets.pillT;
 
-        const smooth = 1 - Math.exp(-8.8 * dt);
-        const diffY = targetOrbY - currentOrbY;
+        const smooth = 1 - Math.exp(-11.5 * dt);
+        const diffRelY = targetRelY - currentRelY;
         const diffOp = targetOrbOpacity - currentOrbOpacity;
         const diffPli = targetPliT - currentPliT;
         const diffPill = targetPillT - currentPillT;
 
-        currentOrbY = Math.abs(diffY) < 0.4 ? targetOrbY : currentOrbY + diffY * smooth;
+        // 3번 섹션 고정 구간 및 보이지 않는 구간에서는 즉각 동기화해 스크롤 시 위로 밀려 올라가는 현상 제거
+        if (window.scrollY <= stickyStartScrollY || currentOrbOpacity <= 0.002) {
+          currentRelY = targetRelY;
+        } else {
+          currentRelY = Math.abs(diffRelY) < 0.4 ? targetRelY : currentRelY + diffRelY * smooth;
+        }
         currentOrbOpacity = Math.abs(diffOp) < 0.004 ? targetOrbOpacity : currentOrbOpacity + diffOp * smooth;
         currentPliT = Math.abs(diffPli) < 0.004 ? targetPliT : currentPliT + diffPli * smooth;
         currentPillT = Math.abs(diffPill) < 0.004 ? targetPillT : currentPillT + diffPill * smooth;
 
-        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, ts);
+        const liveOrbY = targets.viewCenterInMain + currentRelY;
+        applyCenterGlowState(liveOrbY, currentOrbOpacity, currentPliT, currentPillT, ts);
 
         const sec3Rect = recommendedSection.getBoundingClientRect();
         const sec4Rect = recommendSectionEl.getBoundingClientRect();
         const vh = window.innerHeight || 900;
         const inRange = sec4Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
         const isSettling =
-          Math.abs(diffY) >= 0.4 ||
+          Math.abs(diffRelY) >= 0.4 ||
           Math.abs(diffOp) >= 0.004 ||
           Math.abs(diffPli) >= 0.004 ||
           Math.abs(diffPill) >= 0.004;
@@ -1694,11 +1709,17 @@ document.addEventListener('DOMContentLoaded', () => {
       function resyncCenterGlowNow() {
         measureCenterGlowBounds();
         const t = computeCenterGlowTargets();
-        currentOrbY = t.y;
+        currentRelY = t.relY;
         currentOrbOpacity = t.opacity;
         currentPliT = t.pliT;
         currentPillT = t.pillT;
-        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, performance.now());
+        applyCenterGlowState(
+          t.viewCenterInMain + currentRelY,
+          currentOrbOpacity,
+          currentPliT,
+          currentPillT,
+          performance.now()
+        );
       }
       window.addEventListener('load', resyncCenterGlowNow);
       if (document.fonts && document.fonts.ready) {
