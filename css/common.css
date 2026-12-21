@@ -608,9 +608,56 @@ body.is_intro_locked .desktop_home main {
   overflow: hidden;
 }
 
+.main_content {
+  position: relative;
+}
+
+.hero_transition_stellar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2160px;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero_trail_glow,
+.hero_trail_line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero_trail_glow {
+  stroke-width: 10;
+  opacity: 0;
+}
+
+.hero_trail_line {
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+.hero_dissolve_layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 58%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, #e7f0f5 0%, #e2edf3 50%, #d8e7ea 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 74%, #000000 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 74%, #000000 100%);
+  transform: translate3d(0, 28px, 0);
+}
+
 .hero_copy_wrap {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: min(1920px, 100%);
   height: 100%;
   margin: 0 auto;
@@ -756,31 +803,41 @@ body.is_intro_locked .desktop_home main {
   padding: 60px;
 }
 
-/* 물감 퍼짐 후 왼쪽(1열) → 가운데(2열) → 오른쪽(3열) 순차 등장 */
-.community_initiatives_section.is_ink_ready .initiative_card_step {
+/* Scroll Scrubbing 기반 2번 섹션 카드 순차 등장 (JS 미실행·reduced-motion 시 기본 표시 유지) */
+.community_initiatives_section.is_scrub_ready .initiative_card_step {
   opacity: 0;
-  transform: translate3d(-26px, 24px, 0) scale(0.96);
-  transition:
-    opacity 0.9s ease,
-    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  transform: translate3d(0, 26px, 0);
 }
 
-.community_initiatives_section.is_ink_ready .initiative_card_step_1 {
-  transition-delay: 0.04s;
-}
-
-.community_initiatives_section.is_ink_ready .initiative_card_step_2 {
-  transition-delay: 0.3s;
-}
-
-.community_initiatives_section.is_ink_ready .initiative_card_step_3 {
-  transition-delay: 0.56s;
-}
-
-.community_initiatives_section.is_ink_ready.is_cards_revealed .initiative_card_step {
+.community_initiatives_section.is_scrub_ready.is_cards_revealed .initiative_card_step {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
+}
+
+@media (max-width: 768px) {
+  .hero_dissolve_layer {
+    height: 46%;
+  }
+
+  .hero_trail_glow {
+    stroke-width: 7;
+  }
+
+  .hero_trail_line {
+    stroke-width: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero_transition_stellar,
+  .hero_dissolve_layer {
+    display: none;
+  }
+
+  .community_initiatives_section.is_scrub_ready .initiative_card_step {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* 스텔라 별빛 스크롤 라인 (#ABC3ED + #6A5CFF + #E8F4F8) */

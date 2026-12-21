@@ -600,36 +600,71 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     2번 섹션: #C4D7F5 → 8번 그라데이션 물감 소용돌이 양방향 확산 + 순차 등장/역재생
+     1→2번 섹션 통합 Scroll Scrubbing 전환
+     (Gradient Dissolve + 단일 별빛 궤도 + 기존 Canvas 물감 확산 + 좌→우 카드 등장)
      ======================================================================== */
+  const mainContentEl = document.getElementById('main_content');
+  const heroSectionEl = document.getElementById('hero_section');
+  const heroCopyWrapEl = document.getElementById('hero_copy_wrap');
+  const heroDissolveLayer = document.getElementById('hero_dissolve_layer');
+  const heroStellarSvg = document.getElementById('hero_transition_stellar');
+  const heroTrailGlow = document.getElementById('hero_trail_glow');
+  const heroTrailLine = document.getElementById('hero_trail_line');
+  const heroStarRipple = document.getElementById('hero_star_ripple');
+  const heroStarOrb = document.getElementById('hero_star_orb');
   const communityInkSection = document.getElementById('community_initiatives_section');
   const inkCanvas = document.getElementById('initiative_ink_canvas');
+  const initiativeCards = communityInkSection
+    ? [
+        communityInkSection.querySelector('.initiative_card_step_1'),
+        communityInkSection.querySelector('.initiative_card_step_2'),
+        communityInkSection.querySelector('.initiative_card_step_3')
+      ]
+    : [];
   const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (communityInkSection && inkCanvas && !prefersReducedMotionGlobal) {
+  if (heroSectionEl && communityInkSection && inkCanvas && !prefersReducedMotionGlobal) {
     const inkCtx = inkCanvas.getContext('2d');
     if (inkCtx) {
+      let heroHeight = 0;
       let inkWidth = 0;
       let inkHeight = 0;
-      let inkProgress = 0;
-      let inkDirection = 0; // 1: 정방향(퍼짐), -1: 역방향(되돌아감), 0: 정지
-      let inkRafId = 0;
-      let inkLastTs = 0;
-      let sidesTimerId = 0;
+      let inkOriginX = 0;
+      let inkOriginY = 0;
+      let baseGradCache = null;
+      let targetGradCache = null;
+      let trailTotalLen = 0;
+
+      let currentP = -1;
+      let targetP = 0;
+      let lastRenderedP = -1;
+      let lastInkT = -1;
+      let scrubRafId = 0;
+      let scrubLastTs = 0;
 
       const INK_BASE_COLOR = '#E2EDF3';
-      const INK_RING_TINT = 'rgba(171, 195, 237, 0.38)';
-      const INK_FORWARD_MS = 1550;
-      const INK_REVERSE_MS = 1150;
+      const INK_RING_TINT = 'rgba(171, 195, 237, 0.36)';
 
-      communityInkSection.classList.add('is_ink_ready');
+      communityInkSection.classList.add('is_ink_ready', 'is_scrub_ready');
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeInOutSine(t) {
+        return -(Math.cos(Math.PI * t) - 1) / 2;
+      }
 
       function easeInOutCubicInk(t) {
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       }
 
+      function easeOutCubicScrub(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
       function traceOrganicBlob(ctx, cx, cy, baseR, rot, wobbleStrength, phase) {
-        const steps = 84;
+        const steps = 72;
         ctx.beginPath();
         for (let i = 0; i <= steps; i += 1) {
           const theta = (i / steps) * Math.PI * 2;
@@ -647,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       function drawSwirlArc(ctx, cx, cy, radius, startAng, sweep, lineWidth, strokeStyle) {
         if (radius <= 2 || lineWidth <= 0.5) return;
-        const segments = 32;
+        const segments = 28;
         ctx.beginPath();
         for (let i = 0; i <= segments; i += 1) {
           const f = i / segments;
@@ -665,63 +700,55 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       function drawInkState(t) {
-        const cx = inkWidth * 0.5;
-        const cy = inkHeight * 0.5;
-        const maxR = Math.hypot(cx, cy) * 1.24;
+        if (Math.abs(t - lastInkT) < 0.0008 && lastInkT >= 0) return;
+        lastInkT = t;
 
-        // 1번 히어로 영상 하단과 자연스럽게 이어지는 연하늘 바탕 그라데이션
-        const baseGrad = inkCtx.createLinearGradient(0, 0, inkWidth, 0);
-        baseGrad.addColorStop(0, '#E7F0F5');
-        baseGrad.addColorStop(0.5, '#E2EDF3');
-        baseGrad.addColorStop(1, '#D8E7EA');
+        const maxR = Math.hypot(
+          Math.max(inkOriginX, inkWidth - inkOriginX),
+          Math.max(inkOriginY, inkHeight - inkOriginY)
+        ) * 1.18;
 
-        inkCtx.fillStyle = baseGrad;
+        inkCtx.fillStyle = baseGradCache || INK_BASE_COLOR;
         inkCtx.fillRect(0, 0, inkWidth, inkHeight);
 
         if (t <= 0.001) return;
 
-        const targetGrad = inkCtx.createLinearGradient(0, 0, 0, inkHeight);
-        targetGrad.addColorStop(0, '#F7FBFD');
-        targetGrad.addColorStop(0.27, '#EFF7FB');
-        targetGrad.addColorStop(0.63, '#E8F4F8');
-        targetGrad.addColorStop(1, '#F7FBFD');
-
         if (t >= 0.999) {
-          inkCtx.fillStyle = targetGrad;
+          inkCtx.fillStyle = targetGradCache || '#EFF7FB';
           inkCtx.fillRect(0, 0, inkWidth, inkHeight);
           return;
         }
 
         const eased = easeInOutCubicInk(t);
         const mainR = maxR * eased;
-        const spin = t * 2.75;
+        const spin = t * 2.6;
         const wobble = Math.max(0.06, 1 - Math.pow(t, 2.2));
 
-        traceOrganicBlob(inkCtx, cx, cy, mainR, spin, wobble, 0.4);
-        inkCtx.fillStyle = targetGrad;
+        traceOrganicBlob(inkCtx, inkOriginX, inkOriginY, mainR, spin, wobble, 0.4);
+        inkCtx.fillStyle = targetGradCache;
         inkCtx.fill();
 
         if (t > 0.04 && t < 0.94) {
           const ringFade = 1 - Math.max(0, (t - 0.72) / 0.22);
           drawSwirlArc(
             inkCtx,
-            cx,
-            cy,
-            mainR * 1.11,
+            inkOriginX,
+            inkOriginY,
+            mainR * 1.1,
             spin - 0.6,
-            Math.PI * 1.18,
-            Math.max(4, mainR * 0.14 * ringFade),
+            Math.PI * 1.16,
+            Math.max(4, mainR * 0.13 * ringFade),
             INK_RING_TINT
           );
           drawSwirlArc(
             inkCtx,
-            cx,
-            cy,
-            mainR * 1.16,
+            inkOriginX,
+            inkOriginY,
+            mainR * 1.15,
             spin + Math.PI * 0.85,
-            Math.PI * 0.92,
-            Math.max(3, mainR * 0.1 * ringFade),
-            targetGrad
+            Math.PI * 0.9,
+            Math.max(3, mainR * 0.095 * ringFade),
+            targetGradCache
           );
         }
 
@@ -729,115 +756,243 @@ document.addEventListener('DOMContentLoaded', () => {
           const cutFade = Math.sin(Math.min(1, (t - 0.08) / 0.78) * Math.PI);
           drawSwirlArc(
             inkCtx,
-            cx,
-            cy,
-            mainR * 0.78,
-            spin * 1.15 + 0.4,
-            Math.PI * 1.32,
-            Math.max(0, mainR * 0.075 * cutFade),
+            inkOriginX,
+            inkOriginY,
+            mainR * 0.76,
+            spin * 1.12 + 0.4,
+            Math.PI * 1.28,
+            Math.max(0, mainR * 0.07 * cutFade),
             INK_BASE_COLOR
           );
           drawSwirlArc(
             inkCtx,
-            cx,
-            cy,
-            mainR * 0.56,
-            -spin * 0.95 + 2.1,
-            Math.PI * 1.12,
-            Math.max(0, mainR * 0.055 * cutFade),
+            inkOriginX,
+            inkOriginY,
+            mainR * 0.54,
+            -spin * 0.92 + 2.1,
+            Math.PI * 1.08,
+            Math.max(0, mainR * 0.05 * cutFade),
             INK_BASE_COLOR
           );
         }
       }
 
-      function resizeInkCanvas() {
-        const dpr = 1;
-        inkWidth = communityInkSection.clientWidth || window.innerWidth;
+      function measureAndCacheLayout() {
+        const vw = (mainContentEl && mainContentEl.clientWidth) || window.innerWidth;
+        const isMobile = vw <= 768;
+        const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+
+        heroHeight = heroSectionEl.offsetHeight || window.innerHeight || 900;
+        inkWidth = communityInkSection.clientWidth || vw;
         inkHeight = communityInkSection.clientHeight || 1080;
+
+        // 별빛 도착 좌표 = 물감 확산 시작 좌표 (화면 밖이 아닌 2번 섹션 상단~중앙 가시 영역)
+        inkOriginX = inkWidth * 0.5;
+        inkOriginY = inkHeight * (isMobile ? 0.24 : 0.36);
+
         inkCanvas.width = Math.round(inkWidth * dpr);
         inkCanvas.height = Math.round(inkHeight * dpr);
         inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawInkState(inkProgress);
+
+        baseGradCache = inkCtx.createLinearGradient(0, 0, inkWidth, 0);
+        baseGradCache.addColorStop(0, '#E7F0F5');
+        baseGradCache.addColorStop(0.5, '#E2EDF3');
+        baseGradCache.addColorStop(1, '#D8E7EA');
+
+        targetGradCache = inkCtx.createLinearGradient(0, 0, 0, inkHeight);
+        targetGradCache.addColorStop(0, '#F7FBFD');
+        targetGradCache.addColorStop(0.27, '#EFF7FB');
+        targetGradCache.addColorStop(0.63, '#E8F4F8');
+        targetGradCache.addColorStop(1, '#F7FBFD');
+
+        if (heroStellarSvg && heroTrailLine && heroTrailGlow) {
+          const totalH = heroHeight + inkHeight;
+          heroStellarSvg.setAttribute('viewBox', `0 0 ${vw} ${totalH}`);
+          heroStellarSvg.style.height = `${totalH}px`;
+
+          // 1번 영상 오른쪽 영역에서 시작해 부드러운 S자 곡선으로 물감 시작점에 정확히 도착
+          const sx = vw * (isMobile ? 0.76 : 0.79);
+          const sy = heroHeight * (isMobile ? 0.44 : 0.42);
+          const mx = vw * (isMobile ? 0.6 : 0.64);
+          const my = heroHeight * 1.01;
+          const ex = inkOriginX;
+          const ey = heroHeight + inkOriginY;
+
+          const pathD = isMobile
+            ? `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(vw * 0.84).toFixed(1)} ${(heroHeight * 0.72).toFixed(1)}, ${(vw * 0.72).toFixed(1)} ${(heroHeight * 0.9).toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)} C ${(vw * 0.46).toFixed(1)} ${(heroHeight + inkOriginY * 0.42).toFixed(1)}, ${(vw * 0.44).toFixed(1)} ${(heroHeight + inkOriginY * 0.76).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`
+            : `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(vw * 0.86).toFixed(1)} ${(heroHeight * 0.72).toFixed(1)}, ${(vw * 0.78).toFixed(1)} ${(heroHeight * 0.92).toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)} C ${(vw * 0.44).toFixed(1)} ${(heroHeight + inkOriginY * 0.36).toFixed(1)}, ${(vw * 0.38).toFixed(1)} ${(heroHeight + inkOriginY * 0.78).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+
+          heroTrailLine.setAttribute('d', pathD);
+          heroTrailGlow.setAttribute('d', pathD);
+          trailTotalLen = heroTrailLine.getTotalLength();
+          heroTrailLine.style.strokeDasharray = `${trailTotalLen}`;
+          heroTrailGlow.style.strokeDasharray = `${trailTotalLen}`;
+
+          if (heroStarRipple) {
+            heroStarRipple.setAttribute('cx', ex.toFixed(1));
+            heroStarRipple.setAttribute('cy', ey.toFixed(1));
+          }
+        }
+
+        lastInkT = -1;
+        lastRenderedP = -1;
       }
 
-      function stepInkAnimation(ts) {
-        inkRafId = 0;
-        if (inkDirection === 0) {
-          inkLastTs = 0;
+      function computeTransitionProgress() {
+        return clamp01(window.scrollY / Math.max(1, heroHeight));
+      }
+
+      function renderTransition(p) {
+        if (Math.abs(p - lastRenderedP) < 0.0004 && lastRenderedP >= 0) return;
+        lastRenderedP = p;
+
+        // 1) 메인 카피 이동 (10~55%, 위로 76px) & 페이드아웃 (28~55%)
+        if (heroCopyWrapEl) {
+          const moveT = easeInOutSine(clamp01((p - 0.1) / 0.45));
+          const fadeT = easeInOutSine(clamp01((p - 0.28) / 0.27));
+          const shiftY = -moveT * 76;
+          const alpha = 1 - fadeT;
+          heroCopyWrapEl.style.transform = p <= 0.005 ? '' : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+          heroCopyWrapEl.style.opacity = p <= 0.005 ? '' : alpha.toFixed(3);
+        }
+
+        // 2) 영상 하단 연하늘 그라데이션 디졸브 (20~60%)
+        if (heroDissolveLayer) {
+          const dissolveT = easeInOutSine(clamp01((p - 0.2) / 0.4));
+          const shiftY = (1 - dissolveT) * 28;
+          heroDissolveLayer.style.opacity = dissolveT.toFixed(3);
+          heroDissolveLayer.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+        }
+
+        // 3) 전환 전용 단일 별빛 궤도 (15~55% 이동, 48~64% 도착 파동, 55~78% 소멸)
+        if (heroStellarSvg && heroTrailLine && heroTrailGlow && heroStarOrb && trailTotalLen > 0) {
+          if (p <= 0.13 || p >= 0.8) {
+            heroTrailLine.style.opacity = '0';
+            heroTrailGlow.style.opacity = '0';
+            heroStarOrb.setAttribute('opacity', '0');
+            if (heroStarRipple) heroStarRipple.setAttribute('opacity', '0');
+          } else {
+            const moveT = easeInOutSine(clamp01((p - 0.15) / 0.4));
+            const fadeIn = clamp01((p - 0.14) / 0.08);
+            const fadeOut = 1 - clamp01((p - 0.55) / 0.23);
+            const vis = fadeIn * fadeOut;
+
+            const drawLen = trailTotalLen * moveT;
+            const offset = trailTotalLen - drawLen;
+            heroTrailLine.style.strokeDashoffset = `${offset.toFixed(1)}`;
+            heroTrailGlow.style.strokeDashoffset = `${offset.toFixed(1)}`;
+            heroTrailLine.style.opacity = (vis * 0.88).toFixed(3);
+            heroTrailGlow.style.opacity = (vis * 0.26).toFixed(3);
+
+            const pt = heroTrailLine.getPointAtLength(drawLen);
+            const orbScale = 0.75 + 0.25 * Math.sin(moveT * Math.PI);
+            heroStarOrb.setAttribute(
+              'transform',
+              `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${orbScale.toFixed(2)})`
+            );
+            heroStarOrb.setAttribute('opacity', vis.toFixed(3));
+
+            if (heroStarRipple) {
+              if (p >= 0.48 && p <= 0.68) {
+                const ripT = clamp01((p - 0.48) / 0.2);
+                const ripR = 10 + easeOutCubicScrub(ripT) * 58;
+                const ripAlpha = Math.sin(ripT * Math.PI) * 0.82;
+                heroStarRipple.setAttribute('r', ripR.toFixed(1));
+                heroStarRipple.setAttribute('opacity', ripAlpha.toFixed(3));
+              } else {
+                heroStarRipple.setAttribute('opacity', '0');
+              }
+            }
+          }
+        }
+
+        // 4) Canvas 물감 확산 (48~84%, 별빛 도착과 정확히 연결)
+        const inkT = clamp01((p - 0.48) / 0.36);
+        if (inkT >= 0.996) {
+          communityInkSection.classList.add('is_ink_done');
+          lastInkT = 1;
+        } else {
+          communityInkSection.classList.remove('is_ink_done');
+          drawInkState(inkT);
+        }
+
+        // 5) 2번 섹션 카드 3장 좌→중→우 순차 등장 (물감 ~55% 시점인 p=66%부터 시작)
+        const cardRanges = [
+          [0.66, 0.16], // 1열: 66~82%
+          [0.72, 0.16], // 2열: 72~88%
+          [0.78, 0.16]  // 3열: 78~94%
+        ];
+
+        if (p >= 0.96) {
+          communityInkSection.classList.add('is_cards_revealed');
+          initiativeCards.forEach((card) => {
+            if (!card) return;
+            card.style.opacity = '';
+            card.style.transform = '';
+          });
+        } else {
+          communityInkSection.classList.remove('is_cards_revealed');
+          initiativeCards.forEach((card, idx) => {
+            if (!card) return;
+            const [startP, spanP] = cardRanges[idx];
+            const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
+            card.style.opacity = ct.toFixed(3);
+            card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0)`;
+          });
+        }
+      }
+
+      function stepTransitionScrub(ts) {
+        scrubRafId = 0;
+        const dt = scrubLastTs ? Math.min(0.05, (ts - scrubLastTs) / 1000) : 1 / 60;
+        scrubLastTs = ts;
+
+        targetP = computeTransitionProgress();
+        const diff = targetP - currentP;
+        const smooth = 1 - Math.exp(-11.5 * dt);
+
+        if (Math.abs(diff) < 0.0005) {
+          currentP = targetP;
+          renderTransition(currentP);
+          scrubLastTs = 0;
           return;
         }
 
-        const dt = inkLastTs ? Math.min(50, ts - inkLastTs) : 16.67;
-        inkLastTs = ts;
-
-        if (inkDirection > 0) {
-          inkProgress = Math.min(1, inkProgress + dt / INK_FORWARD_MS);
-          drawInkState(inkProgress);
-
-          if (inkProgress >= 0.8) {
-            communityInkSection.classList.add('is_cards_revealed');
-          }
-
-          if (inkProgress >= 1) {
-            inkDirection = 0;
-            inkLastTs = 0;
-            communityInkSection.classList.add('is_ink_done', 'is_cards_revealed');
-            window.dispatchEvent(new Event('stellar:sync'));
-            return;
-          }
-        } else {
-          inkProgress = Math.max(0, inkProgress - dt / INK_REVERSE_MS);
-          drawInkState(inkProgress);
-
-          if (inkProgress <= 0) {
-            inkDirection = 0;
-            inkLastTs = 0;
-            return;
-          }
-        }
-
-        inkRafId = window.requestAnimationFrame(stepInkAnimation);
+        currentP += diff * smooth;
+        renderTransition(currentP);
+        scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
       }
 
-      function playInkForward() {
-        if (inkDirection === 1 || inkProgress >= 1) return;
-        inkDirection = 1;
-        inkLastTs = 0;
-        if (!inkRafId) {
-          inkRafId = window.requestAnimationFrame(stepInkAnimation);
+      function scheduleTransitionScrub() {
+        const nextP = computeTransitionProgress();
+        if (Math.abs(nextP - currentP) < 0.0005 && lastRenderedP >= 0) return;
+        targetP = nextP;
+        if (!scrubRafId) {
+          scrubLastTs = 0;
+          scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
         }
       }
 
-      function playInkReverse() {
-        if (inkDirection === -1 || inkProgress <= 0) return;
-        window.clearTimeout(sidesTimerId);
-        communityInkSection.classList.remove('is_cards_revealed', 'is_ink_done');
-        window.dispatchEvent(new Event('stellar:sync'));
-        inkDirection = -1;
-        inkLastTs = 0;
-        drawInkState(inkProgress);
-        if (!inkRafId) {
-          inkRafId = window.requestAnimationFrame(stepInkAnimation);
-        }
-      }
+      measureAndCacheLayout();
+      currentP = computeTransitionProgress();
+      targetP = currentP;
+      renderTransition(currentP);
 
-      function syncInkWithScroll() {
-        const rect = communityInkSection.getBoundingClientRect();
-        const vh = window.innerHeight;
-
-        // 2번 섹션이 화면에 들어오면 정방향 퍼짐 재생
-        if (rect.top <= vh * 0.56 && rect.bottom >= vh * 0.15) {
-          playInkForward();
-        } else if (rect.top > vh * 0.56) {
-          // 위로 스크롤해서 2번 섹션 위쪽으로 올라가면 양옆·가운데 접히며 물감 역재생
-          playInkReverse();
-        }
-      }
-
-      resizeInkCanvas();
-      syncInkWithScroll();
-      window.addEventListener('resize', resizeInkCanvas, { passive: true });
-      window.addEventListener('scroll', syncInkWithScroll, { passive: true });
+      let resizeTimer = 0;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            measureAndCacheLayout();
+            currentP = computeTransitionProgress();
+            targetP = currentP;
+            renderTransition(currentP);
+          }, 80);
+        },
+        { passive: true }
+      );
+      window.addEventListener('scroll', scheduleTransitionScrub, { passive: true });
     }
   }
 

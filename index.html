@@ -200,14 +200,48 @@
       </div>
     </header>
 
-    <main>
+    <main id="main_content" class="main_content">
+      <!-- 2.5. 1→2번 섹션 전환 전용 스텔라 별빛 궤도 (독립 관리 · 물감 완료 후 소멸) -->
+      <svg id="hero_transition_stellar" class="hero_transition_stellar" viewBox="0 0 1920 2160" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero_trail_grad" x1="80%" y1="15%" x2="45%" y2="85%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+            <stop offset="32%" stop-color="#E8F4F8" stop-opacity="0.88" />
+            <stop offset="68%" stop-color="#ABC3ED" stop-opacity="0.82" />
+            <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0.68" />
+          </linearGradient>
+          <radialGradient id="hero_star_aura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+            <stop offset="35%" stop-color="#E8F4F8" stop-opacity="0.52" />
+            <stop offset="68%" stop-color="#ABC3ED" stop-opacity="0.22" />
+            <stop offset="88%" stop-color="#6A5CFF" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="hero_arrival_ripple" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+            <stop offset="45%" stop-color="#ABC3ED" stop-opacity="0.32" />
+            <stop offset="80%" stop-color="#6A5CFF" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path id="hero_trail_glow" class="hero_trail_glow" d="" stroke="url(#hero_trail_grad)" />
+        <path id="hero_trail_line" class="hero_trail_line" d="" stroke="url(#hero_trail_grad)" />
+        <circle id="hero_star_ripple" cx="960" cy="1480" r="10" fill="url(#hero_arrival_ripple)" opacity="0" />
+        <g id="hero_star_orb" opacity="0">
+          <circle r="18" fill="url(#hero_star_aura)" />
+          <circle r="4" fill="#FFFFFF" />
+          <path d="M 0 -9 L 2 -2 L 9 0 L 2 2 L 0 9 L -2 2 L -9 0 L -2 -2 Z" fill="#FFFFFF" />
+        </g>
+      </svg>
+
       <!-- 2. 히어로 (737:3218 · 헤더 미포함 패널 동영상 + 신규 카피) -->
       <section id="hero_section" class="hero_section" aria-label="신한은행 메인 영상 및 소개">
         <div class="hero_panel">
           <video id="hero_bg_video" class="hero_bg_video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
             <source src="./assets/vid/main_v3.0.mp4" type="video/mp4">
           </video>
-          <div class="hero_copy_wrap">
+          <div id="hero_dissolve_layer" class="hero_dissolve_layer" aria-hidden="true"></div>
+          <div id="hero_copy_wrap" class="hero_copy_wrap">
             <h1 class="hero_title">
               <span class="hero_title_line1">빛나는 금융의 궤도,</span>
               <span class="hero_title_line2"><strong>내일을 잇는 신한</strong></span>
