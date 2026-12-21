@@ -1877,7 +1877,8 @@ body.is_intro_locked .desktop_home main {
   width: min(1196px, 100%);
   height: 647px;
   margin-top: 20px;
-  overflow: hidden;
+  overflow: visible;
+  clip-path: inset(-180px -180px 0 -180px);
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
