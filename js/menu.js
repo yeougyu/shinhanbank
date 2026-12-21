@@ -637,14 +637,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (heroSectionEl && communityInkSection && !prefersReducedMotionGlobal) {
     let heroScrollSpan = 1;
+    let sec2StickyStartY = 0;
+    let sec2StickyRunway = 1;
     let videoPausedByScrub = false;
     let currentP = -1;
     let targetP = 0;
+    let currentS2P = -1;
+    let targetS2P = 0;
     let lastRenderedP = -1;
+    let lastRenderedS2P = -1;
     let scrubRafId = 0;
     let scrubLastTs = 0;
     let lastReverseSeekTs = 0;
 
+    const communityStickyStage = communityInkSection.querySelector('.community_sticky_stage');
     communityInkSection.classList.add('is_scrub_ready');
 
     function clamp01(v) {
@@ -663,14 +669,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const vh = window.innerHeight || 900;
       const totalH = heroSectionEl.offsetHeight || vh * 3.2;
       heroScrollSpan = Math.max(1, totalH - vh);
+
+      const mainDocTop = mainContentEl ? mainContentEl.getBoundingClientRect().top + window.scrollY : 0;
+      sec2StickyStartY = mainDocTop + communityInkSection.offsetTop;
+      const stageH = (communityStickyStage && communityStickyStage.offsetHeight) || vh;
+      sec2StickyRunway = Math.max(1, communityInkSection.offsetHeight - stageH);
+
       lastRenderedP = -1;
+      lastRenderedS2P = -1;
     }
 
     function computeTransitionProgress() {
-      const vh = window.innerHeight || 900;
-      const raw = window.scrollY / heroScrollSpan;
-      const maxP = (heroScrollSpan + vh * 0.72) / heroScrollSpan;
-      return Math.max(0, Math.min(maxP, raw));
+      return clamp01(window.scrollY / heroScrollSpan);
+    }
+
+    function computeSec2StickyProgress() {
+      if (window.innerWidth <= 1180) return 1;
+      return clamp01((window.scrollY - sec2StickyStartY) / sec2StickyRunway);
     }
 
     function syncPortalVideoPlayback(portalP, nowTs) {
@@ -717,12 +732,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    function renderTransition(p, nowTs) {
+    function renderTransition(p, s2p, nowTs) {
       const portalP = clamp01(p);
       syncPortalVideoPlayback(portalP, nowTs || performance.now());
 
-      if (Math.abs(p - lastRenderedP) < 0.0004 && lastRenderedP >= 0) return;
+      const pChanged = Math.abs(p - lastRenderedP) >= 0.0004 || lastRenderedP < 0;
+      const s2Changed = Math.abs(s2p - lastRenderedS2P) >= 0.0004 || lastRenderedS2P < 0;
+      if (!pChanged && !s2Changed) return;
       lastRenderedP = p;
+      lastRenderedS2P = s2p;
 
       // screen1.mp4가 화면을 덮으면(portalP >= 0.18) 48.6MB 메인 히어로 영상을 일시정지해 GPU 부하 제거
       if (heroBgVideoEl) {
@@ -800,14 +818,14 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCardListEl.style.opacity = '';
       }
 
-      // 6) 아래에서 위로 올라오지 않고 제자리에서 1열 → 2열 → 3열 순차 등장 후, 글로벌 신한뱅크 원형 텍스트가 나타나며 회전
+      // 6) 2번 섹션 Sticky 고정 화면에서 1열 → 2열 → 3열 제자리 순차 등장 후, 글로벌 신한뱅크 원형 텍스트 등장·회전
       const cardRanges = [
-        [0.98, 0.1],
-        [1.08, 0.1],
-        [1.18, 0.1]
+        [0.02, 0.24],
+        [0.28, 0.24],
+        [0.54, 0.24]
       ];
 
-      if (p >= 1.28) {
+      if (s2p >= 0.8) {
         communityInkSection.classList.add('is_cards_revealed');
         initiativeCards.forEach((card) => {
           if (!card) return;
@@ -819,7 +837,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCards.forEach((card, idx) => {
           if (!card) return;
           const [startP, spanP] = cardRanges[idx];
-          const ct = easeInOutSine(clamp01((p - startP) / spanP));
+          const ct = easeInOutSine(clamp01((s2p - startP) / spanP));
           card.style.opacity = ct.toFixed(3);
           card.style.transform = 'none';
         });
@@ -832,19 +850,18 @@ document.addEventListener('DOMContentLoaded', () => {
       scrubLastTs = ts;
 
       targetP = computeTransitionProgress();
+      targetS2P = computeSec2StickyProgress();
       const diff = targetP - currentP;
+      const diffS2 = targetS2P - currentS2P;
       const smooth = 1 - Math.exp(-9.5 * dt);
 
-      if (Math.abs(diff) < 0.0005) {
-        currentP = targetP;
-      } else {
-        currentP += diff * smooth;
-      }
+      currentP = Math.abs(diff) < 0.0005 ? targetP : currentP + diff * smooth;
+      currentS2P = Math.abs(diffS2) < 0.0005 ? targetS2P : currentS2P + diffS2 * smooth;
 
-      renderTransition(currentP, ts);
+      renderTransition(currentP, currentS2P, ts);
 
       const videoPlaying = portalDiveVideo && !portalDiveVideo.paused;
-      if (Math.abs(diff) >= 0.0005 || videoPlaying) {
+      if (Math.abs(diff) >= 0.0005 || Math.abs(diffS2) >= 0.0005 || videoPlaying) {
         scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
       } else {
         scrubLastTs = 0;
@@ -853,6 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function scheduleTransitionScrub() {
       targetP = computeTransitionProgress();
+      targetS2P = computeSec2StickyProgress();
       if (!scrubRafId) {
         scrubLastTs = 0;
         scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
@@ -862,11 +880,13 @@ document.addEventListener('DOMContentLoaded', () => {
     measureAndCacheLayout();
     currentP = computeTransitionProgress();
     targetP = currentP;
-    renderTransition(currentP, performance.now());
+    currentS2P = computeSec2StickyProgress();
+    targetS2P = currentS2P;
+    renderTransition(currentP, currentS2P, performance.now());
 
     if (portalDiveVideo) {
       portalDiveVideo.addEventListener('loadedmetadata', () => {
-        renderTransition(currentP, performance.now());
+        renderTransition(currentP, currentS2P, performance.now());
       });
     }
 
@@ -879,7 +899,9 @@ document.addEventListener('DOMContentLoaded', () => {
           measureAndCacheLayout();
           currentP = computeTransitionProgress();
           targetP = currentP;
-          renderTransition(currentP, performance.now());
+          currentS2P = computeSec2StickyProgress();
+          targetS2P = currentS2P;
+          renderTransition(currentP, currentS2P, performance.now());
         }, 80);
       },
       { passive: true }
