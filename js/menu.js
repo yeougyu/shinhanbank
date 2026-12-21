@@ -598,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
       let inkLastTs = 0;
       let sidesTimerId = 0;
 
-      const INK_BASE_COLOR = '#C4D7F5';
+      const INK_BASE_COLOR = '#E2EDF3';
+      const INK_RING_TINT = 'rgba(171, 195, 237, 0.38)';
       const INK_FORWARD_MS = 1550;
       const INK_REVERSE_MS = 1150;
 
@@ -649,7 +650,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const cy = inkHeight * 0.5;
         const maxR = Math.hypot(cx, cy) * 1.24;
 
-        inkCtx.fillStyle = INK_BASE_COLOR;
+        // 1번 히어로 영상 하단과 자연스럽게 이어지는 연하늘 바탕 그라데이션
+        const baseGrad = inkCtx.createLinearGradient(0, 0, inkWidth, 0);
+        baseGrad.addColorStop(0, '#E7F0F5');
+        baseGrad.addColorStop(0.5, '#E2EDF3');
+        baseGrad.addColorStop(1, '#D8E7EA');
+
+        inkCtx.fillStyle = baseGrad;
         inkCtx.fillRect(0, 0, inkWidth, inkHeight);
 
         if (t <= 0.001) return;
@@ -685,7 +692,7 @@ document.addEventListener('DOMContentLoaded', () => {
             spin - 0.6,
             Math.PI * 1.18,
             Math.max(4, mainR * 0.14 * ringFade),
-            targetGrad
+            INK_RING_TINT
           );
           drawSwirlArc(
             inkCtx,
@@ -858,15 +865,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let stellarLastTs = 0;
 
     function computeTrackProgress(section) {
-      // 2번 섹션은 물감 퍼짐이 끝나 섹션이 완전히 보인 뒤에야 별빛 라인이 그려지기 시작
-      if (
-        section.id === 'community_initiatives_section' &&
-        section.classList.contains('is_ink_ready') &&
-        !section.classList.contains('is_ink_done')
-      ) {
-        return 0;
-      }
-
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const startY = vh * 0.78;

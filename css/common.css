@@ -677,7 +677,7 @@ body.is_intro_locked .desktop_home main {
 }
 
 .community_initiatives_section.is_ink_ready {
-  background: #c4d7f5;
+  background: linear-gradient(90deg, #e7f0f5 0%, #e2edf3 50%, #d8e7ea 100%);
 }
 
 .community_initiatives_section.is_ink_done {
@@ -801,8 +801,17 @@ body.is_intro_locked .desktop_home main {
   transition: opacity 0.6s ease;
 }
 
-.community_initiatives_section.is_ink_ready:not(.is_ink_done) [data-stellar-track="section2"] {
-  opacity: 0;
+/* 4번 섹션: 가운데 글씨 뒤편(z-index: 1)을 은은하게 통과하며 글씨를 가리지 않음 */
+.recommend_section .stellar_path_glow {
+  opacity: 0.24;
+}
+
+.recommend_section .stellar_path_main {
+  opacity: 0.48;
+}
+
+.recommend_section .stellar_path_core {
+  opacity: 0.68;
 }
 
 .stellar_path_glow,
