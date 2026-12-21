@@ -1455,7 +1455,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 하단 Sticky 피날레(고양이 손 안착→구체 내 버튼 등장)
+     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 하단 Sticky 피날레(원 하강 소멸→플리가 구체 들고 등장→버튼 등장)
      ======================================================================== */
   const centerGlowOrb = document.getElementById('recommended_center_glow');
   const recommendSectionEl = document.getElementById('recommend_section');
@@ -1468,14 +1468,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const recommendMoreBtn = recommendSectionEl
     ? recommendSectionEl.querySelector('.recommend_more_btn')
     : null;
-  const recommendOrbShell = recommendMoreBtn
-    ? recommendMoreBtn.querySelector('.recommend_orb_shell')
+  const recommendMoreStage = recommendMoreBtn
+    ? recommendMoreBtn.querySelector('.recommend_more_stage')
     : null;
   const recommendMorePill = recommendMoreBtn
     ? recommendMoreBtn.querySelector('.recommend_more_pill')
-    : null;
-  const recommendMoreCatCrop = recommendMoreBtn
-    ? recommendMoreBtn.querySelector('.recommend_more_cat_crop')
     : null;
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
@@ -1488,18 +1485,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let rowTriggerYs = [];
     let currentOrbY = 0;
     let targetOrbY = 0;
-    let currentOrbScale = 1;
-    let targetOrbScale = 1;
     let currentOrbOpacity = 1;
     let targetOrbOpacity = 1;
-    let currentCatT = 0;
-    let targetCatT = 0;
-    let currentShellT = 0;
-    let targetShellT = 0;
+    let currentPliT = 0;
+    let targetPliT = 0;
     let currentPillT = 0;
     let targetPillT = 0;
-    let isOrbHovered = false;
-    let currentHoverBoost = 0;
     let orbRafId = 0;
     let orbLastTs = 0;
 
@@ -1515,16 +1506,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return -(Math.cos(Math.PI * t) - 1) / 2;
     }
 
-    function getLiveOrbDockY(mainRect) {
-      if (recommendOrbShell) {
-        const shellRect = recommendOrbShell.getBoundingClientRect();
-        if (shellRect.height > 0) {
-          return shellRect.top + shellRect.height * 0.5 - mainRect.top;
-        }
-      }
-      return sec4TopInMain + recommendSectionEl.offsetHeight - 310;
-    }
-
     function measureCenterGlowBounds() {
       const vh = window.innerHeight || 900;
 
@@ -1534,7 +1515,7 @@ document.addEventListener('DOMContentLoaded', () => {
       useStickyFinale = window.innerWidth > 1180 && !prefersReducedMotion && Boolean(productListContainerEl);
 
       if (useStickyFinale && productListContainerEl) {
-        const containerH = productListContainerEl.offsetHeight || 2960;
+        const containerH = productListContainerEl.offsetHeight || 2980;
         const sec4PadTop = parseFloat(window.getComputedStyle(recommendSectionEl).paddingTop) || 40;
         const stickyTopVal = vh - containerH;
         productListContainerEl.style.setProperty('--recommend-sticky-top', `${stickyTopVal}px`);
@@ -1566,77 +1547,53 @@ document.addEventListener('DOMContentLoaded', () => {
       const vh = window.innerHeight || 900;
       const scrollY = window.scrollY;
       const viewCenterInMain = -mainRect.top + vh * 0.5;
-      const orbDockY = getLiveOrbDockY(mainRect);
-      const sec4MaxY = sec4TopInMain + recommendSectionEl.offsetHeight - 160;
-      const clampedDockY = Math.min(sec4MaxY, orbDockY);
 
       if (!useStickyFinale) {
-        const y = Math.min(clampedDockY, Math.max(sec3CenterY, viewCenterInMain));
-        const descentExpandT = easeInOutSineOrb(clamp01Orb((y - sec3CenterY) / 480));
-        const dockApproachT = clamp01Orb((y - (clampedDockY - 240)) / 240);
-        const scale = (1 + descentExpandT * 0.88) * (1 - dockApproachT) + 0.54 * dockApproachT;
+        const y = Math.max(sec3CenterY, viewCenterInMain);
+        const sec4EndY = sec4TopInMain + recommendSectionEl.offsetHeight;
+        const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
         return {
-          y,
-          scale,
-          opacity: 1,
-          catT: dockApproachT > 0.2 ? 1 : 0,
-          shellT: dockApproachT > 0.65 ? 1 : 0,
-          pillT: dockApproachT > 0.8 ? 1 : 0
+          y: Math.min(sec4EndY, y),
+          opacity: 1 - fadeT,
+          pliT: fadeT >= 0.65 ? 1 : 0,
+          pillT: fadeT >= 0.85 ? 1 : 0
         };
       }
 
       // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 1.88배로 하강)
       if (scrollY <= stickyStartScrollY) {
         const orbY = viewCenterInMain <= sec3CenterY + 90 ? sec3CenterY : viewCenterInMain;
-        const descentExpandT = easeInOutSineOrb(clamp01Orb((orbY - sec3CenterY) / 480));
-        return {
-          y: orbY,
-          scale: 1 + descentExpandT * 0.88,
-          opacity: 1,
-          catT: 0,
-          shellT: 0,
-          pillT: 0
-        };
+        return { y: orbY, opacity: 1, pliT: 0, pillT: 0 };
       }
 
-      // Phase B: 4번 섹션 하단 Sticky 고정 구간 (고양이 등장 + 단일 구체가 두 손 사이로 안착 → 안착 완료 후 버튼 등장)
+      // Phase B: 4번 섹션 하단 Sticky 고정 구간
+      // 0% ~ 34%: 구체가 화면 맨 아래로 완전히 내려가며 소멸
+      // 34% ~ 54%: 스크롤을 내려도 화면이 잠시 멈춰있는 여백(대기 구간)
+      // 54% ~ 78%: 좀 더 스크롤을 내리면 플리가 아래에서 위로 구체를 들고 부드럽게 올라와 안착
+      // 78% ~ 92%: 안착 완료 후 구체 정중앙에 '추가 상품 보러가기 →' 버튼형 메시지 등장
       if (scrollY < stickyEndScrollY) {
         const stickyP = clamp01Orb((scrollY - stickyStartScrollY) / stickyRunway);
-        // 4% ~ 42%: 고양이가 하단에서 두 손을 들고 부드럽게 올라옴
-        const catT = easeOutCubicOrb(clamp01Orb((stickyP - 0.04) / 0.38));
-        // 0% ~ 56%: 단일 구체(#recommended_center_glow)가 화면 중앙(1.88배)에서 고양이 두 손 사이 좌표(0.76배)로 부드럽게 안착
-        const dockT = easeInOutSineOrb(clamp01Orb(stickyP / 0.56));
-        const orbY = viewCenterInMain + (clampedDockY - viewCenterInMain) * dockT;
-        const orbScale = 1.88 + (0.76 - 1.88) * dockT;
-        // 56% 이후: 구체가 손에 완전히 안착한 직후 클릭 활성화 + '추가 상품 보러가기 →' 등장
-        const shellT = dockT >= 0.96 ? 1 : 0;
-        const pillT = easeOutCubicOrb(clamp01Orb((stickyP - 0.58) / 0.22));
-        return {
-          y: orbY,
-          scale: orbScale,
-          opacity: 1,
-          catT,
-          shellT,
-          pillT
-        };
+        const dropT = clamp01Orb(stickyP / 0.34);
+        const orbY = viewCenterInMain + easeInOutSineOrb(dropT) * (vh * 0.62);
+        const opacity = 1 - clamp01Orb((dropT - 0.52) / 0.48);
+        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.54) / 0.24));
+        const pillT = easeOutCubicOrb(clamp01Orb((stickyP - 0.78) / 0.14));
+        return { y: orbY, opacity, pliT, pillT };
       }
 
-      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 넘어갈 때 (구체가 고양이 손 위에 안착된 채 함께 스크롤, 4번 섹션 내부에만 유지)
-      const sec4Rect = recommendSectionEl.getBoundingClientRect();
-      const fadeOutPastSec4 = sec4Rect.bottom < 0 ? 0 : 1;
+      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리+구체+버튼 유지 — 4번 섹션 내부 고정)
       return {
-        y: clampedDockY,
-        scale: 0.76,
-        opacity: fadeOutPastSec4,
-        catT: 1,
-        shellT: 1,
+        y: sec4TopInMain + recommendSectionEl.offsetHeight - 360,
+        opacity: 0,
+        pliT: 1,
         pillT: 1
       };
     }
 
-    function applyCenterGlowState(y, baseScale, opacity, catT, shellT, pillT, hoverBoost, ts) {
-      const pulse = prefersReducedMotion ? 1 : 1 + 0.035 * Math.sin((ts || 0) * 0.0012);
-      const orbScale = baseScale * pulse * (1 + hoverBoost * 0.16);
+    function applyCenterGlowState(y, opacity, pliT, pillT, ts) {
+      const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
+      const descentExpandT = easeInOutSineOrb(clamp01Orb((y - sec3CenterY) / 480));
+      const orbScale = (1 + descentExpandT * 0.88) * pulse;
       centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${orbScale.toFixed(4)})`;
       centerGlowOrb.style.opacity = opacity.toFixed(3);
       centerGlowOrb.style.visibility = opacity <= 0.002 ? 'hidden' : 'visible';
@@ -1651,19 +1608,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (recommendMoreBtn && !prefersReducedMotion) {
-        recommendMoreBtn.classList.toggle('is_pli_revealed', shellT > 0.5 || pillT > 0.1);
+        recommendMoreBtn.classList.toggle('is_pli_revealed', pliT > 0.35);
       }
 
-      if (recommendMoreCatCrop && !prefersReducedMotion) {
-        const catShiftY = (1 - catT) * 115;
-        recommendMoreCatCrop.style.opacity = catT.toFixed(3);
-        recommendMoreCatCrop.style.transform = `translate3d(-50%, ${catShiftY.toFixed(1)}px, 0)`;
+      if (recommendMoreStage && !prefersReducedMotion) {
+        const stageShiftY = (1 - pliT) * 220;
+        recommendMoreStage.style.opacity = pliT.toFixed(3);
+        recommendMoreStage.style.transform = `translate3d(0, ${stageShiftY.toFixed(1)}px, 0)`;
       }
 
       if (recommendMorePill && !prefersReducedMotion) {
-        const pillShiftY = (1 - pillT) * 12;
+        const pillShiftY = (1 - pillT) * 14;
+        const pillScale = 0.94 + pillT * 0.06;
         recommendMorePill.style.opacity = pillT.toFixed(3);
-        recommendMorePill.style.transform = `translate3d(0, ${pillShiftY.toFixed(1)}px, 0)`;
+        recommendMorePill.style.transform = `translate3d(-50%, calc(-50% + ${pillShiftY.toFixed(1)}px), 0) scale(${pillScale.toFixed(4)})`;
       }
     }
 
@@ -1675,26 +1633,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const initTargets = computeCenterGlowTargets();
     currentOrbY = initTargets.y;
     targetOrbY = initTargets.y;
-    currentOrbScale = initTargets.scale;
-    targetOrbScale = initTargets.scale;
     currentOrbOpacity = initTargets.opacity;
     targetOrbOpacity = initTargets.opacity;
-    currentCatT = initTargets.catT;
-    targetCatT = initTargets.catT;
-    currentShellT = initTargets.shellT;
-    targetShellT = initTargets.shellT;
+    currentPliT = initTargets.pliT;
+    targetPliT = initTargets.pliT;
     currentPillT = initTargets.pillT;
     targetPillT = initTargets.pillT;
-    applyCenterGlowState(
-      currentOrbY,
-      currentOrbScale,
-      currentOrbOpacity,
-      currentCatT,
-      currentShellT,
-      currentPillT,
-      0,
-      0
-    );
+    applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, 0);
 
     if (!prefersReducedMotion) {
       function stepCenterGlow(ts) {
@@ -1704,41 +1649,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const targets = computeCenterGlowTargets();
         targetOrbY = targets.y;
-        targetOrbScale = targets.scale;
         targetOrbOpacity = targets.opacity;
-        targetCatT = targets.catT;
-        targetShellT = targets.shellT;
+        targetPliT = targets.pliT;
         targetPillT = targets.pillT;
-        const targetHoverBoost = isOrbHovered && currentShellT > 0.35 ? 1 : 0;
 
         const smooth = 1 - Math.exp(-8.8 * dt);
-        const hoverSmooth = 1 - Math.exp(-10.5 * dt);
         const diffY = targetOrbY - currentOrbY;
-        const diffScale = targetOrbScale - currentOrbScale;
         const diffOp = targetOrbOpacity - currentOrbOpacity;
-        const diffCat = targetCatT - currentCatT;
-        const diffShell = targetShellT - currentShellT;
+        const diffPli = targetPliT - currentPliT;
         const diffPill = targetPillT - currentPillT;
-        const diffHover = targetHoverBoost - currentHoverBoost;
 
         currentOrbY = Math.abs(diffY) < 0.4 ? targetOrbY : currentOrbY + diffY * smooth;
-        currentOrbScale = Math.abs(diffScale) < 0.002 ? targetOrbScale : currentOrbScale + diffScale * smooth;
         currentOrbOpacity = Math.abs(diffOp) < 0.004 ? targetOrbOpacity : currentOrbOpacity + diffOp * smooth;
-        currentCatT = Math.abs(diffCat) < 0.004 ? targetCatT : currentCatT + diffCat * smooth;
-        currentShellT = Math.abs(diffShell) < 0.004 ? targetShellT : currentShellT + diffShell * smooth;
+        currentPliT = Math.abs(diffPli) < 0.004 ? targetPliT : currentPliT + diffPli * smooth;
         currentPillT = Math.abs(diffPill) < 0.004 ? targetPillT : currentPillT + diffPill * smooth;
-        currentHoverBoost = Math.abs(diffHover) < 0.004 ? targetHoverBoost : currentHoverBoost + diffHover * hoverSmooth;
 
-        applyCenterGlowState(
-          currentOrbY,
-          currentOrbScale,
-          currentOrbOpacity,
-          currentCatT,
-          currentShellT,
-          currentPillT,
-          currentHoverBoost,
-          ts
-        );
+        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, ts);
 
         const sec3Rect = recommendedSection.getBoundingClientRect();
         const sec4Rect = recommendSectionEl.getBoundingClientRect();
@@ -1746,12 +1672,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const inRange = sec4Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
         const isSettling =
           Math.abs(diffY) >= 0.4 ||
-          Math.abs(diffScale) >= 0.002 ||
           Math.abs(diffOp) >= 0.004 ||
-          Math.abs(diffCat) >= 0.004 ||
-          Math.abs(diffShell) >= 0.004 ||
-          Math.abs(diffPill) >= 0.004 ||
-          Math.abs(diffHover) >= 0.004;
+          Math.abs(diffPli) >= 0.004 ||
+          Math.abs(diffPill) >= 0.004;
 
         if (inRange || isSettling) {
           orbRafId = window.requestAnimationFrame(stepCenterGlow);
@@ -1767,45 +1690,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      if (recommendMoreBtn) {
-        recommendMoreBtn.addEventListener('mouseenter', () => {
-          isOrbHovered = true;
-          scheduleCenterGlow();
-        });
-        recommendMoreBtn.addEventListener('mouseleave', () => {
-          isOrbHovered = false;
-          scheduleCenterGlow();
-        });
-        recommendMoreBtn.addEventListener('focus', () => {
-          isOrbHovered = true;
-          scheduleCenterGlow();
-        });
-        recommendMoreBtn.addEventListener('blur', () => {
-          isOrbHovered = false;
-          scheduleCenterGlow();
-        });
-      }
-
       window.addEventListener('scroll', scheduleCenterGlow, { passive: true });
       function resyncCenterGlowNow() {
         measureCenterGlowBounds();
         const t = computeCenterGlowTargets();
         currentOrbY = t.y;
-        currentOrbScale = t.scale;
         currentOrbOpacity = t.opacity;
-        currentCatT = t.catT;
-        currentShellT = t.shellT;
+        currentPliT = t.pliT;
         currentPillT = t.pillT;
-        applyCenterGlowState(
-          currentOrbY,
-          currentOrbScale,
-          currentOrbOpacity,
-          currentCatT,
-          currentShellT,
-          currentPillT,
-          currentHoverBoost,
-          performance.now()
-        );
+        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, currentPillT, performance.now());
       }
       window.addEventListener('load', resyncCenterGlowNow);
       if (document.fonts && document.fonts.ready) {
