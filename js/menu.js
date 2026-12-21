@@ -1564,7 +1564,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyCenterGlowState(y, opacity, pliT, ts) {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
-      centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
+      // 3번 섹션에서 아래 4번 섹션으로 내려올 때 구체가 1.0배 -> 1.58배로 넉넉하게 커져 글씨를 감싸듯 밝힘
+      const descentExpandT = easeInOutSineOrb(clamp01Orb((y - sec3CenterY) / 480));
+      const orbScale = (1 + descentExpandT * 0.58) * pulse;
+      centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${orbScale.toFixed(4)})`;
       centerGlowOrb.style.opacity = opacity.toFixed(3);
       centerGlowOrb.style.visibility = opacity <= 0.002 ? 'hidden' : 'visible';
 
