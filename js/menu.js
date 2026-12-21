@@ -1606,10 +1606,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 상품·플리 순차 등장
+     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 하단 Sticky 피날레(원 소멸→플리 등장)
      ======================================================================== */
   const centerGlowOrb = document.getElementById('recommended_center_glow');
   const recommendSectionEl = document.getElementById('recommend_section');
+  const productListContainerEl = recommendSectionEl
+    ? recommendSectionEl.querySelector('.product_list_container')
+    : null;
   const recommendRowsForOrb = recommendSectionEl
     ? Array.from(recommendSectionEl.querySelectorAll('.product_row'))
     : [];
@@ -1619,65 +1622,128 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
     let sec3CenterY = 0;
-    let sec4FadeStartY = 0;
-    let sec4FadeEndY = 0;
-    let sec4BottomY = 0;
-    let pliTriggerY = 0;
+    let sec4TopInMain = 0;
+    let stickyStartScrollY = 0;
+    let stickyRunway = 900;
+    let stickyEndScrollY = 0;
+    let useStickyFinale = true;
     let rowTriggerYs = [];
     let currentOrbY = 0;
     let targetOrbY = 0;
+    let currentOrbOpacity = 1;
+    let targetOrbOpacity = 1;
+    let currentPliT = 0;
+    let targetPliT = 0;
     let orbRafId = 0;
     let orbLastTs = 0;
+
+    function clamp01Orb(v) {
+      return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    function easeOutCubicOrb(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutSineOrb(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
 
     function measureCenterGlowBounds() {
       const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
       const sec3Rect = recommendedSection.getBoundingClientRect();
       const sec4Rect = recommendSectionEl.getBoundingClientRect();
-      const sec4TopInMain = sec4Rect.top - mainRect.top;
+      const vh = window.innerHeight || 900;
 
-      // 3번 섹션("은행에서 추천하는 상품")의 실제 정중앙 좌표 (pre-reveal +76px 오프셋 영향 방지)
       sec3CenterY = sec3Rect.top - mainRect.top + sec3Rect.height * 0.5;
+      sec4TopInMain = sec4Rect.top - mainRect.top;
 
-      // 5번 검색창 섹션 안쪽까지 더 깊이 내려간 뒤 사라지고, 사라진 직후 플리 등장
-      sec4FadeStartY = sec4TopInMain + sec4Rect.height + 20;
-      sec4FadeEndY = sec4TopInMain + sec4Rect.height + 240;
-      sec4BottomY = sec4TopInMain + sec4Rect.height + 320;
-      pliTriggerY = sec4TopInMain + sec4Rect.height + 80;
+      useStickyFinale = window.innerWidth > 1180 && !prefersReducedMotion && Boolean(productListContainerEl);
 
-      rowTriggerYs = recommendRowsForOrb.map((row) => {
-        const r = row.getBoundingClientRect();
-        return r.top - mainRect.top + r.height * 0.25;
-      });
+      if (useStickyFinale && productListContainerEl) {
+        const containerH = productListContainerEl.offsetHeight || 2960;
+        const sec4PadTop = parseFloat(window.getComputedStyle(recommendSectionEl).paddingTop) || 40;
+        const stickyTopVal = vh - containerH;
+        productListContainerEl.style.setProperty('--recommend-sticky-top', `${stickyTopVal}px`);
+
+        const sec4DocTop = sec4Rect.top + window.scrollY;
+        stickyStartScrollY = sec4DocTop + sec4PadTop + containerH - vh;
+        stickyRunway = Math.max(1, recommendSectionEl.offsetHeight - sec4PadTop - containerH);
+        stickyEndScrollY = stickyStartScrollY + stickyRunway;
+
+        rowTriggerYs = recommendRowsForOrb.map((row) => {
+          return sec4TopInMain + sec4PadTop + row.offsetTop + row.offsetHeight * 0.25;
+        });
+      } else {
+        rowTriggerYs = recommendRowsForOrb.map((row) => {
+          const r = row.getBoundingClientRect();
+          return r.top - mainRect.top + r.height * 0.25;
+        });
+      }
     }
 
-    function computeTargetOrbY() {
+    function computeCenterGlowTargets() {
       const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
       const vh = window.innerHeight || 900;
+      const scrollY = window.scrollY;
       const viewCenterInMain = -mainRect.top + vh * 0.5;
-      // 3번 섹션을 보고 있을 때는 타이틀 정중앙에 고정 유지, 스크롤을 내리기 시작하면 부드럽게 하강
-      if (viewCenterInMain <= sec3CenterY + 90) {
-        return sec3CenterY;
+
+      if (!useStickyFinale) {
+        const y = Math.max(sec3CenterY, viewCenterInMain);
+        const sec4EndY = sec4TopInMain + recommendSectionEl.offsetHeight;
+        const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
+        return {
+          y: Math.min(sec4EndY, y),
+          opacity: 1 - fadeT,
+          pliT: fadeT >= 0.7 ? 1 : 0
+        };
       }
-      return Math.min(sec4BottomY, viewCenterInMain);
+
+      // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 하강)
+      if (scrollY <= stickyStartScrollY) {
+        const orbY = viewCenterInMain <= sec3CenterY + 90 ? sec3CenterY : viewCenterInMain;
+        return { y: orbY, opacity: 1, pliT: 0 };
+      }
+
+      // Phase B: 4번 섹션 하단 Sticky 고정 구간 (화면 고정된 채 원 하강·소멸 → 플리 등장)
+      if (scrollY < stickyEndScrollY) {
+        const stickyP = clamp01Orb((scrollY - stickyStartScrollY) / stickyRunway);
+        // 0% ~ 48%: 원이 화면 중앙에서 화면 맨 아래까지 부드럽게 내려가며 소멸
+        const dropT = clamp01Orb(stickyP / 0.48);
+        const orbY = viewCenterInMain + easeInOutSineOrb(dropT) * (vh * 0.56);
+        const opacity = 1 - clamp01Orb((dropT - 0.52) / 0.48);
+        // 48% ~ 86%: 원이 사라진 직후 플리가 아래에서 위로 부드럽게 등장
+        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.48) / 0.38));
+        return { y: orbY, opacity, pliT };
+      }
+
+      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리 유지)
+      return {
+        y: viewCenterInMain + vh * 0.56,
+        opacity: 0,
+        pliT: 1
+      };
     }
 
-    function applyCenterGlowState(y, ts) {
+    function applyCenterGlowState(y, opacity, pliT, ts) {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
-      const fadeSpan = Math.max(1, sec4FadeEndY - sec4FadeStartY);
-      const fadeT = Math.max(0, Math.min(1, (y - sec4FadeStartY) / fadeSpan));
-      const orbOpacity = 1 - fadeT;
-
       centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
-      centerGlowOrb.style.opacity = orbOpacity.toFixed(3);
+      centerGlowOrb.style.opacity = opacity.toFixed(3);
 
       if (recommendRowsForOrb.length > 0 && !prefersReducedMotion) {
+        const revealRefY = useStickyFinale && window.scrollY > stickyStartScrollY
+          ? sec4TopInMain + 3000
+          : y;
         for (let i = 0; i < recommendRowsForOrb.length; i += 1) {
-          recommendRowsForOrb[i].classList.toggle('is_row_revealed', y >= rowTriggerYs[i]);
+          recommendRowsForOrb[i].classList.toggle('is_row_revealed', revealRefY >= rowTriggerYs[i]);
         }
       }
 
       if (recommendMoreBtn && !prefersReducedMotion) {
-        recommendMoreBtn.classList.toggle('is_pli_revealed', y >= pliTriggerY);
+        const shiftY = (1 - pliT) * 110;
+        recommendMoreBtn.style.opacity = pliT.toFixed(3);
+        recommendMoreBtn.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+        recommendMoreBtn.classList.toggle('is_pli_revealed', pliT > 0.2);
       }
     }
 
@@ -1686,9 +1752,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     measureCenterGlowBounds();
-    currentOrbY = computeTargetOrbY();
-    targetOrbY = currentOrbY;
-    applyCenterGlowState(currentOrbY, 0);
+    const initTargets = computeCenterGlowTargets();
+    currentOrbY = initTargets.y;
+    targetOrbY = initTargets.y;
+    currentOrbOpacity = initTargets.opacity;
+    targetOrbOpacity = initTargets.opacity;
+    currentPliT = initTargets.pliT;
+    targetPliT = initTargets.pliT;
+    applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, 0);
 
     if (!prefersReducedMotion) {
       function stepCenterGlow(ts) {
@@ -1696,25 +1767,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const dt = orbLastTs ? Math.min(0.05, (ts - orbLastTs) / 1000) : 1 / 60;
         orbLastTs = ts;
 
-        targetOrbY = computeTargetOrbY();
-        const diff = targetOrbY - currentOrbY;
-        const smooth = 1 - Math.exp(-9.5 * dt);
+        const targets = computeCenterGlowTargets();
+        targetOrbY = targets.y;
+        targetOrbOpacity = targets.opacity;
+        targetPliT = targets.pliT;
 
-        if (Math.abs(diff) < 0.4) {
-          currentOrbY = targetOrbY;
-        } else {
-          currentOrbY += diff * smooth;
-        }
+        const smooth = 1 - Math.exp(-10.5 * dt);
+        const diffY = targetOrbY - currentOrbY;
+        const diffOp = targetOrbOpacity - currentOrbOpacity;
+        const diffPli = targetPliT - currentPliT;
 
-        applyCenterGlowState(currentOrbY, ts);
+        currentOrbY = Math.abs(diffY) < 0.4 ? targetOrbY : currentOrbY + diffY * smooth;
+        currentOrbOpacity = Math.abs(diffOp) < 0.004 ? targetOrbOpacity : currentOrbOpacity + diffOp * smooth;
+        currentPliT = Math.abs(diffPli) < 0.004 ? targetPliT : currentPliT + diffPli * smooth;
 
-        // 3~4번 섹션(검색창 상단 포함)이 화면 근처에 있거나 이동 중이면 부드럽게 유지
+        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, ts);
+
         const sec3Rect = recommendedSection.getBoundingClientRect();
         const sec4Rect = recommendSectionEl.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const inRange = sec4Rect.bottom >= -480 && sec3Rect.top <= vh + 200;
+        const inRange = sec4Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
+        const isSettling = Math.abs(diffY) >= 0.4 || Math.abs(diffOp) >= 0.004 || Math.abs(diffPli) >= 0.004;
 
-        if (inRange || Math.abs(diff) >= 0.4) {
+        if (inRange || isSettling) {
           orbRafId = window.requestAnimationFrame(stepCenterGlow);
         } else {
           orbLastTs = 0;
@@ -1731,9 +1806,11 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener('scroll', scheduleCenterGlow, { passive: true });
       window.addEventListener('load', () => {
         measureCenterGlowBounds();
-        currentOrbY = computeTargetOrbY();
-        targetOrbY = currentOrbY;
-        applyCenterGlowState(currentOrbY, performance.now());
+        const t = computeCenterGlowTargets();
+        currentOrbY = t.y;
+        currentOrbOpacity = t.opacity;
+        currentPliT = t.pliT;
+        applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, performance.now());
       });
       window.addEventListener(
         'resize',

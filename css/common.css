@@ -40,7 +40,7 @@ body {
   font-family: var(--font-main);
   color: var(--clr-text-body);
   background-color: var(--clr-ui-white);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -877,7 +877,11 @@ body.is_intro_locked .desktop_home main {
 }
 
 /* 스텔라 별빛 스크롤 라인 (#ABC3ED + #6A5CFF + #E8F4F8) */
-.recommend_section,
+.recommend_section {
+  position: relative;
+  overflow: clip;
+}
+
 .frequently_used_services_section,
 .news_section {
   position: relative;
@@ -1625,12 +1629,14 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .recommend_section {
   width: 100%;
-  min-height: 3000px;
+  min-height: 3900px;
   padding: 40px 24px 0;
   background: linear-gradient(180deg, rgb(232, 244, 248) 0%, rgb(247, 251, 253) 34.297%, rgb(232, 244, 248) 58.927%, rgb(246, 250, 253) 100%);
 }
 
 .product_list_container {
+  position: sticky;
+  top: var(--recommend-sticky-top, calc(100vh - 2960px));
   width: min(1600px, 100%);
   margin: 0 auto;
   display: flex;
@@ -1731,18 +1737,16 @@ body.is_intro_locked .desktop_home main {
   height: 360px;
   margin-top: 200px;
   transform-origin: center bottom;
-  transition: opacity 0.85s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .recommend_section.is_rows_ready .recommend_more_btn {
   opacity: 0;
-  transform: translate3d(0, 72px, 0);
+  transform: translate3d(0, 110px, 0);
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .recommend_section.is_rows_ready .recommend_more_btn.is_pli_revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
   pointer-events: auto;
 }
 
@@ -2879,6 +2883,15 @@ body.is_intro_locked .desktop_home main {
     flex-direction: column;
     align-items: center;
     gap: 24px;
+  }
+
+  .recommend_section {
+    min-height: auto;
+  }
+
+  .product_list_container {
+    position: relative;
+    top: auto;
   }
 
   .quick_search_form {
