@@ -597,7 +597,6 @@ body.is_intro_locked .desktop_home main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.03);
   pointer-events: none;
 }
 
@@ -615,7 +614,7 @@ body.is_intro_locked .desktop_home main {
   width: min(1920px, 100%);
   height: 100%;
   margin: 0 auto;
-  padding: clamp(160px, 28vh, 320px) 24px 0 177px;
+  padding: clamp(180px, 31.94vh, 345px) 24px 0 177px;
   color: #121310;
 }
 
