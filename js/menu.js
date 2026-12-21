@@ -99,10 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       setTimeout(() => {
-        introPreloader.remove();
         if (heroCopyIntroEl) {
           heroCopyIntroEl.classList.add('is_hero_revealed');
         }
+      }, 1250);
+
+      setTimeout(() => {
+        introPreloader.remove();
       }, 1900);
     }
 
@@ -1114,14 +1117,24 @@ document.addEventListener('DOMContentLoaded', () => {
     let stellarRafId = 0;
     let stellarLastTs = 0;
 
+    const recommendRowsSection = document.getElementById('recommend_section');
+    const recommendProductRows = recommendRowsSection
+      ? Array.from(recommendRowsSection.querySelectorAll('.product_row'))
+      : [];
+    if (recommendRowsSection && recommendProductRows.length > 0) {
+      recommendRowsSection.classList.add('is_rows_ready');
+    }
+
     function computeTrackProgress(section) {
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
 
-      // 4번 섹션: 사용자가 보고 있는 화면 세로 중앙(52%) 높이에 별빛 선두(✦)가 정확히 일치하도록 계산
+      // 4번 섹션: 3번 섹션 별이 경계(vh * 0.52)에 100% 도착한 순간부터 정확히 이어받아 출발
       if (section.id === 'recommend_section') {
-        const focusYInSvg = ((vh * 0.52 - rect.top) / Math.max(1, rect.height)) * 3000;
-        const raw = focusYInSvg / 2640;
+        const handoffY = vh * 0.52;
+        if (rect.top > handoffY) return 0;
+        const focusYInSvg = ((handoffY - rect.top) / Math.max(1, rect.height)) * 3000;
+        const raw = focusYInSvg / 2500;
         return Math.max(0, Math.min(1, raw));
       }
 
@@ -1144,12 +1157,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (track.cometHead) {
-        if (p > 0.008 && p < 0.996) {
+        // 스크롤을 내리기 전(p <= 0.015)에는 경계 아래로 미리 삐죽 보이지 않도록 완전히 숨김
+        if (p > 0.015 && p < 0.996) {
           const pt = track.mainPath.getPointAtLength(drawLen);
           track.cometHead.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
           track.cometHead.setAttribute('opacity', '1');
         } else {
           track.cometHead.setAttribute('opacity', '0');
+        }
+      }
+
+      // 4번 섹션: 별빛이 각 상품 제목 위(y = 85 + i * 400)에 도달하면 해당 상품이 서서히 등장
+      if (track.section.id === 'recommend_section' && recommendProductRows.length > 0) {
+        const currentY = drawLen;
+        for (let idx = 0; idx < recommendProductRows.length; idx += 1) {
+          const triggerY = 85 + idx * 400;
+          recommendProductRows[idx].classList.toggle('is_row_revealed', currentY >= triggerY);
         }
       }
     }
@@ -1325,6 +1348,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const orbitStarTailGlow = document.getElementById('orbit_star_tail_glow');
     const orbitStarExitLine = document.getElementById('orbit_star_exit_line');
     const orbitStarExitGlow = document.getElementById('orbit_star_exit_glow');
+    const orbitStarExitCore = document.getElementById('orbit_star_exit_core');
     const orbitStarHead = document.getElementById('orbit_star_head');
     const orbitExitLen = orbitStarExitLine ? orbitStarExitLine.getTotalLength() : 205;
     if (orbitStarExitLine && orbitStarExitGlow) {
@@ -1332,6 +1356,10 @@ document.addEventListener('DOMContentLoaded', () => {
       orbitStarExitGlow.style.strokeDasharray = `${orbitExitLen}`;
       orbitStarExitLine.style.strokeDashoffset = `${orbitExitLen}`;
       orbitStarExitGlow.style.strokeDashoffset = `${orbitExitLen}`;
+      if (orbitStarExitCore) {
+        orbitStarExitCore.style.strokeDasharray = `${orbitExitLen}`;
+        orbitStarExitCore.style.strokeDashoffset = `${orbitExitLen}`;
+      }
     }
 
     const ORBIT_STAR_RX = 640;
@@ -1350,9 +1378,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const sec3Rect = recommendedSection.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      // 3번 섹션 하단이 화면 중앙 부근으로 올라오기 시작하면 4번 섹션으로 연결 꼬리를 뻗어냄
-      const exitTarget = Math.max(0, Math.min(1, (vh * 0.78 - sec3Rect.bottom) / (vh * 0.28)));
-      starExitProgress += (exitTarget - starExitProgress) * 0.14;
+      // 3번 섹션 하단이 vh*0.72 -> vh*0.52(바통 터치 지점)로 올라오는 동안 정확히 0 -> 1로 내려가 4번 섹션에 닿음
+      const exitTarget = Math.max(0, Math.min(1, (vh * 0.72 - sec3Rect.bottom) / Math.max(1, vh * 0.2)));
+      starExitProgress += (exitTarget - starExitProgress) * 0.24;
 
       if (starExitProgress < 0.02) {
         // 스크롤 안 내릴 때: 카드 뒤쪽 타원 궤도를 시계방향으로 부드럽게 회전
@@ -1380,6 +1408,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (orbitStarExitLine && orbitStarExitGlow) {
           orbitStarExitLine.style.opacity = '0';
           orbitStarExitGlow.style.opacity = '0';
+          if (orbitStarExitCore) orbitStarExitCore.style.opacity = '0';
         }
       } else {
         // 스크롤을 내릴 때: 궤도 하단(960, 875)에서 4번 섹션 정중앙(960, 1080)으로 자연스럽게 이어짐
@@ -1391,8 +1420,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const offset = orbitExitLen * (1 - starExitProgress);
           orbitStarExitLine.style.strokeDashoffset = `${offset.toFixed(1)}`;
           orbitStarExitGlow.style.strokeDashoffset = `${offset.toFixed(1)}`;
-          orbitStarExitLine.style.opacity = '0.88';
+          orbitStarExitLine.style.opacity = '0.72';
           orbitStarExitGlow.style.opacity = '0.28';
+          if (orbitStarExitCore) {
+            orbitStarExitCore.style.strokeDashoffset = `${offset.toFixed(1)}`;
+            orbitStarExitCore.style.opacity = '0.88';
+          }
         }
 
         const hy = 875 + (1080 - 875) * starExitProgress;

@@ -678,8 +678,8 @@ body.is_intro_locked .desktop_home main {
 
 .hero_copy_wrap.is_hero_waiting .hero_title {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition: opacity 0.95s ease 0.08s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.7s ease 0s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0s;
 }
 
 .hero_copy_wrap.is_hero_waiting.is_hero_revealed .hero_title {
@@ -710,8 +710,8 @@ body.is_intro_locked .desktop_home main {
 
 .hero_copy_wrap.is_hero_waiting .hero_desc {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.95s ease 0.72s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.72s;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.7s ease 0.38s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
 }
 
 .hero_copy_wrap.is_hero_waiting.is_hero_revealed .hero_desc {
@@ -903,17 +903,43 @@ body.is_intro_locked .desktop_home main {
   transition: opacity 0.6s ease;
 }
 
-/* 4번 섹션: 가운데 글씨 뒤편(z-index: 1)을 은은하게 통과하며 글씨를 가리지 않음 */
+/* 4번 섹션: 별빛이 제목 위에 도달한 뒤 상품 글씨·캐릭터가 서서히 등장 */
 .recommend_section .stellar_path_glow {
-  opacity: 0.24;
+  opacity: 0.28;
 }
 
 .recommend_section .stellar_path_main {
-  opacity: 0.48;
+  opacity: 0.72;
 }
 
 .recommend_section .stellar_path_core {
-  opacity: 0.68;
+  opacity: 0.88;
+}
+
+.recommend_section.is_rows_ready .product_row .product_copy,
+.recommend_section.is_rows_ready .product_row .product_character {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.85s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recommend_section.is_rows_ready .product_row .product_character {
+  transition-delay: 0.14s;
+}
+
+.recommend_section.is_rows_ready .product_row.is_row_revealed .product_copy,
+.recommend_section.is_rows_ready .product_row.is_row_revealed .product_character {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recommend_section.is_rows_ready .product_row .product_copy,
+  .recommend_section.is_rows_ready .product_row .product_character {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .stellar_path_glow,
@@ -1362,7 +1388,8 @@ body.is_intro_locked .desktop_home main {
 .orbit_star_tail_glow,
 .orbit_star_tail,
 .orbit_star_exit_glow,
-.orbit_star_exit_line {
+.orbit_star_exit_line,
+.orbit_star_exit_core {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1379,12 +1406,18 @@ body.is_intro_locked .desktop_home main {
 }
 
 .orbit_star_exit_glow {
-  stroke-width: 18;
+  stroke-width: 24;
   opacity: 0;
 }
 
 .orbit_star_exit_line {
-  stroke-width: 6;
+  stroke-width: 12;
+  opacity: 0;
+}
+
+.orbit_star_exit_core {
+  stroke: #ffffff;
+  stroke-width: 2.6;
   opacity: 0;
 }
 
