@@ -111,6 +111,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 히어로 영상이 화면 밖으로 벗어나면 자동 일시정지, 돌아오면 자동 재생 (GPU 부하 절감)
+  const heroSectionForVideo = document.getElementById('hero_section');
+  const heroBgVideoEl = document.getElementById('hero_bg_video');
+  if (heroSectionForVideo && heroBgVideoEl && 'IntersectionObserver' in window) {
+    const heroVideoObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          if (!document.body.classList.contains('is_intro_locked')) {
+            heroBgVideoEl.play().catch(() => {});
+          }
+        } else {
+          heroBgVideoEl.pause();
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    heroVideoObserver.observe(heroSectionForVideo);
+  }
+
   const siteHeader = document.getElementById('site_header');
   const menuTrigger = document.getElementById('menu_trigger');
   const primaryNav = document.querySelector('.primary_nav');
@@ -732,7 +751,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       function resizeInkCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = 1;
         inkWidth = communityInkSection.clientWidth || window.innerWidth;
         inkHeight = communityInkSection.clientHeight || 1080;
         inkCanvas.width = Math.round(inkWidth * dpr);
@@ -914,8 +933,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       for (let i = 0; i < stellarTracks.length; i += 1) {
         const track = stellarTracks[i];
+        const rect = track.section.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const isNearViewport = rect.bottom >= -320 && rect.top <= vh + 320;
+
         track.targetP = computeTrackProgress(track.section);
         const diff = track.targetP - track.currentP;
+
+        if (!isNearViewport && Math.abs(diff) < 0.001) {
+          continue;
+        }
+
         if (Math.abs(diff) < 0.0006) {
           track.currentP = track.targetP;
         } else {
