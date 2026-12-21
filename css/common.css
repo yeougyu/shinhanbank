@@ -649,9 +649,13 @@ body.is_intro_locked .desktop_home main {
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(90deg, #e7f0f5 0%, #e2edf3 50%, #d8e7ea 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 74%, #000000 100%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 74%, #000000 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(226, 237, 243, 0) 0%,
+    rgba(226, 237, 243, 0.36) 38%,
+    rgba(226, 237, 243, 0.86) 74%,
+    #e2edf3 100%
+  );
   transform: translate3d(0, 28px, 0);
 }
 
