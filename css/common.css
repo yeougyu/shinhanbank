@@ -653,13 +653,18 @@ body.is_intro_locked .desktop_home main {
   transform: translate3d(18.4vw, 4.2vh, 0) scale(0.955);
   will-change: transform;
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
   mask-composite: intersect;
+}
+
+.portal_dive_video.is_portal_fullbleed {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .portal_vortex_tunnel {

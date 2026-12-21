@@ -785,14 +785,15 @@ document.addEventListener('DOMContentLoaded', () => {
         portalVideoWrap.style.opacity = wrapOp.toFixed(3);
       }
 
-      // 3) 교체 완료 후 우측 블랙홀 위치(18.4%, 4.2%, scale 0.955) -> 중앙 전체화면으로 자연 이동·확대
+      // 3) 교체 완료 후 우측 블랙홀 위치(18.4vw, 4.2vh, scale 0.955) -> 화면을 꽉 채우는 풀블리드 중앙(scale 1.78~2.0)으로 확대
       if (portalDiveVideo) {
-        const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.3));
-        const endPush = easeInOutSine(clamp01((portalP - 0.48) / 0.3));
+        const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.28));
+        const endPush = easeInOutSine(clamp01((portalP - 0.44) / 0.34));
         const tx = (1 - centerT) * 18.4;
         const ty = (1 - centerT) * 4.2;
-        const sc = 0.955 + centerT * 0.485 + endPush * 0.2;
+        const sc = 0.955 + centerT * 0.825 + endPush * 0.22;
         portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}vw, ${ty.toFixed(2)}vh, 0) scale(${sc.toFixed(4)})`;
+        portalDiveVideo.classList.toggle('is_portal_fullbleed', centerT >= 0.72);
       }
 
       // 4) 블랙홀 심연 보텍스 터널(이미지 3) 등장(54% ~ 76%) → 배경 전환 시 부드럽게 회전 유지(76% ~ 100%)
