@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const introEnterBtn = document.getElementById('intro_enter_btn');
 
   if (introPreloader) {
+    const heroCopyIntroEl = document.getElementById('hero_copy_wrap');
+    if (heroCopyIntroEl) {
+      heroCopyIntroEl.classList.add('is_hero_waiting');
+    }
     const startTime = performance.now();
     const loadDuration = 1450;
 
@@ -96,6 +100,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         introPreloader.remove();
+        if (heroCopyIntroEl) {
+          heroCopyIntroEl.classList.add('is_hero_revealed');
+        }
       }, 1900);
     }
 
