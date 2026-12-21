@@ -867,6 +867,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function computeTrackProgress(section) {
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
+
+      // 4번 섹션: 사용자가 보고 있는 화면 세로 중앙(52%) 높이에 별빛 선두(✦)가 정확히 일치하도록 계산
+      if (section.id === 'recommend_section') {
+        const focusYInSvg = ((vh * 0.52 - rect.top) / Math.max(1, rect.height)) * 3000;
+        const raw = (focusYInSvg - 60) / (2640 - 60);
+        return Math.max(0, Math.min(1, raw));
+      }
+
       const startY = vh * 0.78;
       const endY = -rect.height + vh * 0.35;
       const raw = (startY - rect.top) / Math.max(1, startY - endY);
@@ -901,7 +909,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = stellarLastTs ? Math.min(0.05, (ts - stellarLastTs) / 1000) : 1 / 60;
       stellarLastTs = ts;
 
-      const smooth = 1 - Math.exp(-5.4 * dt);
+      const smooth = 1 - Math.exp(-8.8 * dt);
       let needsMore = false;
 
       for (let i = 0; i < stellarTracks.length; i += 1) {
