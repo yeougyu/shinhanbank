@@ -355,6 +355,36 @@
         <div class="recommended_center_glow" aria-hidden="true"></div>
 
         <div id="recommended_stage" class="recommended_stage">
+          <svg id="recommended_orbit_star" class="recommended_orbit_star" viewBox="0 0 1920 1080" aria-hidden="true">
+            <defs>
+              <linearGradient id="orbit_star_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E8F4F8" stop-opacity="0" />
+                <stop offset="45%" stop-color="#ABC3ED" stop-opacity="0.72" />
+                <stop offset="80%" stop-color="#6A5CFF" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+              </linearGradient>
+              <linearGradient id="orbit_exit_grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#E8F4F8" stop-opacity="0.45" />
+                <stop offset="45%" stop-color="#ABC3ED" stop-opacity="0.82" />
+                <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0.85" />
+              </linearGradient>
+              <radialGradient id="orbit_star_aura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                <stop offset="38%" stop-color="#E8F4F8" stop-opacity="0.52" />
+                <stop offset="70%" stop-color="#ABC3ED" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path id="orbit_star_tail_glow" class="orbit_star_tail_glow" d="" stroke="url(#orbit_star_grad)" />
+            <path id="orbit_star_tail" class="orbit_star_tail" d="" stroke="url(#orbit_star_grad)" />
+            <path id="orbit_star_exit_glow" class="orbit_star_exit_glow" d="M 960 875 L 960 1080" stroke="url(#orbit_exit_grad)" />
+            <path id="orbit_star_exit_line" class="orbit_star_exit_line" d="M 960 875 L 960 1080" stroke="url(#orbit_exit_grad)" />
+            <g id="orbit_star_head" opacity="0">
+              <circle r="18" fill="url(#orbit_star_aura)" />
+              <circle r="4.5" fill="#FFFFFF" />
+              <path d="M 0 -11 L 2.5 -2.5 L 11 0 L 2.5 2.5 L 0 11 L -2.5 2.5 L -11 0 L -2.5 -2.5 Z" fill="#FFFFFF" />
+            </g>
+          </svg>
           <div class="floating_card floating_card_01" data-depth="1.25">
             <div class="floating_card_inner">
               <img src="./assets/images/card-visual-01.png" alt="신한 추천 카드 1">
@@ -427,9 +457,9 @@
               </feMerge>
             </filter>
           </defs>
-          <path class="stellar_path_glow" d="M 960 60 C 960 280 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" stroke="url(#stellar_grad_s4)" filter="url(#stellar_glow_s4)" />
-          <path class="stellar_path_main" d="M 960 60 C 960 280 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" stroke="url(#stellar_grad_s4)" />
-          <path class="stellar_path_core" d="M 960 60 C 960 280 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" />
+          <path class="stellar_path_glow" d="M 960 0 C 960 250 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" stroke="url(#stellar_grad_s4)" filter="url(#stellar_glow_s4)" />
+          <path class="stellar_path_main" d="M 960 0 C 960 250 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" stroke="url(#stellar_grad_s4)" />
+          <path class="stellar_path_core" d="M 960 0 C 960 250 1120 400 1120 620 C 1120 840 800 940 800 1160 C 800 1380 1120 1480 1120 1700 C 1120 1920 800 2020 800 2240 C 800 2420 960 2500 960 2640" />
           <g class="stellar_comet_head" opacity="0">
             <circle r="15" fill="url(#stellar_aura_s4)" />
             <circle r="4.5" fill="rgba(255, 255, 255, 0.75)" />

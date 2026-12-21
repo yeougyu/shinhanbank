@@ -810,9 +810,9 @@ document.addEventListener('DOMContentLoaded', () => {
           heroStellarSvg.setAttribute('viewBox', `0 0 ${vw} ${totalH}`);
           heroStellarSvg.style.height = `${totalH}px`;
 
-          // 1번 영상 오른쪽 영역에서 시작해 부드러운 S자 곡선으로 물감 시작점에 정확히 도착
-          const sx = vw * (isMobile ? 0.76 : 0.79);
-          const sy = heroHeight * (isMobile ? 0.44 : 0.42);
+          // 1번 영상 블랙홀 검은 정중앙에서 시작해 부드러운 S자 곡선으로 물감 시작점에 정확히 도착
+          const sx = vw * (isMobile ? 0.74 : 0.772);
+          const sy = isMobile ? heroHeight * 0.56 : 99 + (heroHeight - 99) * 0.54;
           const mx = vw * (isMobile ? 0.6 : 0.64);
           const my = heroHeight * 1.01;
           const ex = inkOriginX;
@@ -1045,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // 4번 섹션: 사용자가 보고 있는 화면 세로 중앙(52%) 높이에 별빛 선두(✦)가 정확히 일치하도록 계산
       if (section.id === 'recommend_section') {
         const focusYInSvg = ((vh * 0.52 - rect.top) / Math.max(1, rect.height)) * 3000;
-        const raw = (focusYInSvg - 60) / (2640 - 60);
+        const raw = focusYInSvg / 2640;
         return Math.max(0, Math.min(1, raw));
       }
 
@@ -1244,6 +1244,88 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastPointerX = null;
     let lastPointerY = null;
 
+    // 3번 섹션 카드 궤도를 함께 돌다가 스크롤 시 4번 섹션 정중앙으로 이어지는 별빛
+    const orbitStarTail = document.getElementById('orbit_star_tail');
+    const orbitStarTailGlow = document.getElementById('orbit_star_tail_glow');
+    const orbitStarExitLine = document.getElementById('orbit_star_exit_line');
+    const orbitStarExitGlow = document.getElementById('orbit_star_exit_glow');
+    const orbitStarHead = document.getElementById('orbit_star_head');
+    const orbitExitLen = orbitStarExitLine ? orbitStarExitLine.getTotalLength() : 205;
+    if (orbitStarExitLine && orbitStarExitGlow) {
+      orbitStarExitLine.style.strokeDasharray = `${orbitExitLen}`;
+      orbitStarExitGlow.style.strokeDasharray = `${orbitExitLen}`;
+      orbitStarExitLine.style.strokeDashoffset = `${orbitExitLen}`;
+      orbitStarExitGlow.style.strokeDashoffset = `${orbitExitLen}`;
+    }
+
+    const ORBIT_STAR_RX = 640;
+    const ORBIT_STAR_RY = 335;
+    let starOrbitAngle = -Math.PI * 0.35;
+    let starExitProgress = 0;
+
+    function updateRecommendedOrbitStar() {
+      if (!orbitStarTail || !orbitStarTailGlow || !orbitStarHead) return;
+      if (!hasEntered) {
+        orbitStarHead.setAttribute('opacity', '0');
+        orbitStarTail.style.opacity = '0';
+        orbitStarTailGlow.style.opacity = '0';
+        return;
+      }
+
+      const sec3Rect = recommendedSection.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      // 3번 섹션 하단이 화면 중앙 부근으로 올라오기 시작하면 4번 섹션으로 연결 꼬리를 뻗어냄
+      const exitTarget = Math.max(0, Math.min(1, (vh * 0.78 - sec3Rect.bottom) / (vh * 0.28)));
+      starExitProgress += (exitTarget - starExitProgress) * 0.14;
+
+      if (starExitProgress < 0.02) {
+        // 스크롤 안 내릴 때: 카드 뒤쪽 타원 궤도를 시계방향으로 부드럽게 회전
+        starOrbitAngle += 0.015;
+
+        const tailSpan = 0.72;
+        const segments = 18;
+        let d = '';
+        for (let i = 0; i <= segments; i += 1) {
+          const a = starOrbitAngle - tailSpan * (1 - i / segments);
+          const x = STAGE_CX + Math.cos(a) * ORBIT_STAR_RX;
+          const y = STAGE_CY + Math.sin(a) * ORBIT_STAR_RY;
+          d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        orbitStarTail.setAttribute('d', d);
+        orbitStarTailGlow.setAttribute('d', d);
+        orbitStarTail.style.opacity = '0.9';
+        orbitStarTailGlow.style.opacity = '0.24';
+
+        const hx = STAGE_CX + Math.cos(starOrbitAngle) * ORBIT_STAR_RX;
+        const hy = STAGE_CY + Math.sin(starOrbitAngle) * ORBIT_STAR_RY;
+        orbitStarHead.setAttribute('transform', `translate(${hx.toFixed(1)}, ${hy.toFixed(1)})`);
+        orbitStarHead.setAttribute('opacity', '1');
+
+        if (orbitStarExitLine && orbitStarExitGlow) {
+          orbitStarExitLine.style.opacity = '0';
+          orbitStarExitGlow.style.opacity = '0';
+        }
+      } else {
+        // 스크롤을 내릴 때: 궤도 하단(960, 875)에서 4번 섹션 정중앙(960, 1080)으로 자연스럽게 이어짐
+        const orbitFade = Math.max(0, 1 - starExitProgress * 1.6);
+        orbitStarTail.style.opacity = (orbitFade * 0.85).toFixed(3);
+        orbitStarTailGlow.style.opacity = (orbitFade * 0.22).toFixed(3);
+
+        if (orbitStarExitLine && orbitStarExitGlow) {
+          const offset = orbitExitLen * (1 - starExitProgress);
+          orbitStarExitLine.style.strokeDashoffset = `${offset.toFixed(1)}`;
+          orbitStarExitGlow.style.strokeDashoffset = `${offset.toFixed(1)}`;
+          orbitStarExitLine.style.opacity = '0.88';
+          orbitStarExitGlow.style.opacity = '0.28';
+        }
+
+        const hy = 875 + (1080 - 875) * starExitProgress;
+        const headAlpha = starExitProgress >= 0.96 ? 0 : 1;
+        orbitStarHead.setAttribute('transform', `translate(960, ${hy.toFixed(1)})`);
+        orbitStarHead.setAttribute('opacity', String(headAlpha));
+      }
+    }
+
     function handleCardPush(event) {
       if (!isSectionVisible || !entranceComplete) return;
       const stageRect = recommendedStage.getBoundingClientRect();
@@ -1288,6 +1370,10 @@ document.addEventListener('DOMContentLoaded', () => {
     recommendedSection.addEventListener('pointerleave', handlePointerLeaveSection);
 
     function animatePushedCards(now) {
+      if (isSectionVisible) {
+        updateRecommendedOrbitStar();
+      }
+
       if (isSectionVisible && hasEntered) {
         const elapsed = now - enterStartTime;
 

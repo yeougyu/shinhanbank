@@ -1314,6 +1314,45 @@ body.is_intro_locked .desktop_home main {
   z-index: 2;
 }
 
+.recommended_orbit_star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.orbit_star_tail_glow,
+.orbit_star_tail,
+.orbit_star_exit_glow,
+.orbit_star_exit_line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.orbit_star_tail_glow {
+  stroke-width: 14;
+  opacity: 0.24;
+}
+
+.orbit_star_tail {
+  stroke-width: 4;
+  opacity: 0.9;
+}
+
+.orbit_star_exit_glow {
+  stroke-width: 18;
+  opacity: 0;
+}
+
+.orbit_star_exit_line {
+  stroke-width: 6;
+  opacity: 0;
+}
+
 .recommended_banner_title {
   position: absolute;
   left: 50%;
