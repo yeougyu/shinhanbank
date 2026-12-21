@@ -756,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
             inkDirection = 0;
             inkLastTs = 0;
             communityInkSection.classList.add('is_ink_done', 'is_cards_revealed');
+            window.dispatchEvent(new Event('stellar:sync'));
             return;
           }
         } else {
@@ -785,6 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (inkDirection === -1 || inkProgress <= 0) return;
         window.clearTimeout(sidesTimerId);
         communityInkSection.classList.remove('is_cards_revealed', 'is_ink_done');
+        window.dispatchEvent(new Event('stellar:sync'));
         inkDirection = -1;
         inkLastTs = 0;
         drawInkState(inkProgress);
@@ -856,6 +858,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let stellarLastTs = 0;
 
     function computeTrackProgress(section) {
+      // 2번 섹션은 물감 퍼짐이 끝나 섹션이 완전히 보인 뒤에야 별빛 라인이 그려지기 시작
+      if (
+        section.id === 'community_initiatives_section' &&
+        section.classList.contains('is_ink_ready') &&
+        !section.classList.contains('is_ink_done')
+      ) {
+        return 0;
+      }
+
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const startY = vh * 0.78;
@@ -932,6 +943,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('scroll', scheduleStellarLines, { passive: true });
     window.addEventListener('resize', scheduleStellarLines, { passive: true });
+    window.addEventListener('stellar:sync', scheduleStellarLines);
   }
 
   /* ========================================================================

@@ -798,6 +798,11 @@ body.is_intro_locked .desktop_home main {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
+  transition: opacity 0.6s ease;
+}
+
+.community_initiatives_section.is_ink_ready:not(.is_ink_done) [data-stellar-track="section2"] {
+  opacity: 0;
 }
 
 .stellar_path_glow,
