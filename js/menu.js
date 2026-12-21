@@ -800,10 +800,11 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCardListEl.style.opacity = '';
       }
 
+      // 6) 아래에서 위로 올라오지 않고 제자리에서 1열 → 2열 → 3열 순차 등장 후, 글로벌 신한뱅크 원형 텍스트가 나타나며 회전
       const cardRanges = [
-        [0.98, 0.12],
-        [1.06, 0.12],
-        [1.14, 0.12]
+        [0.98, 0.1],
+        [1.08, 0.1],
+        [1.18, 0.1]
       ];
 
       if (p >= 1.28) {
@@ -818,10 +819,9 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCards.forEach((card, idx) => {
           if (!card) return;
           const [startP, spanP] = cardRanges[idx];
-          const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
-          const cardScale = 0.94 + ct * 0.06;
+          const ct = easeInOutSine(clamp01((p - startP) / spanP));
           card.style.opacity = ct.toFixed(3);
-          card.style.transform = `translate3d(0, ${((1 - ct) * 28).toFixed(1)}px, 0) scale(${cardScale.toFixed(4)})`;
+          card.style.transform = 'none';
         });
       }
     }

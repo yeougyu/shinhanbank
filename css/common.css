@@ -899,8 +899,15 @@ body.is_intro_locked .desktop_home main {
   animation: spinSlow 36s linear infinite;
 }
 
-.community_initiatives_section.is_ink_ready:not(.is_ink_done) .rotating_ornament {
+.community_initiatives_section.is_ink_ready:not(.is_ink_done) .rotating_ornament,
+.community_initiatives_section.is_scrub_ready:not(.is_cards_revealed) .rotating_ornament {
   opacity: 0;
+  animation-play-state: paused;
+}
+
+.community_initiatives_section.is_scrub_ready.is_cards_revealed .rotating_ornament {
+  opacity: 0.72;
+  animation-play-state: running;
 }
 
 .ornament_left {
@@ -935,25 +942,15 @@ body.is_intro_locked .desktop_home main {
   padding: 60px;
 }
 
-/* Scroll Scrubbing 기반 2번 섹션: 보텍스 심연에서 앞으로 솟아오르며 카드 순차 등장 */
-.community_initiatives_section.is_scrub_ready .initiative_card_list {
-  transform-origin: 50% 48%;
-  will-change: transform, opacity;
-}
-
+/* Scroll Scrubbing 기반 2번 섹션: 아래에서 올라오지 않고 제자리에서 하나씩 순차 등장 */
 .community_initiatives_section.is_scrub_ready .initiative_card_step {
   opacity: 0;
-  transform: translate3d(0, 32px, 0) scale(0.92);
-}
-
-.community_initiatives_section.is_scrub_ready.is_cards_revealed .initiative_card_list {
-  opacity: 1;
   transform: none;
 }
 
 .community_initiatives_section.is_scrub_ready.is_cards_revealed .initiative_card_step {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 @media (max-width: 768px) {
