@@ -1635,11 +1635,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const sec4Rect = recommendSectionEl.getBoundingClientRect();
       const sec4TopInMain = sec4Rect.top - mainRect.top;
 
+      // 3번 섹션("은행에서 추천하는 상품")의 실제 정중앙 좌표 (pre-reveal +76px 오프셋 영향 방지)
       sec3CenterY = sec3Rect.top - mainRect.top + sec3Rect.height * 0.5;
-      sec4FadeStartY = sec4TopInMain + Math.max(0, sec4Rect.height - 760);
-      sec4FadeEndY = sec4TopInMain + Math.max(0, sec4Rect.height - 520);
-      sec4BottomY = sec4TopInMain + Math.max(0, sec4Rect.height - 400);
-      pliTriggerY = sec4TopInMain + Math.max(0, sec4Rect.height - 540);
+
+      // 5번 검색창 섹션 안쪽까지 더 깊이 내려간 뒤 사라지고, 사라진 직후 플리 등장
+      sec4FadeStartY = sec4TopInMain + sec4Rect.height + 20;
+      sec4FadeEndY = sec4TopInMain + sec4Rect.height + 240;
+      sec4BottomY = sec4TopInMain + sec4Rect.height + 320;
+      pliTriggerY = sec4TopInMain + sec4Rect.height + 80;
 
       rowTriggerYs = recommendRowsForOrb.map((row) => {
         const r = row.getBoundingClientRect();
@@ -1651,7 +1654,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
       const vh = window.innerHeight || 900;
       const viewCenterInMain = -mainRect.top + vh * 0.5;
-      return Math.max(sec3CenterY, Math.min(sec4BottomY, viewCenterInMain));
+      // 3번 섹션을 보고 있을 때는 타이틀 정중앙에 고정 유지, 스크롤을 내리기 시작하면 부드럽게 하강
+      if (viewCenterInMain <= sec3CenterY + 90) {
+        return sec3CenterY;
+      }
+      return Math.min(sec4BottomY, viewCenterInMain);
     }
 
     function applyCenterGlowState(y, ts) {
@@ -1701,11 +1708,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         applyCenterGlowState(currentOrbY, ts);
 
-        // 3~4번 섹션이 화면 근처에 있거나 이동 중이면 부드럽게 유지
+        // 3~4번 섹션(검색창 상단 포함)이 화면 근처에 있거나 이동 중이면 부드럽게 유지
         const sec3Rect = recommendedSection.getBoundingClientRect();
         const sec4Rect = recommendSectionEl.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const inRange = sec4Rect.bottom >= -200 && sec3Rect.top <= vh + 200;
+        const inRange = sec4Rect.bottom >= -480 && sec3Rect.top <= vh + 200;
 
         if (inRange || Math.abs(diff) >= 0.4) {
           orbRafId = window.requestAnimationFrame(stepCenterGlow);
@@ -1722,6 +1729,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       window.addEventListener('scroll', scheduleCenterGlow, { passive: true });
+      window.addEventListener('load', () => {
+        measureCenterGlowBounds();
+        currentOrbY = computeTargetOrbY();
+        targetOrbY = currentOrbY;
+        applyCenterGlowState(currentOrbY, performance.now());
+      });
       window.addEventListener(
         'resize',
         () => {
