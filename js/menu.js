@@ -653,9 +653,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const INK_BASE_COLOR = '#E2EDF3';
       const INK_RING_TINT = 'rgba(171, 195, 237, 0.36)';
-      // main_v3.0.mp4 원본 프레임 내 블랙홀 검은 정중앙의 정규화 UV 좌표
-      const BLACKHOLE_UV_X = 0.7552;
-      const BLACKHOLE_UV_Y = 0.5625;
+      // main_v3.0.mp4 실제 1920x1080 렌더링 프레임에서 실측한 블랙홀 검은 정중앙 UV 좌표
+      const BLACKHOLE_UV_X = 0.6918;
+      const BLACKHOLE_UV_Y = 0.5177;
 
       communityInkSection.classList.add('is_ink_ready', 'is_scrub_ready');
 
