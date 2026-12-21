@@ -610,20 +610,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     1→2번 섹션 통합 Scroll Scrubbing 전환
-     (Gradient Dissolve + 단일 별빛 궤도 + 기존 Canvas 물감 확산 + 좌→우 카드 등장)
+     1→2번 섹션: screen1.mp4 스크롤 연동 블랙홀 돌입 전환
+     (하드웨어 디코딩 playbackRate 동기화로 끊김 없이 재생 → 2번 섹션 연결)
      ======================================================================== */
   const mainContentEl = document.getElementById('main_content');
   const heroSectionEl = document.getElementById('hero_section');
   const heroCopyWrapEl = document.getElementById('hero_copy_wrap');
   const heroDissolveLayer = document.getElementById('hero_dissolve_layer');
-  const heroStellarSvg = document.getElementById('hero_transition_stellar');
-  const heroTrailGlow = document.getElementById('hero_trail_glow');
-  const heroTrailLine = document.getElementById('hero_trail_line');
-  const heroStarRipple = document.getElementById('hero_star_ripple');
-  const heroStarOrb = document.getElementById('hero_star_orb');
+  const portalVideoWrap = document.getElementById('portal_video_wrap');
+  const portalDiveVideo = document.getElementById('portal_dive_video');
   const communityInkSection = document.getElementById('community_initiatives_section');
-  const inkCanvas = document.getElementById('initiative_ink_canvas');
   const initiativeCards = communityInkSection
     ? [
         communityInkSection.querySelector('.initiative_card_step_1'),
@@ -633,446 +629,229 @@ document.addEventListener('DOMContentLoaded', () => {
     : [];
   const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (heroSectionEl && communityInkSection && inkCanvas && !prefersReducedMotionGlobal) {
-    const inkCtx = inkCanvas.getContext('2d');
-    if (inkCtx) {
-      let heroHeight = 0;
-      let inkWidth = 0;
-      let inkHeight = 0;
-      let inkOriginX = 0;
-      let inkOriginY = 0;
-      let baseGradCache = null;
-      let targetGradCache = null;
-      let trailTotalLen = 0;
-      let trailPointsLut = [];
-      let videoPausedByScrub = false;
+  if (heroSectionEl && communityInkSection && !prefersReducedMotionGlobal) {
+    let heroScrollSpan = 1;
+    let videoPausedByScrub = false;
+    let currentP = -1;
+    let targetP = 0;
+    let lastRenderedP = -1;
+    let scrubRafId = 0;
+    let scrubLastTs = 0;
+    let lastReverseSeekTs = 0;
 
-      let currentP = -1;
-      let targetP = 0;
-      let lastRenderedP = -1;
-      let lastInkT = -1;
-      let scrubRafId = 0;
-      let scrubLastTs = 0;
+    communityInkSection.classList.add('is_scrub_ready');
 
-      const INK_BASE_COLOR = '#E2EDF3';
-      const INK_RING_TINT = 'rgba(171, 195, 237, 0.36)';
-      // main_v3.0.mp4 실제 1920x1080 렌더링 프레임에서 실측한 블랙홀 검은 정중앙 UV 좌표
-      const BLACKHOLE_UV_X = 0.6918;
-      const BLACKHOLE_UV_Y = 0.5177;
+    function clamp01(v) {
+      return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
 
-      communityInkSection.classList.add('is_ink_ready', 'is_scrub_ready');
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
 
-      function clamp01(v) {
-        return v < 0 ? 0 : v > 1 ? 1 : v;
+    function easeOutCubicScrub(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function measureAndCacheLayout() {
+      const vh = window.innerHeight || 900;
+      const totalH = heroSectionEl.offsetHeight || vh * 3.2;
+      heroScrollSpan = Math.max(1, totalH - vh);
+      lastRenderedP = -1;
+    }
+
+    function computeTransitionProgress() {
+      const vh = window.innerHeight || 900;
+      const raw = window.scrollY / heroScrollSpan;
+      const maxP = (heroScrollSpan + vh * 0.65) / heroScrollSpan;
+      return Math.max(0, Math.min(maxP, raw));
+    }
+
+    function syncPortalVideoPlayback(portalP, nowTs) {
+      if (!portalDiveVideo || !portalDiveVideo.duration || Number.isNaN(portalDiveVideo.duration)) return;
+
+      const dur = portalDiveVideo.duration;
+      // 교체 완료(11%) 직후부터 영상 0% ~ 98% 재생 (교체 중에는 0프레임 정지 유지해 겹침 차단)
+      const videoNorm = clamp01((portalP - 0.11) / 0.77);
+      const targetTime = videoNorm * (dur * 0.98);
+
+      if (portalP <= 0.06) {
+        if (!portalDiveVideo.paused) portalDiveVideo.pause();
+        if (portalDiveVideo.currentTime > 0.04 && !portalDiveVideo.seeking) {
+          portalDiveVideo.currentTime = 0;
+        }
+        return;
       }
 
-      function easeInOutSine(t) {
-        return -(Math.cos(Math.PI * t) - 1) / 2;
+      if (portalP >= 0.96) {
+        if (!portalDiveVideo.paused) portalDiveVideo.pause();
+        return;
       }
 
-      function easeInOutCubicInk(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const diff = targetTime - portalDiveVideo.currentTime;
+
+      if (diff > 0.85) {
+        // 스크롤을 빠르게 확 내린 경우에만 즉시 이동
+        if (!portalDiveVideo.seeking) {
+          portalDiveVideo.currentTime = targetTime;
+        }
+      } else if (diff > 0.035) {
+        // 아래로 스크롤할 때: 키프레임 시킹 없이 자연스러운 하드웨어 재생(playbackRate 조절)으로 60fps 유지
+        const rate = Math.max(0.75, Math.min(3.5, 0.85 + diff * 3.6));
+        portalDiveVideo.playbackRate = rate;
+        if (portalDiveVideo.paused) {
+          portalDiveVideo.play().catch(() => {});
+        }
+      } else if (diff < -0.05) {
+        // 위로 스크롤(역방향): 일시정지 후 45ms 간격으로 부드럽게 되감기
+        if (!portalDiveVideo.paused) portalDiveVideo.pause();
+        if (!portalDiveVideo.seeking && nowTs - lastReverseSeekTs > 45) {
+          lastReverseSeekTs = nowTs;
+          portalDiveVideo.currentTime = Math.max(0, targetTime);
+        }
+      } else {
+        // 목표 프레임에 도달하면 정지
+        if (!portalDiveVideo.paused) portalDiveVideo.pause();
       }
+    }
 
-      function easeOutCubicScrub(t) {
-        return 1 - Math.pow(1 - t, 3);
-      }
+    function renderTransition(p, nowTs) {
+      const portalP = clamp01(p);
+      syncPortalVideoPlayback(portalP, nowTs || performance.now());
 
-      function traceOrganicBlob(ctx, cx, cy, baseR, rot, wobbleStrength, phase) {
-        const steps = 48;
-        ctx.beginPath();
-        for (let i = 0; i <= steps; i += 1) {
-          const theta = (i / steps) * Math.PI * 2;
-          const wave1 = Math.sin(theta * 3 + rot * 1.4 + phase) * 0.14;
-          const wave2 = Math.cos(theta * 5 - rot * 2.1 + phase * 1.3) * 0.085;
-          const wave3 = Math.sin(theta * 2 + rot * 0.9) * 0.11;
-          const r = Math.max(0, baseR * (1 + (wave1 + wave2 + wave3) * wobbleStrength));
-          const x = cx + Math.cos(theta) * r;
-          const y = cy + Math.sin(theta) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-      }
+      if (Math.abs(p - lastRenderedP) < 0.0004 && lastRenderedP >= 0) return;
+      lastRenderedP = p;
 
-      function drawSwirlArc(ctx, cx, cy, radius, startAng, sweep, lineWidth, strokeStyle) {
-        if (radius <= 2 || lineWidth <= 0.5) return;
-        const segments = 18;
-        ctx.beginPath();
-        for (let i = 0; i <= segments; i += 1) {
-          const f = i / segments;
-          const ang = startAng + sweep * f;
-          const spiralR = radius * (0.94 + 0.14 * Math.sin(f * Math.PI) + 0.05 * Math.cos(ang * 3));
-          const x = cx + Math.cos(ang) * spiralR;
-          const y = cy + Math.sin(ang) * spiralR;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = strokeStyle;
-        ctx.lineWidth = lineWidth;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      }
-
-      function drawInkState(t) {
-        if (Math.abs(t - lastInkT) < 0.006 && lastInkT >= 0 && t > 0.002 && t < 0.996) return;
-        lastInkT = t;
-
-        const maxR = Math.hypot(
-          Math.max(inkOriginX, inkWidth - inkOriginX),
-          Math.max(inkOriginY, inkHeight - inkOriginY)
-        ) * 1.18;
-
-        inkCtx.fillStyle = baseGradCache || INK_BASE_COLOR;
-        inkCtx.fillRect(0, 0, inkWidth, inkHeight);
-
-        if (t <= 0.001) return;
-
-        if (t >= 0.999) {
-          inkCtx.fillStyle = targetGradCache || '#EFF7FB';
-          inkCtx.fillRect(0, 0, inkWidth, inkHeight);
-          return;
-        }
-
-        const eased = easeInOutCubicInk(t);
-        const mainR = maxR * eased;
-        const spin = t * 2.6;
-        const wobble = Math.max(0.06, 1 - Math.pow(t, 2.2));
-
-        traceOrganicBlob(inkCtx, inkOriginX, inkOriginY, mainR, spin, wobble, 0.4);
-        inkCtx.fillStyle = targetGradCache;
-        inkCtx.fill();
-
-        if (t > 0.04 && t < 0.94) {
-          const ringFade = 1 - Math.max(0, (t - 0.72) / 0.22);
-          drawSwirlArc(
-            inkCtx,
-            inkOriginX,
-            inkOriginY,
-            mainR * 1.1,
-            spin - 0.6,
-            Math.PI * 1.16,
-            Math.max(4, mainR * 0.13 * ringFade),
-            INK_RING_TINT
-          );
-          drawSwirlArc(
-            inkCtx,
-            inkOriginX,
-            inkOriginY,
-            mainR * 1.15,
-            spin + Math.PI * 0.85,
-            Math.PI * 0.9,
-            Math.max(3, mainR * 0.095 * ringFade),
-            targetGradCache
-          );
-        }
-
-        if (t > 0.08 && t < 0.86) {
-          const cutFade = Math.sin(Math.min(1, (t - 0.08) / 0.78) * Math.PI);
-          drawSwirlArc(
-            inkCtx,
-            inkOriginX,
-            inkOriginY,
-            mainR * 0.76,
-            spin * 1.12 + 0.4,
-            Math.PI * 1.28,
-            Math.max(0, mainR * 0.07 * cutFade),
-            INK_BASE_COLOR
-          );
-          drawSwirlArc(
-            inkCtx,
-            inkOriginX,
-            inkOriginY,
-            mainR * 0.54,
-            -spin * 0.92 + 2.1,
-            Math.PI * 1.08,
-            Math.max(0, mainR * 0.05 * cutFade),
-            INK_BASE_COLOR
-          );
-        }
-      }
-
-      function measureAndCacheLayout() {
-        const vw = (mainContentEl && mainContentEl.clientWidth) || window.innerWidth;
-        const isMobile = vw <= 768;
-        // 부드러운 파스텔 물감 캔버스는 0.5x 내부 버퍼로 그려 픽셀 연산량을 84% 절감 (화질 저하 없음)
-        const canvasScale = 0.5;
-
-        heroHeight = heroSectionEl.offsetHeight || window.innerHeight || 900;
-        inkWidth = communityInkSection.clientWidth || vw;
-        inkHeight = communityInkSection.clientHeight || 1080;
-
-        // 별빛 도착 좌표 = 물감 확산 시작 좌표 (화면 밖이 아닌 2번 섹션 상단~중앙 가시 영역)
-        inkOriginX = inkWidth * 0.5;
-        inkOriginY = inkHeight * (isMobile ? 0.24 : 0.36);
-
-        inkCanvas.width = Math.max(1, Math.round(inkWidth * canvasScale));
-        inkCanvas.height = Math.max(1, Math.round(inkHeight * canvasScale));
-        inkCtx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
-
-        baseGradCache = inkCtx.createLinearGradient(0, 0, inkWidth, 0);
-        baseGradCache.addColorStop(0, '#E7F0F5');
-        baseGradCache.addColorStop(0.5, '#E2EDF3');
-        baseGradCache.addColorStop(1, '#D8E7EA');
-
-        targetGradCache = inkCtx.createLinearGradient(0, 0, 0, inkHeight);
-        targetGradCache.addColorStop(0, '#F7FBFD');
-        targetGradCache.addColorStop(0.27, '#EFF7FB');
-        targetGradCache.addColorStop(0.63, '#E8F4F8');
-        targetGradCache.addColorStop(1, '#F7FBFD');
-
-        if (heroStellarSvg && heroTrailLine && heroTrailGlow) {
-          const totalH = heroHeight + inkHeight;
-          heroStellarSvg.setAttribute('viewBox', `0 0 ${vw} ${totalH}`);
-          heroStellarSvg.style.height = `${totalH}px`;
-
-          // object-fit: cover 렌더링 영역을 역산해 모든 해상도/비율에서 블랙홀 검은 정중앙에 정확히 일치
-          const headerPadTop = parseFloat(window.getComputedStyle(heroSectionEl).paddingTop) || 99;
-          const panelW = vw;
-          const panelH = Math.max(1, heroHeight - headerPadTop);
-          const vidAspect =
-            heroBgVideoEl && heroBgVideoEl.videoWidth > 0 && heroBgVideoEl.videoHeight > 0
-              ? heroBgVideoEl.videoWidth / heroBgVideoEl.videoHeight
-              : 16 / 9;
-
-          let drawW = panelW;
-          let drawH = panelH;
-          if (panelW / panelH > vidAspect) {
-            drawW = panelW;
-            drawH = panelW / vidAspect;
-          } else {
-            drawH = panelH;
-            drawW = panelH * vidAspect;
-          }
-          const offsetX = (panelW - drawW) * 0.5;
-          const offsetY = (panelH - drawH) * 0.5;
-
-          const sx = offsetX + drawW * BLACKHOLE_UV_X;
-          const sy = headerPadTop + offsetY + drawH * BLACKHOLE_UV_Y;
-          const mx = vw * (isMobile ? 0.6 : 0.64);
-          const my = heroHeight * 1.01;
-          const ex = inkOriginX;
-          const ey = heroHeight + inkOriginY;
-
-          const pathD = isMobile
-            ? `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(vw * 0.84).toFixed(1)} ${(heroHeight * 0.72).toFixed(1)}, ${(vw * 0.72).toFixed(1)} ${(heroHeight * 0.9).toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)} C ${(vw * 0.46).toFixed(1)} ${(heroHeight + inkOriginY * 0.42).toFixed(1)}, ${(vw * 0.44).toFixed(1)} ${(heroHeight + inkOriginY * 0.76).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`
-            : `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(vw * 0.86).toFixed(1)} ${(heroHeight * 0.72).toFixed(1)}, ${(vw * 0.78).toFixed(1)} ${(heroHeight * 0.92).toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)} C ${(vw * 0.44).toFixed(1)} ${(heroHeight + inkOriginY * 0.36).toFixed(1)}, ${(vw * 0.38).toFixed(1)} ${(heroHeight + inkOriginY * 0.78).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
-
-          heroTrailLine.setAttribute('d', pathD);
-          heroTrailGlow.setAttribute('d', pathD);
-          trailTotalLen = heroTrailLine.getTotalLength();
-          heroTrailLine.style.strokeDasharray = `${trailTotalLen}`;
-          heroTrailGlow.style.strokeDasharray = `${trailTotalLen}`;
-
-          // 매 프레임 getPointAtLength() 호출을 제거하기 위해 120포인트 LUT 사전 캐싱
-          const lutSteps = 120;
-          trailPointsLut = new Array(lutSteps + 1);
-          for (let i = 0; i <= lutSteps; i += 1) {
-            const pt = heroTrailLine.getPointAtLength((trailTotalLen * i) / lutSteps);
-            trailPointsLut[i] = { x: pt.x, y: pt.y };
-          }
-
-          if (heroStarRipple) {
-            heroStarRipple.setAttribute('cx', ex.toFixed(1));
-            heroStarRipple.setAttribute('cy', ey.toFixed(1));
-          }
-        }
-
-        lastInkT = -1;
-        lastRenderedP = -1;
-      }
-
-      function computeTransitionProgress() {
-        return clamp01(window.scrollY / Math.max(1, heroHeight));
-      }
-
-      function sampleTrailPoint(t) {
-        const lastIdx = trailPointsLut.length - 1;
-        if (lastIdx <= 0) return { x: inkOriginX, y: heroHeight + inkOriginY };
-        const pos = clamp01(t) * lastIdx;
-        const i0 = Math.floor(pos);
-        const i1 = Math.min(lastIdx, i0 + 1);
-        const frac = pos - i0;
-        const p0 = trailPointsLut[i0];
-        const p1 = trailPointsLut[i1];
-        return {
-          x: p0.x + (p1.x - p0.x) * frac,
-          y: p0.y + (p1.y - p0.y) * frac
-        };
-      }
-
-      function renderTransition(p) {
-        if (Math.abs(p - lastRenderedP) < 0.0004 && lastRenderedP >= 0) return;
-        lastRenderedP = p;
-
-        // 물감 확산 구간(p >= 0.44)에서는 48.6MB 히어로 영상을 일시정지해 GPU 디코딩 부하 제거
-        if (heroBgVideoEl) {
-          if (p >= 0.44 && !videoPausedByScrub) {
-            videoPausedByScrub = true;
-            heroBgVideoEl.pause();
-          } else if (p < 0.4 && videoPausedByScrub) {
-            videoPausedByScrub = false;
-            if (!document.body.classList.contains('is_intro_locked')) {
-              heroBgVideoEl.play().catch(() => {});
-            }
-          }
-        }
-
-        // 1) 메인 카피 이동 (10~55%, 위로 76px) & 페이드아웃 (28~55%)
-        if (heroCopyWrapEl) {
-          const moveT = easeInOutSine(clamp01((p - 0.1) / 0.45));
-          const fadeT = easeInOutSine(clamp01((p - 0.28) / 0.27));
-          const shiftY = -moveT * 76;
-          const alpha = 1 - fadeT;
-          heroCopyWrapEl.style.transform = p <= 0.005 ? '' : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
-          heroCopyWrapEl.style.opacity = p <= 0.005 ? '' : alpha.toFixed(3);
-        }
-
-        // 2) 영상 하단 연하늘 그라데이션 디졸브 (20~60%)
-        if (heroDissolveLayer) {
-          const dissolveT = easeInOutSine(clamp01((p - 0.2) / 0.4));
-          const shiftY = (1 - dissolveT) * 28;
-          heroDissolveLayer.style.opacity = dissolveT.toFixed(3);
-          heroDissolveLayer.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
-        }
-
-        // 3) 전환 전용 단일 별빛 궤도 (15~55% 이동, 48~64% 도착 파동, 55~78% 소멸)
-        if (heroStellarSvg && heroTrailLine && heroTrailGlow && heroStarOrb && trailTotalLen > 0) {
-          if (p <= 0.13 || p >= 0.8) {
-            heroTrailLine.style.opacity = '0';
-            heroTrailGlow.style.opacity = '0';
-            heroStarOrb.setAttribute('opacity', '0');
-            if (heroStarRipple) heroStarRipple.setAttribute('opacity', '0');
-          } else {
-            const moveT = easeInOutSine(clamp01((p - 0.15) / 0.4));
-            const fadeIn = clamp01((p - 0.14) / 0.08);
-            const fadeOut = 1 - clamp01((p - 0.55) / 0.23);
-            const vis = fadeIn * fadeOut;
-
-            const drawLen = trailTotalLen * moveT;
-            const offset = trailTotalLen - drawLen;
-            heroTrailLine.style.strokeDashoffset = `${offset.toFixed(1)}`;
-            heroTrailGlow.style.strokeDashoffset = `${offset.toFixed(1)}`;
-            heroTrailLine.style.opacity = (vis * 0.88).toFixed(3);
-            heroTrailGlow.style.opacity = (vis * 0.26).toFixed(3);
-
-            const pt = sampleTrailPoint(moveT);
-            const orbScale = 0.75 + 0.25 * Math.sin(moveT * Math.PI);
-            heroStarOrb.setAttribute(
-              'transform',
-              `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${orbScale.toFixed(2)})`
-            );
-            heroStarOrb.setAttribute('opacity', vis.toFixed(3));
-
-            if (heroStarRipple) {
-              if (p >= 0.48 && p <= 0.68) {
-                const ripT = clamp01((p - 0.48) / 0.2);
-                const ripR = 10 + easeOutCubicScrub(ripT) * 58;
-                const ripAlpha = Math.sin(ripT * Math.PI) * 0.82;
-                heroStarRipple.setAttribute('r', ripR.toFixed(1));
-                heroStarRipple.setAttribute('opacity', ripAlpha.toFixed(3));
-              } else {
-                heroStarRipple.setAttribute('opacity', '0');
-              }
-            }
-          }
-        }
-
-        // 4) Canvas 물감 확산 (46~76%, 별빛 도착과 정확히 연결되어 완전히 다 퍼짐)
-        const inkT = clamp01((p - 0.46) / 0.3);
-        if (inkT >= 0.996) {
-          communityInkSection.classList.add('is_ink_done');
-          lastInkT = 1;
-        } else {
-          communityInkSection.classList.remove('is_ink_done');
-          drawInkState(inkT);
-        }
-
-        // 5) 물감이 완전히 다 퍼진(76%) 직후 2번 섹션 카드 3장 좌→중→우 순차 등장
-        const cardRanges = [
-          [0.77, 0.09], // 1열: 77~86%
-          [0.83, 0.09], // 2열: 83~92%
-          [0.89, 0.09]  // 3열: 89~98%
-        ];
-
-        if (p >= 0.985) {
-          communityInkSection.classList.add('is_cards_revealed');
-          initiativeCards.forEach((card) => {
-            if (!card) return;
-            card.style.opacity = '';
-            card.style.transform = '';
-          });
-        } else {
-          communityInkSection.classList.remove('is_cards_revealed');
-          initiativeCards.forEach((card, idx) => {
-            if (!card) return;
-            const [startP, spanP] = cardRanges[idx];
-            const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
-            card.style.opacity = ct.toFixed(3);
-            card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0)`;
-          });
-        }
-      }
-
-      function stepTransitionScrub(ts) {
-        scrubRafId = 0;
-        const dt = scrubLastTs ? Math.min(0.05, (ts - scrubLastTs) / 1000) : 1 / 60;
-        scrubLastTs = ts;
-
-        targetP = computeTransitionProgress();
-        const diff = targetP - currentP;
-        const smooth = 1 - Math.exp(-11.5 * dt);
-
-        if (Math.abs(diff) < 0.0005) {
-          currentP = targetP;
-          renderTransition(currentP);
-          scrubLastTs = 0;
-          return;
-        }
-
-        currentP += diff * smooth;
-        renderTransition(currentP);
-        scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
-      }
-
-      function scheduleTransitionScrub() {
-        const nextP = computeTransitionProgress();
-        if (Math.abs(nextP - currentP) < 0.0005 && lastRenderedP >= 0) return;
-        targetP = nextP;
-        if (!scrubRafId) {
-          scrubLastTs = 0;
-          scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
-        }
-      }
-
-      measureAndCacheLayout();
-      currentP = computeTransitionProgress();
-      targetP = currentP;
-      renderTransition(currentP);
-
+      // screen1.mp4가 화면을 덮으면(portalP >= 0.22) 48.6MB 메인 히어로 영상을 일시정지해 GPU 부하 제거
       if (heroBgVideoEl) {
-        heroBgVideoEl.addEventListener('loadedmetadata', () => {
-          measureAndCacheLayout();
-          renderTransition(currentP);
+        if (portalP >= 0.22 && !videoPausedByScrub) {
+          videoPausedByScrub = true;
+          heroBgVideoEl.pause();
+        } else if (portalP < 0.16 && videoPausedByScrub) {
+          videoPausedByScrub = false;
+          if (!document.body.classList.contains('is_intro_locked')) {
+            heroBgVideoEl.play().catch(() => {});
+          }
+        }
+      }
+
+      // 1) 메인 카피 위로 이동 & 페이드아웃 (2% ~ 16%)
+      if (heroCopyWrapEl) {
+        const moveT = easeInOutSine(clamp01((portalP - 0.02) / 0.14));
+        const fadeT = easeInOutSine(clamp01((portalP - 0.03) / 0.13));
+        const shiftY = -moveT * 74;
+        const alpha = 1 - fadeT;
+        heroCopyWrapEl.style.transform = portalP <= 0.004 ? '' : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+        heroCopyWrapEl.style.opacity = portalP <= 0.004 ? '' : alpha.toFixed(3);
+      }
+
+      // 2) screen1.mp4 포털 영상: 메인 영상 블랙홀과 동일한 위치·크기에서 짧고 깔끔하게 교체 (8% ~ 10.5%)
+      if (portalVideoWrap) {
+        const wrapOp = easeInOutSine(clamp01((portalP - 0.08) / 0.025));
+        portalVideoWrap.style.opacity = wrapOp.toFixed(3);
+      }
+
+      // 3) 교체 완료 후 우측 블랙홀 위치(18.4%, 4.2%, scale 0.955) -> 중앙 전체화면(0%, 0%, scale 1.48)으로 자연 이동·확대
+      if (portalDiveVideo) {
+        const centerT = easeInOutSine(clamp01((portalP - 0.11) / 0.34));
+        const endPush = easeInOutSine(clamp01((portalP - 0.55) / 0.35));
+        const tx = (1 - centerT) * 18.4;
+        const ty = (1 - centerT) * 4.2;
+        const sc = 0.955 + centerT * 0.485 + endPush * 0.18;
+        portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
+      }
+
+      // 4) 블랙홀 통과 후 2번 섹션 밝은 하늘빛 배경으로 자연 전환 (86% ~ 100%)
+      if (heroDissolveLayer) {
+        const emergeT = easeInOutSine(clamp01((portalP - 0.86) / 0.14));
+        heroDissolveLayer.style.opacity = emergeT.toFixed(3);
+      }
+
+      // 5) 2번 섹션 카드 3장 좌→중→우 순차 등장
+      const cardRanges = [
+        [0.95, 0.13],
+        [1.03, 0.13],
+        [1.11, 0.13]
+      ];
+
+      if (p >= 1.25) {
+        communityInkSection.classList.add('is_cards_revealed');
+        initiativeCards.forEach((card) => {
+          if (!card) return;
+          card.style.opacity = '';
+          card.style.transform = '';
+        });
+      } else {
+        communityInkSection.classList.remove('is_cards_revealed');
+        initiativeCards.forEach((card, idx) => {
+          if (!card) return;
+          const [startP, spanP] = cardRanges[idx];
+          const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
+          card.style.opacity = ct.toFixed(3);
+          card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0)`;
         });
       }
-
-      let resizeTimer = 0;
-      window.addEventListener(
-        'resize',
-        () => {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = window.setTimeout(() => {
-            measureAndCacheLayout();
-            currentP = computeTransitionProgress();
-            targetP = currentP;
-            renderTransition(currentP);
-          }, 80);
-        },
-        { passive: true }
-      );
-      window.addEventListener('scroll', scheduleTransitionScrub, { passive: true });
     }
+
+    function stepTransitionScrub(ts) {
+      scrubRafId = 0;
+      const dt = scrubLastTs ? Math.min(0.05, (ts - scrubLastTs) / 1000) : 1 / 60;
+      scrubLastTs = ts;
+
+      targetP = computeTransitionProgress();
+      const diff = targetP - currentP;
+      const smooth = 1 - Math.exp(-9.5 * dt);
+
+      if (Math.abs(diff) < 0.0005) {
+        currentP = targetP;
+      } else {
+        currentP += diff * smooth;
+      }
+
+      renderTransition(currentP, ts);
+
+      const videoPlaying = portalDiveVideo && !portalDiveVideo.paused;
+      if (Math.abs(diff) >= 0.0005 || videoPlaying) {
+        scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
+      } else {
+        scrubLastTs = 0;
+      }
+    }
+
+    function scheduleTransitionScrub() {
+      targetP = computeTransitionProgress();
+      if (!scrubRafId) {
+        scrubLastTs = 0;
+        scrubRafId = window.requestAnimationFrame(stepTransitionScrub);
+      }
+    }
+
+    measureAndCacheLayout();
+    currentP = computeTransitionProgress();
+    targetP = currentP;
+    renderTransition(currentP, performance.now());
+
+    if (portalDiveVideo) {
+      portalDiveVideo.addEventListener('loadedmetadata', () => {
+        renderTransition(currentP, performance.now());
+      });
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          measureAndCacheLayout();
+          currentP = computeTransitionProgress();
+          targetP = currentP;
+          renderTransition(currentP, performance.now());
+        }, 80);
+      },
+      { passive: true }
+    );
+    window.addEventListener('scroll', scheduleTransitionScrub, { passive: true });
   }
 
   /* ========================================================================
