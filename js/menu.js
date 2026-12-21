@@ -1606,17 +1606,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 상품 순차 등장
+     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 상품·플리 순차 등장
      ======================================================================== */
   const centerGlowOrb = document.getElementById('recommended_center_glow');
   const recommendSectionEl = document.getElementById('recommend_section');
   const recommendRowsForOrb = recommendSectionEl
     ? Array.from(recommendSectionEl.querySelectorAll('.product_row'))
     : [];
+  const recommendMoreBtn = recommendSectionEl
+    ? recommendSectionEl.querySelector('.recommend_more_btn')
+    : null;
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
     let sec3CenterY = 0;
+    let sec4FadeStartY = 0;
+    let sec4FadeEndY = 0;
     let sec4BottomY = 0;
+    let pliTriggerY = 0;
     let rowTriggerYs = [];
     let currentOrbY = 0;
     let targetOrbY = 0;
@@ -1627,9 +1633,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
       const sec3Rect = recommendedSection.getBoundingClientRect();
       const sec4Rect = recommendSectionEl.getBoundingClientRect();
+      const sec4TopInMain = sec4Rect.top - mainRect.top;
 
       sec3CenterY = sec3Rect.top - mainRect.top + sec3Rect.height * 0.5;
-      sec4BottomY = sec4Rect.top - mainRect.top + sec4Rect.height - 260;
+      sec4FadeStartY = sec4TopInMain + Math.max(0, sec4Rect.height - 760);
+      sec4FadeEndY = sec4TopInMain + Math.max(0, sec4Rect.height - 520);
+      sec4BottomY = sec4TopInMain + Math.max(0, sec4Rect.height - 400);
+      pliTriggerY = sec4TopInMain + Math.max(0, sec4Rect.height - 540);
 
       rowTriggerYs = recommendRowsForOrb.map((row) => {
         const r = row.getBoundingClientRect();
@@ -1646,12 +1656,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyCenterGlowState(y, ts) {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
+      const fadeSpan = Math.max(1, sec4FadeEndY - sec4FadeStartY);
+      const fadeT = Math.max(0, Math.min(1, (y - sec4FadeStartY) / fadeSpan));
+      const orbOpacity = 1 - fadeT;
+
       centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
+      centerGlowOrb.style.opacity = orbOpacity.toFixed(3);
 
       if (recommendRowsForOrb.length > 0 && !prefersReducedMotion) {
         for (let i = 0; i < recommendRowsForOrb.length; i += 1) {
           recommendRowsForOrb[i].classList.toggle('is_row_revealed', y >= rowTriggerYs[i]);
         }
+      }
+
+      if (recommendMoreBtn && !prefersReducedMotion) {
+        recommendMoreBtn.classList.toggle('is_pli_revealed', y >= pliTriggerY);
       }
     }
 
