@@ -778,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tx = (1 - centerT) * 18.4;
         const ty = (1 - centerT) * 4.2;
         const sc = 0.955 + centerT * 0.485 + endPush * 0.2;
-        portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
+        portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}vw, ${ty.toFixed(2)}vh, 0) scale(${sc.toFixed(4)})`;
       }
 
       // 4) 블랙홀 심연 보텍스 터널(이미지 3) 등장(54% ~ 76%) → 배경 전환 시 부드럽게 회전 유지(76% ~ 100%)
