@@ -620,6 +620,7 @@ body.is_intro_locked .desktop_home main {
 
 .main_content {
   position: relative;
+  overflow: clip;
 }
 
 .hero_transition_stellar {

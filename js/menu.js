@@ -1720,9 +1720,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return { y: orbY, opacity, pliT };
       }
 
-      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리 유지)
+      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리 유지 — 문서 높이 확장 방지 위해 4번 섹션 내부에 고정)
       return {
-        y: viewCenterInMain + vh * 0.56,
+        y: sec4TopInMain + recommendSectionEl.offsetHeight - 360,
         opacity: 0,
         pliT: 1
       };
@@ -1732,6 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
       centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
       centerGlowOrb.style.opacity = opacity.toFixed(3);
+      centerGlowOrb.style.visibility = opacity <= 0.002 ? 'hidden' : 'visible';
 
       if (recommendRowsForOrb.length > 0 && !prefersReducedMotion) {
         const revealRefY = useStickyFinale && window.scrollY > stickyStartScrollY
