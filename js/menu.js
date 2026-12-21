@@ -619,7 +619,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroDissolveLayer = document.getElementById('hero_dissolve_layer');
   const portalVideoWrap = document.getElementById('portal_video_wrap');
   const portalDiveVideo = document.getElementById('portal_dive_video');
+  const portalVortexTunnel = document.getElementById('portal_vortex_tunnel');
+  const vortexSwirlOuter = document.getElementById('vortex_swirl_outer');
+  const vortexCoreHole = document.getElementById('vortex_core_hole');
   const communityInkSection = document.getElementById('community_initiatives_section');
+  const initiativeCardListEl = communityInkSection
+    ? communityInkSection.querySelector('.initiative_card_list')
+    : null;
   const initiativeCards = communityInkSection
     ? [
         communityInkSection.querySelector('.initiative_card_step_1'),
@@ -661,18 +667,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function computeTransitionProgress() {
-      const vh = window.innerHeight || 900;
       const raw = window.scrollY / heroScrollSpan;
-      const maxP = (heroScrollSpan + vh * 0.65) / heroScrollSpan;
-      return Math.max(0, Math.min(maxP, raw));
+      return Math.max(0, Math.min(1.08, raw));
     }
 
     function syncPortalVideoPlayback(portalP, nowTs) {
       if (!portalDiveVideo || !portalDiveVideo.duration || Number.isNaN(portalDiveVideo.duration)) return;
 
       const dur = portalDiveVideo.duration;
-      // 교체 완료(11%) 직후부터 영상 0% ~ 98% 재생 (교체 중에는 0프레임 정지 유지해 겹침 차단)
-      const videoNorm = clamp01((portalP - 0.11) / 0.77);
+      // 교체 완료(10%) 직후부터 보텍스 전환(74%)까지 영상 0% ~ 98% 재생
+      const videoNorm = clamp01((portalP - 0.1) / 0.64);
       const targetTime = videoNorm * (dur * 0.98);
 
       if (portalP <= 0.06) {
@@ -683,7 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      if (portalP >= 0.96) {
+      if (portalP >= 0.88) {
         if (!portalDiveVideo.paused) portalDiveVideo.pause();
         return;
       }
@@ -691,26 +695,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const diff = targetTime - portalDiveVideo.currentTime;
 
       if (diff > 0.85) {
-        // 스크롤을 빠르게 확 내린 경우에만 즉시 이동
         if (!portalDiveVideo.seeking) {
           portalDiveVideo.currentTime = targetTime;
         }
       } else if (diff > 0.035) {
-        // 아래로 스크롤할 때: 키프레임 시킹 없이 자연스러운 하드웨어 재생(playbackRate 조절)으로 60fps 유지
         const rate = Math.max(0.75, Math.min(3.5, 0.85 + diff * 3.6));
         portalDiveVideo.playbackRate = rate;
         if (portalDiveVideo.paused) {
           portalDiveVideo.play().catch(() => {});
         }
       } else if (diff < -0.05) {
-        // 위로 스크롤(역방향): 일시정지 후 45ms 간격으로 부드럽게 되감기
         if (!portalDiveVideo.paused) portalDiveVideo.pause();
         if (!portalDiveVideo.seeking && nowTs - lastReverseSeekTs > 45) {
           lastReverseSeekTs = nowTs;
           portalDiveVideo.currentTime = Math.max(0, targetTime);
         }
       } else {
-        // 목표 프레임에 도달하면 정지
         if (!portalDiveVideo.paused) portalDiveVideo.pause();
       }
     }
@@ -722,12 +722,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (Math.abs(p - lastRenderedP) < 0.0004 && lastRenderedP >= 0) return;
       lastRenderedP = p;
 
-      // screen1.mp4가 화면을 덮으면(portalP >= 0.22) 48.6MB 메인 히어로 영상을 일시정지해 GPU 부하 제거
+      // screen1.mp4가 화면을 덮으면(portalP >= 0.18) 48.6MB 메인 히어로 영상을 일시정지해 GPU 부하 제거
       if (heroBgVideoEl) {
-        if (portalP >= 0.22 && !videoPausedByScrub) {
+        if (portalP >= 0.18 && !videoPausedByScrub) {
           videoPausedByScrub = true;
           heroBgVideoEl.pause();
-        } else if (portalP < 0.16 && videoPausedByScrub) {
+        } else if (portalP < 0.14 && videoPausedByScrub) {
           videoPausedByScrub = false;
           if (!document.body.classList.contains('is_intro_locked')) {
             heroBgVideoEl.play().catch(() => {});
@@ -735,46 +735,94 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 1) 메인 카피 위로 이동 & 페이드아웃 (2% ~ 16%)
+      // 1) 메인 카피 위로 이동 & 페이드아웃 (2% ~ 14%)
       if (heroCopyWrapEl) {
-        const moveT = easeInOutSine(clamp01((portalP - 0.02) / 0.14));
-        const fadeT = easeInOutSine(clamp01((portalP - 0.03) / 0.13));
+        const moveT = easeInOutSine(clamp01((portalP - 0.02) / 0.12));
+        const fadeT = easeInOutSine(clamp01((portalP - 0.03) / 0.11));
         const shiftY = -moveT * 74;
         const alpha = 1 - fadeT;
         heroCopyWrapEl.style.transform = portalP <= 0.004 ? '' : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
         heroCopyWrapEl.style.opacity = portalP <= 0.004 ? '' : alpha.toFixed(3);
       }
 
-      // 2) screen1.mp4 포털 영상: 메인 영상 블랙홀과 동일한 위치·크기에서 짧고 깔끔하게 교체 (8% ~ 10.5%)
+      // 2) screen1.mp4 포털 영상: 메인 영상 블랙홀과 동일한 위치·크기에서 짧고 깔끔하게 교체 (7.5% ~ 10%)
       if (portalVideoWrap) {
-        const wrapOp = easeInOutSine(clamp01((portalP - 0.08) / 0.025));
+        const wrapOp = easeInOutSine(clamp01((portalP - 0.075) / 0.025));
         portalVideoWrap.style.opacity = wrapOp.toFixed(3);
       }
 
-      // 3) 교체 완료 후 우측 블랙홀 위치(18.4%, 4.2%, scale 0.955) -> 중앙 전체화면(0%, 0%, scale 1.48)으로 자연 이동·확대
+      // 3) 교체 완료 후 우측 블랙홀 위치(18.4%, 4.2%, scale 0.955) -> 중앙 전체화면으로 자연 이동·확대
       if (portalDiveVideo) {
-        const centerT = easeInOutSine(clamp01((portalP - 0.11) / 0.34));
-        const endPush = easeInOutSine(clamp01((portalP - 0.55) / 0.35));
+        const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.3));
+        const endPush = easeInOutSine(clamp01((portalP - 0.48) / 0.3));
         const tx = (1 - centerT) * 18.4;
         const ty = (1 - centerT) * 4.2;
-        const sc = 0.955 + centerT * 0.485 + endPush * 0.18;
+        const sc = 0.955 + centerT * 0.485 + endPush * 0.2;
         portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       }
 
-      // 4) 블랙홀 통과 후 2번 섹션 밝은 하늘빛 배경으로 자연 전환 (86% ~ 100%)
-      if (heroDissolveLayer) {
-        const emergeT = easeInOutSine(clamp01((portalP - 0.86) / 0.14));
-        heroDissolveLayer.style.opacity = emergeT.toFixed(3);
+      // 4) 블랙홀 심연 보텍스 터널 등장(54% ~ 72%) → 2번 섹션이 완전히 채워지면(99.2%) 깔끔히 숨김
+      if (portalVortexTunnel && vortexSwirlOuter && vortexCoreHole) {
+        if (portalP >= 0.992) {
+          portalVortexTunnel.style.opacity = '0';
+          portalVortexTunnel.style.visibility = 'hidden';
+        } else {
+          const tunnelIn = easeInOutSine(clamp01((portalP - 0.54) / 0.18));
+          const tunnelSpin = easeInOutSine(clamp01((portalP - 0.72) / 0.28));
+          const outerScale = 0.9 + tunnelIn * 0.18 + tunnelSpin * 0.45;
+          const outerRot = tunnelIn * 40 + tunnelSpin * 65;
+          const coreScale = 0.84 + tunnelIn * 0.22 + tunnelSpin * 0.55;
+          const coreRot = -tunnelIn * 26 - tunnelSpin * 45;
+
+          portalVortexTunnel.style.visibility = tunnelIn > 0.002 ? 'visible' : 'hidden';
+          portalVortexTunnel.style.opacity = tunnelIn.toFixed(3);
+          vortexSwirlOuter.style.transform = `scale(${outerScale.toFixed(4)}) rotate(${outerRot.toFixed(2)}deg)`;
+          vortexCoreHole.style.transform = `scale(${coreScale.toFixed(4)}) rotate(${coreRot.toFixed(2)}deg)`;
+        }
       }
 
-      // 5) 2번 섹션 카드 3장 좌→중→우 순차 등장
+      // 디졸브 레이어는 숨겨 보텍스 심연이 2번 섹션 바깥 배경으로 그대로 보이게 유지
+      if (heroDissolveLayer) {
+        heroDissolveLayer.style.opacity = '0';
+      }
+
+      // 5) 보텍스 안에서 2번 섹션 자체가 둥근 사각 창으로 떠올라 전체 화면으로 확장 (74% ~ 99%)
+      const s2T = easeOutCubicScrub(clamp01((portalP - 0.74) / 0.25));
+      if (portalP >= 0.992) {
+        communityInkSection.style.transform = '';
+        communityInkSection.style.opacity = '';
+        communityInkSection.style.borderRadius = '';
+        communityInkSection.style.boxShadow = '';
+      } else if (portalP <= 0.72) {
+        communityInkSection.style.opacity = '0';
+        communityInkSection.style.transform = 'scale(0.58)';
+        communityInkSection.style.borderRadius = '36px';
+        communityInkSection.style.boxShadow = 'none';
+      } else {
+        const s2Scale = 0.58 + s2T * 0.42; // 0.58 -> 1.00
+        const s2Radius = (1 - s2T) * 36;   // 36px -> 0px
+        const s2Op = Math.min(1, s2T * 1.45);
+        communityInkSection.style.opacity = s2Op.toFixed(3);
+        communityInkSection.style.transform = `scale(${s2Scale.toFixed(4)})`;
+        communityInkSection.style.borderRadius = `${s2Radius.toFixed(1)}px`;
+        communityInkSection.style.boxShadow = s2T < 0.98
+          ? `0 28px 90px rgba(7, 10, 32, ${((1 - s2T) * 0.58).toFixed(3)})`
+          : 'none';
+      }
+
+      // 6) 2번 섹션 창이 커지면서 내부 카드 3장도 좌→중→우 순차 등장 (78% ~ 99%)
+      if (initiativeCardListEl) {
+        initiativeCardListEl.style.transform = '';
+        initiativeCardListEl.style.opacity = '';
+      }
+
       const cardRanges = [
-        [0.95, 0.13],
-        [1.03, 0.13],
-        [1.11, 0.13]
+        [0.77, 0.13],
+        [0.82, 0.13],
+        [0.87, 0.13]
       ];
 
-      if (p >= 1.25) {
+      if (portalP >= 0.992) {
         communityInkSection.classList.add('is_cards_revealed');
         initiativeCards.forEach((card) => {
           if (!card) return;
@@ -786,9 +834,10 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCards.forEach((card, idx) => {
           if (!card) return;
           const [startP, spanP] = cardRanges[idx];
-          const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
+          const ct = easeOutCubicScrub(clamp01((portalP - startP) / spanP));
+          const cardScale = 0.92 + ct * 0.08;
           card.style.opacity = ct.toFixed(3);
-          card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0)`;
+          card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0) scale(${cardScale.toFixed(4)})`;
         });
       }
     }

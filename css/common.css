@@ -589,9 +589,10 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .hero_section {
   position: relative;
+  z-index: 0;
   width: 100%;
-  height: 320vh;
-  min-height: 2200px;
+  height: 380vh;
+  min-height: 2600px;
   background: #eff7fb;
   overflow: clip;
 }
@@ -650,6 +651,71 @@ body.is_intro_locked .desktop_home main {
   will-change: transform;
 }
 
+.portal_vortex_tunnel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.vortex_swirl_outer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170vmax;
+  height: 170vmax;
+  margin-left: -85vmax;
+  margin-top: -85vmax;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 36%, rgba(168, 178, 255, 0.72) 0%, rgba(168, 178, 255, 0) 42%),
+    radial-gradient(circle at 76% 64%, rgba(114, 214, 255, 0.78) 0%, rgba(114, 214, 255, 0) 44%),
+    radial-gradient(circle at 58% 22%, rgba(214, 240, 255, 0.65) 0%, rgba(214, 240, 255, 0) 38%),
+    radial-gradient(circle at 36% 76%, rgba(116, 108, 255, 0.65) 0%, rgba(116, 108, 255, 0) 44%),
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(14, 20, 62, 0.42) 0deg,
+      rgba(106, 128, 255, 0.22) 22deg,
+      rgba(140, 220, 255, 0.34) 44deg,
+      rgba(14, 20, 62, 0.42) 60deg
+    ),
+    radial-gradient(circle at 50% 50%, #0b0f2f 0%, #1c2868 38%, #6d88e8 68%, #9bd8ff 100%);
+  transform: scale(0.9) rotate(0deg);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.vortex_core_hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120vmax;
+  height: 120vmax;
+  margin-left: -60vmax;
+  margin-top: -60vmax;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 46% 52%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 0.45%),
+    radial-gradient(circle at 57% 43%, rgba(186, 234, 255, 0.92) 0%, rgba(186, 234, 255, 0) 0.4%),
+    radial-gradient(circle at 37% 55%, rgba(125, 211, 252, 0.95) 0%, rgba(125, 211, 252, 0) 0.5%),
+    radial-gradient(circle at 61% 61%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 0.35%),
+    radial-gradient(
+      circle at 50% 50%,
+      #090d28 0%,
+      #101642 18%,
+      rgba(19, 27, 74, 0.92) 32%,
+      rgba(34, 46, 118, 0.52) 46%,
+      rgba(120, 180, 255, 0.14) 60%,
+      rgba(120, 180, 255, 0) 74%
+    );
+  transform: scale(0.85) rotate(0deg);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
 .main_content {
   position: relative;
   overflow: clip;
@@ -672,6 +738,7 @@ body.is_intro_locked .desktop_home main {
   }
 
   .portal_video_wrap,
+  .portal_vortex_tunnel,
   .hero_dissolve_layer {
     display: none;
   }
@@ -777,14 +844,29 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .community_initiatives_section {
   position: relative;
-  z-index: 2;
+  z-index: 5;
   width: 100%;
-  min-height: 1080px;
+  min-height: max(1080px, 100vh);
+  min-height: max(1080px, 100dvh);
+  margin-top: -100vh;
+  margin-top: -100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 27%, #e8f4f8 63%, #f7fbfd 100%);
+  transform-origin: 50% 46%;
+  will-change: transform, opacity, border-radius;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community_initiatives_section {
+    margin-top: 0;
+    transform: none !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
 }
 
 .community_initiatives_section.is_ink_ready {
@@ -857,15 +939,25 @@ body.is_intro_locked .desktop_home main {
   padding: 60px;
 }
 
-/* Scroll Scrubbing 기반 2번 섹션 카드 순차 등장 (JS 미실행·reduced-motion 시 기본 표시 유지) */
+/* Scroll Scrubbing 기반 2번 섹션: 보텍스 심연에서 앞으로 솟아오르며 카드 순차 등장 */
+.community_initiatives_section.is_scrub_ready .initiative_card_list {
+  transform-origin: 50% 48%;
+  will-change: transform, opacity;
+}
+
 .community_initiatives_section.is_scrub_ready .initiative_card_step {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(0, 32px, 0) scale(0.92);
+}
+
+.community_initiatives_section.is_scrub_ready.is_cards_revealed .initiative_card_list {
+  opacity: 1;
+  transform: none;
 }
 
 .community_initiatives_section.is_scrub_ready.is_cards_revealed .initiative_card_step {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @media (max-width: 768px) {
