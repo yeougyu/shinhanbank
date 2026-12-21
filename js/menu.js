@@ -1650,13 +1650,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function measureCenterGlowBounds() {
-      const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
-      const sec3Rect = recommendedSection.getBoundingClientRect();
-      const sec4Rect = recommendSectionEl.getBoundingClientRect();
       const vh = window.innerHeight || 900;
 
-      sec3CenterY = sec3Rect.top - mainRect.top + sec3Rect.height * 0.5;
-      sec4TopInMain = sec4Rect.top - mainRect.top;
+      sec3CenterY = recommendedSection.offsetTop + recommendedSection.offsetHeight * 0.5;
+      sec4TopInMain = recommendSectionEl.offsetTop;
 
       useStickyFinale = window.innerWidth > 1180 && !prefersReducedMotion && Boolean(productListContainerEl);
 
@@ -1666,7 +1663,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const stickyTopVal = vh - containerH;
         productListContainerEl.style.setProperty('--recommend-sticky-top', `${stickyTopVal}px`);
 
-        const sec4DocTop = sec4Rect.top + window.scrollY;
+        const mainDocTop = mainContentEl ? mainContentEl.getBoundingClientRect().top + window.scrollY : 0;
+        const sec4DocTop = mainDocTop + sec4TopInMain;
         stickyStartScrollY = sec4DocTop + sec4PadTop + containerH - vh;
         stickyRunway = Math.max(1, recommendSectionEl.offsetHeight - sec4PadTop - containerH);
         stickyEndScrollY = stickyStartScrollY + stickyRunway;
@@ -1676,13 +1674,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } else {
         rowTriggerYs = recommendRowsForOrb.map((row) => {
-          const r = row.getBoundingClientRect();
-          return r.top - mainRect.top + r.height * 0.25;
+          return sec4TopInMain + row.offsetTop + row.offsetHeight * 0.25;
         });
       }
     }
 
     function computeCenterGlowTargets() {
+      // 폰트/이미지 로딩으로 위 섹션 높이가 변해도 항상 3번 섹션 타이틀 정중앙과 100% 일치하도록 동기화
+      const liveSec3CenterY = recommendedSection.offsetTop + recommendedSection.offsetHeight * 0.5;
+      if (Math.abs(liveSec3CenterY - sec3CenterY) > 1) {
+        measureCenterGlowBounds();
+      }
+
       const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
       const vh = window.innerHeight || 900;
       const scrollY = window.scrollY;
@@ -1804,14 +1807,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       window.addEventListener('scroll', scheduleCenterGlow, { passive: true });
-      window.addEventListener('load', () => {
+      function resyncCenterGlowNow() {
         measureCenterGlowBounds();
         const t = computeCenterGlowTargets();
         currentOrbY = t.y;
         currentOrbOpacity = t.opacity;
         currentPliT = t.pliT;
         applyCenterGlowState(currentOrbY, currentOrbOpacity, currentPliT, performance.now());
-      });
+      }
+      window.addEventListener('load', resyncCenterGlowNow);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(resyncCenterGlowNow);
+      }
       window.addEventListener(
         'resize',
         () => {
