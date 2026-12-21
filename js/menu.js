@@ -667,8 +667,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function computeTransitionProgress() {
+      const vh = window.innerHeight || 900;
       const raw = window.scrollY / heroScrollSpan;
-      return Math.max(0, Math.min(1.08, raw));
+      const maxP = (heroScrollSpan + vh * 0.72) / heroScrollSpan;
+      return Math.max(0, Math.min(maxP, raw));
     }
 
     function syncPortalVideoPlayback(portalP, nowTs) {
@@ -761,7 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
         portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       }
 
-      // 4) 블랙홀 심연 보텍스 터널 등장(54% ~ 72%) → 2번 섹션이 완전히 채워지면(99.2%) 깔끔히 숨김
+      // 4) 블랙홀 심연 보텍스 터널(이미지 3) 등장(54% ~ 76%) → 배경 전환 시 부드럽게 회전 유지(76% ~ 100%)
       if (portalVortexTunnel && vortexSwirlOuter && vortexCoreHole) {
         if (portalP >= 0.992) {
           portalVortexTunnel.style.opacity = '0';
@@ -769,10 +771,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const tunnelIn = easeInOutSine(clamp01((portalP - 0.54) / 0.18));
           const tunnelSpin = easeInOutSine(clamp01((portalP - 0.72) / 0.28));
-          const outerScale = 0.9 + tunnelIn * 0.18 + tunnelSpin * 0.45;
-          const outerRot = tunnelIn * 40 + tunnelSpin * 65;
-          const coreScale = 0.84 + tunnelIn * 0.22 + tunnelSpin * 0.55;
-          const coreRot = -tunnelIn * 26 - tunnelSpin * 45;
+          const outerScale = 0.9 + tunnelIn * 0.18 + tunnelSpin * 0.65;
+          const outerRot = tunnelIn * 40 + tunnelSpin * 75;
+          const coreScale = 0.84 + tunnelIn * 0.22 + tunnelSpin * 0.8;
+          const coreRot = -tunnelIn * 26 - tunnelSpin * 55;
 
           portalVortexTunnel.style.visibility = tunnelIn > 0.002 ? 'visible' : 'hidden';
           portalVortexTunnel.style.opacity = tunnelIn.toFixed(3);
@@ -781,48 +783,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 디졸브 레이어는 숨겨 보텍스 심연이 2번 섹션 바깥 배경으로 그대로 보이게 유지
+      // 5) 이미지 3 보텍스 화면 그대로에서 2번 섹션 하늘빛 배경으로 매끄럽게 크로스페이드 전환 (76% ~ 96%)
       if (heroDissolveLayer) {
-        heroDissolveLayer.style.opacity = '0';
+        const bgMorphT = easeInOutSine(clamp01((portalP - 0.76) / 0.2));
+        heroDissolveLayer.style.opacity = bgMorphT.toFixed(3);
       }
 
-      // 5) 보텍스 안에서 2번 섹션 자체가 둥근 사각 창으로 떠올라 전체 화면으로 확장 (74% ~ 99%)
-      const s2T = easeOutCubicScrub(clamp01((portalP - 0.74) / 0.25));
-      if (portalP >= 0.992) {
-        communityInkSection.style.transform = '';
-        communityInkSection.style.opacity = '';
-        communityInkSection.style.borderRadius = '';
-        communityInkSection.style.boxShadow = '';
-      } else if (portalP <= 0.72) {
-        communityInkSection.style.opacity = '0';
-        communityInkSection.style.transform = 'scale(0.58)';
-        communityInkSection.style.borderRadius = '36px';
-        communityInkSection.style.boxShadow = 'none';
-      } else {
-        const s2Scale = 0.58 + s2T * 0.42; // 0.58 -> 1.00
-        const s2Radius = (1 - s2T) * 36;   // 36px -> 0px
-        const s2Op = Math.min(1, s2T * 1.45);
-        communityInkSection.style.opacity = s2Op.toFixed(3);
-        communityInkSection.style.transform = `scale(${s2Scale.toFixed(4)})`;
-        communityInkSection.style.borderRadius = `${s2Radius.toFixed(1)}px`;
-        communityInkSection.style.boxShadow = s2T < 0.98
-          ? `0 28px 90px rgba(7, 10, 32, ${((1 - s2T) * 0.58).toFixed(3)})`
-          : 'none';
-      }
+      // 6) 사각 박스 올라옴 없이 2번 섹션 배경이 완성된 뒤 내용(카드 3장)이 좌→중→우 순차 등장
+      communityInkSection.style.transform = '';
+      communityInkSection.style.opacity = '';
+      communityInkSection.style.borderRadius = '';
+      communityInkSection.style.boxShadow = '';
 
-      // 6) 2번 섹션 창이 커지면서 내부 카드 3장도 좌→중→우 순차 등장 (78% ~ 99%)
       if (initiativeCardListEl) {
         initiativeCardListEl.style.transform = '';
         initiativeCardListEl.style.opacity = '';
       }
 
       const cardRanges = [
-        [0.77, 0.13],
-        [0.82, 0.13],
-        [0.87, 0.13]
+        [0.98, 0.12],
+        [1.06, 0.12],
+        [1.14, 0.12]
       ];
 
-      if (portalP >= 0.992) {
+      if (p >= 1.28) {
         communityInkSection.classList.add('is_cards_revealed');
         initiativeCards.forEach((card) => {
           if (!card) return;
@@ -834,10 +818,10 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCards.forEach((card, idx) => {
           if (!card) return;
           const [startP, spanP] = cardRanges[idx];
-          const ct = easeOutCubicScrub(clamp01((portalP - startP) / spanP));
-          const cardScale = 0.92 + ct * 0.08;
+          const ct = easeOutCubicScrub(clamp01((p - startP) / spanP));
+          const cardScale = 0.94 + ct * 0.06;
           card.style.opacity = ct.toFixed(3);
-          card.style.transform = `translate3d(0, ${((1 - ct) * 26).toFixed(1)}px, 0) scale(${cardScale.toFixed(4)})`;
+          card.style.transform = `translate3d(0, ${((1 - ct) * 28).toFixed(1)}px, 0) scale(${cardScale.toFixed(4)})`;
         });
       }
     }
