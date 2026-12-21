@@ -1343,29 +1343,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastPointerX = null;
     let lastPointerY = null;
 
-    // 3번 섹션 카드 궤도를 함께 돌다가 스크롤 시 4번 섹션 정중앙으로 이어지는 별빛
+    // 3번 섹션 카드 궤도를 뒤쪽에서 계속 부드럽게 회전하는 별빛
     const orbitStarTail = document.getElementById('orbit_star_tail');
     const orbitStarTailGlow = document.getElementById('orbit_star_tail_glow');
-    const orbitStarExitLine = document.getElementById('orbit_star_exit_line');
-    const orbitStarExitGlow = document.getElementById('orbit_star_exit_glow');
-    const orbitStarExitCore = document.getElementById('orbit_star_exit_core');
     const orbitStarHead = document.getElementById('orbit_star_head');
-    const orbitExitLen = orbitStarExitLine ? orbitStarExitLine.getTotalLength() : 205;
-    if (orbitStarExitLine && orbitStarExitGlow) {
-      orbitStarExitLine.style.strokeDasharray = `${orbitExitLen}`;
-      orbitStarExitGlow.style.strokeDasharray = `${orbitExitLen}`;
-      orbitStarExitLine.style.strokeDashoffset = `${orbitExitLen}`;
-      orbitStarExitGlow.style.strokeDashoffset = `${orbitExitLen}`;
-      if (orbitStarExitCore) {
-        orbitStarExitCore.style.strokeDasharray = `${orbitExitLen}`;
-        orbitStarExitCore.style.strokeDashoffset = `${orbitExitLen}`;
-      }
-    }
 
     const ORBIT_STAR_RX = 640;
     const ORBIT_STAR_RY = 335;
     let starOrbitAngle = -Math.PI * 0.35;
-    let starExitProgress = 0;
 
     function updateRecommendedOrbitStar() {
       if (!orbitStarTail || !orbitStarTailGlow || !orbitStarHead) return;
@@ -1376,63 +1361,27 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const sec3Rect = recommendedSection.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      // 3번 섹션 하단이 vh*0.72 -> vh*0.52(바통 터치 지점)로 올라오는 동안 정확히 0 -> 1로 내려가 4번 섹션에 닿음
-      const exitTarget = Math.max(0, Math.min(1, (vh * 0.72 - sec3Rect.bottom) / Math.max(1, vh * 0.2)));
-      starExitProgress += (exitTarget - starExitProgress) * 0.24;
+      // 스크롤 여부와 관계없이 카드 뒤쪽 타원 궤도를 시계방향으로 계속 회전
+      starOrbitAngle += 0.015;
 
-      if (starExitProgress < 0.02) {
-        // 스크롤 안 내릴 때: 카드 뒤쪽 타원 궤도를 시계방향으로 부드럽게 회전
-        starOrbitAngle += 0.015;
-
-        const tailSpan = 0.72;
-        const segments = 18;
-        let d = '';
-        for (let i = 0; i <= segments; i += 1) {
-          const a = starOrbitAngle - tailSpan * (1 - i / segments);
-          const x = STAGE_CX + Math.cos(a) * ORBIT_STAR_RX;
-          const y = STAGE_CY + Math.sin(a) * ORBIT_STAR_RY;
-          d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
-        }
-        orbitStarTail.setAttribute('d', d);
-        orbitStarTailGlow.setAttribute('d', d);
-        orbitStarTail.style.opacity = '0.9';
-        orbitStarTailGlow.style.opacity = '0.24';
-
-        const hx = STAGE_CX + Math.cos(starOrbitAngle) * ORBIT_STAR_RX;
-        const hy = STAGE_CY + Math.sin(starOrbitAngle) * ORBIT_STAR_RY;
-        orbitStarHead.setAttribute('transform', `translate(${hx.toFixed(1)}, ${hy.toFixed(1)})`);
-        orbitStarHead.setAttribute('opacity', '1');
-
-        if (orbitStarExitLine && orbitStarExitGlow) {
-          orbitStarExitLine.style.opacity = '0';
-          orbitStarExitGlow.style.opacity = '0';
-          if (orbitStarExitCore) orbitStarExitCore.style.opacity = '0';
-        }
-      } else {
-        // 스크롤을 내릴 때: 궤도 하단(960, 875)에서 4번 섹션 정중앙(960, 1080)으로 자연스럽게 이어짐
-        const orbitFade = Math.max(0, 1 - starExitProgress * 1.6);
-        orbitStarTail.style.opacity = (orbitFade * 0.85).toFixed(3);
-        orbitStarTailGlow.style.opacity = (orbitFade * 0.22).toFixed(3);
-
-        if (orbitStarExitLine && orbitStarExitGlow) {
-          const offset = orbitExitLen * (1 - starExitProgress);
-          orbitStarExitLine.style.strokeDashoffset = `${offset.toFixed(1)}`;
-          orbitStarExitGlow.style.strokeDashoffset = `${offset.toFixed(1)}`;
-          orbitStarExitLine.style.opacity = '0.72';
-          orbitStarExitGlow.style.opacity = '0.28';
-          if (orbitStarExitCore) {
-            orbitStarExitCore.style.strokeDashoffset = `${offset.toFixed(1)}`;
-            orbitStarExitCore.style.opacity = '0.88';
-          }
-        }
-
-        const hy = 875 + (1080 - 875) * starExitProgress;
-        const headAlpha = starExitProgress >= 0.96 ? 0 : 1;
-        orbitStarHead.setAttribute('transform', `translate(960, ${hy.toFixed(1)})`);
-        orbitStarHead.setAttribute('opacity', String(headAlpha));
+      const tailSpan = 0.72;
+      const segments = 18;
+      let d = '';
+      for (let i = 0; i <= segments; i += 1) {
+        const a = starOrbitAngle - tailSpan * (1 - i / segments);
+        const x = STAGE_CX + Math.cos(a) * ORBIT_STAR_RX;
+        const y = STAGE_CY + Math.sin(a) * ORBIT_STAR_RY;
+        d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
       }
+      orbitStarTail.setAttribute('d', d);
+      orbitStarTailGlow.setAttribute('d', d);
+      orbitStarTail.style.opacity = '0.9';
+      orbitStarTailGlow.style.opacity = '0.24';
+
+      const hx = STAGE_CX + Math.cos(starOrbitAngle) * ORBIT_STAR_RX;
+      const hy = STAGE_CY + Math.sin(starOrbitAngle) * ORBIT_STAR_RY;
+      orbitStarHead.setAttribute('transform', `translate(${hx.toFixed(1)}, ${hy.toFixed(1)})`);
+      orbitStarHead.setAttribute('opacity', '1');
     }
 
     function handleCardPush(event) {
@@ -1654,5 +1603,115 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.requestAnimationFrame(renderParticles);
+  }
+
+  /* ========================================================================
+     3→4번 섹션 중앙 원형 글로우 스크롤 하강 & 4번 섹션 상품 순차 등장
+     ======================================================================== */
+  const centerGlowOrb = document.getElementById('recommended_center_glow');
+  const recommendSectionEl = document.getElementById('recommend_section');
+  const recommendRowsForOrb = recommendSectionEl
+    ? Array.from(recommendSectionEl.querySelectorAll('.product_row'))
+    : [];
+
+  if (centerGlowOrb && recommendedSection && recommendSectionEl) {
+    let sec3CenterY = 0;
+    let sec4BottomY = 0;
+    let rowTriggerYs = [];
+    let currentOrbY = 0;
+    let targetOrbY = 0;
+    let orbRafId = 0;
+    let orbLastTs = 0;
+
+    function measureCenterGlowBounds() {
+      const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
+      const sec3Rect = recommendedSection.getBoundingClientRect();
+      const sec4Rect = recommendSectionEl.getBoundingClientRect();
+
+      sec3CenterY = sec3Rect.top - mainRect.top + sec3Rect.height * 0.5;
+      sec4BottomY = sec4Rect.top - mainRect.top + sec4Rect.height - 260;
+
+      rowTriggerYs = recommendRowsForOrb.map((row) => {
+        const r = row.getBoundingClientRect();
+        return r.top - mainRect.top + r.height * 0.25;
+      });
+    }
+
+    function computeTargetOrbY() {
+      const mainRect = mainContentEl ? mainContentEl.getBoundingClientRect() : { top: 0 };
+      const vh = window.innerHeight || 900;
+      const viewCenterInMain = -mainRect.top + vh * 0.5;
+      return Math.max(sec3CenterY, Math.min(sec4BottomY, viewCenterInMain));
+    }
+
+    function applyCenterGlowState(y, ts) {
+      const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
+      centerGlowOrb.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${pulse.toFixed(4)})`;
+
+      if (recommendRowsForOrb.length > 0 && !prefersReducedMotion) {
+        for (let i = 0; i < recommendRowsForOrb.length; i += 1) {
+          recommendRowsForOrb[i].classList.toggle('is_row_revealed', y >= rowTriggerYs[i]);
+        }
+      }
+    }
+
+    if (!prefersReducedMotion && recommendRowsForOrb.length > 0) {
+      recommendSectionEl.classList.add('is_rows_ready');
+    }
+
+    measureCenterGlowBounds();
+    currentOrbY = computeTargetOrbY();
+    targetOrbY = currentOrbY;
+    applyCenterGlowState(currentOrbY, 0);
+
+    if (!prefersReducedMotion) {
+      function stepCenterGlow(ts) {
+        orbRafId = 0;
+        const dt = orbLastTs ? Math.min(0.05, (ts - orbLastTs) / 1000) : 1 / 60;
+        orbLastTs = ts;
+
+        targetOrbY = computeTargetOrbY();
+        const diff = targetOrbY - currentOrbY;
+        const smooth = 1 - Math.exp(-9.5 * dt);
+
+        if (Math.abs(diff) < 0.4) {
+          currentOrbY = targetOrbY;
+        } else {
+          currentOrbY += diff * smooth;
+        }
+
+        applyCenterGlowState(currentOrbY, ts);
+
+        // 3~4번 섹션이 화면 근처에 있거나 이동 중이면 부드럽게 유지
+        const sec3Rect = recommendedSection.getBoundingClientRect();
+        const sec4Rect = recommendSectionEl.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const inRange = sec4Rect.bottom >= -200 && sec3Rect.top <= vh + 200;
+
+        if (inRange || Math.abs(diff) >= 0.4) {
+          orbRafId = window.requestAnimationFrame(stepCenterGlow);
+        } else {
+          orbLastTs = 0;
+        }
+      }
+
+      function scheduleCenterGlow() {
+        if (!orbRafId) {
+          orbLastTs = 0;
+          orbRafId = window.requestAnimationFrame(stepCenterGlow);
+        }
+      }
+
+      window.addEventListener('scroll', scheduleCenterGlow, { passive: true });
+      window.addEventListener(
+        'resize',
+        () => {
+          measureCenterGlowBounds();
+          scheduleCenterGlow();
+        },
+        { passive: true }
+      );
+      scheduleCenterGlow();
+    }
   }
 });

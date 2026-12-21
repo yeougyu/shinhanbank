@@ -759,6 +759,7 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .community_initiatives_section {
   position: relative;
+  z-index: 2;
   width: 100%;
   min-height: 1080px;
   display: flex;
@@ -1321,7 +1322,6 @@ body.is_intro_locked .desktop_home main {
   width: 100%;
   height: 1080px;
   overflow: hidden;
-  contain: layout style paint;
   background: linear-gradient(180deg, #f7fbfd 0%, #e8f4f8 34%, #f6fafd 59%, #e8f4f8 100%);
 }
 
@@ -1337,10 +1337,11 @@ body.is_intro_locked .desktop_home main {
 .recommended_center_glow {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 0;
   width: 720px;
   height: 720px;
-  transform: translate(-50%, -50%);
+  margin-left: -360px;
+  margin-top: -360px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -1352,7 +1353,6 @@ body.is_intro_locked .desktop_home main {
   pointer-events: none;
   z-index: 1;
   will-change: transform, opacity;
-  animation: glowPulse 7s ease-in-out infinite alternate;
 }
 
 @keyframes glowPulse {
@@ -1386,10 +1386,7 @@ body.is_intro_locked .desktop_home main {
 }
 
 .orbit_star_tail_glow,
-.orbit_star_tail,
-.orbit_star_exit_glow,
-.orbit_star_exit_line,
-.orbit_star_exit_core {
+.orbit_star_tail {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1403,22 +1400,6 @@ body.is_intro_locked .desktop_home main {
 .orbit_star_tail {
   stroke-width: 4;
   opacity: 0.9;
-}
-
-.orbit_star_exit_glow {
-  stroke-width: 24;
-  opacity: 0;
-}
-
-.orbit_star_exit_line {
-  stroke-width: 12;
-  opacity: 0;
-}
-
-.orbit_star_exit_core {
-  stroke: #ffffff;
-  stroke-width: 2.6;
-  opacity: 0;
 }
 
 .recommended_banner_title {
@@ -1765,6 +1746,7 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .product_search_insights_section {
   position: relative;
+  z-index: 2;
   width: 100%;
   min-height: 1080px;
   padding-bottom: 100px;
