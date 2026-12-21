@@ -651,6 +651,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const INK_BASE_COLOR = '#E2EDF3';
       const INK_RING_TINT = 'rgba(171, 195, 237, 0.36)';
+      // main_v3.0.mp4 원본 프레임 내 블랙홀 검은 정중앙의 정규화 UV 좌표
+      const BLACKHOLE_UV_X = 0.7552;
+      const BLACKHOLE_UV_Y = 0.5625;
 
       communityInkSection.classList.add('is_ink_ready', 'is_scrub_ready');
 
@@ -817,9 +820,29 @@ document.addEventListener('DOMContentLoaded', () => {
           heroStellarSvg.setAttribute('viewBox', `0 0 ${vw} ${totalH}`);
           heroStellarSvg.style.height = `${totalH}px`;
 
-          // 1번 영상 블랙홀 검은 정중앙에서 시작해 부드러운 S자 곡선으로 물감 시작점에 정확히 도착
-          const sx = vw * (isMobile ? 0.74 : 0.772);
-          const sy = isMobile ? heroHeight * 0.56 : 99 + (heroHeight - 99) * 0.54;
+          // object-fit: cover 렌더링 영역을 역산해 모든 해상도/비율에서 블랙홀 검은 정중앙에 정확히 일치
+          const headerPadTop = parseFloat(window.getComputedStyle(heroSectionEl).paddingTop) || 99;
+          const panelW = vw;
+          const panelH = Math.max(1, heroHeight - headerPadTop);
+          const vidAspect =
+            heroBgVideoEl && heroBgVideoEl.videoWidth > 0 && heroBgVideoEl.videoHeight > 0
+              ? heroBgVideoEl.videoWidth / heroBgVideoEl.videoHeight
+              : 16 / 9;
+
+          let drawW = panelW;
+          let drawH = panelH;
+          if (panelW / panelH > vidAspect) {
+            drawW = panelW;
+            drawH = panelW / vidAspect;
+          } else {
+            drawH = panelH;
+            drawW = panelH * vidAspect;
+          }
+          const offsetX = (panelW - drawW) * 0.5;
+          const offsetY = (panelH - drawH) * 0.5;
+
+          const sx = offsetX + drawW * BLACKHOLE_UV_X;
+          const sy = headerPadTop + offsetY + drawH * BLACKHOLE_UV_Y;
           const mx = vw * (isMobile ? 0.6 : 0.64);
           const my = heroHeight * 1.01;
           const ex = inkOriginX;
@@ -913,8 +936,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // 4) Canvas 물감 확산 (48~84%, 별빛 도착과 정확히 연결)
-        const inkT = clamp01((p - 0.48) / 0.36);
+        // 4) Canvas 물감 확산 (46~76%, 별빛 도착과 정확히 연결되어 완전히 다 퍼짐)
+        const inkT = clamp01((p - 0.46) / 0.3);
         if (inkT >= 0.996) {
           communityInkSection.classList.add('is_ink_done');
           lastInkT = 1;
@@ -923,14 +946,14 @@ document.addEventListener('DOMContentLoaded', () => {
           drawInkState(inkT);
         }
 
-        // 5) 2번 섹션 카드 3장 좌→중→우 순차 등장 (물감 ~55% 시점인 p=66%부터 시작)
+        // 5) 물감이 완전히 다 퍼진(76%) 직후 2번 섹션 카드 3장 좌→중→우 순차 등장
         const cardRanges = [
-          [0.66, 0.16], // 1열: 66~82%
-          [0.72, 0.16], // 2열: 72~88%
-          [0.78, 0.16]  // 3열: 78~94%
+          [0.77, 0.09], // 1열: 77~86%
+          [0.83, 0.09], // 2열: 83~92%
+          [0.89, 0.09]  // 3열: 89~98%
         ];
 
-        if (p >= 0.96) {
+        if (p >= 0.985) {
           communityInkSection.classList.add('is_cards_revealed');
           initiativeCards.forEach((card) => {
             if (!card) return;
@@ -984,6 +1007,13 @@ document.addEventListener('DOMContentLoaded', () => {
       currentP = computeTransitionProgress();
       targetP = currentP;
       renderTransition(currentP);
+
+      if (heroBgVideoEl) {
+        heroBgVideoEl.addEventListener('loadedmetadata', () => {
+          measureAndCacheLayout();
+          renderTransition(currentP);
+        });
+      }
 
       let resizeTimer = 0;
       window.addEventListener(
