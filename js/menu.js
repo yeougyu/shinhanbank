@@ -1705,15 +1705,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return { y: orbY, opacity: 1, pliT: 0 };
       }
 
-      // Phase B: 4번 섹션 하단 Sticky 고정 구간 (화면 고정된 채 원 하강·소멸 → 플리 등장)
+      // Phase B: 4번 섹션 하단 Sticky 고정 구간 (기존 스크롤 속도에 맞춘 여유로운 원 하강·소멸 → 플리 등장)
       if (scrollY < stickyEndScrollY) {
         const stickyP = clamp01Orb((scrollY - stickyStartScrollY) / stickyRunway);
-        // 0% ~ 48%: 원이 화면 중앙에서 화면 맨 아래까지 부드럽게 내려가며 소멸
-        const dropT = clamp01Orb(stickyP / 0.48);
+        // 0% ~ 52% (~880px): 기존 스크롤과 비슷한 속도로 원이 화면 맨 아래까지 부드럽게 내려가며 소멸
+        const dropT = clamp01Orb(stickyP / 0.52);
         const orbY = viewCenterInMain + easeInOutSineOrb(dropT) * (vh * 0.56);
-        const opacity = 1 - clamp01Orb((dropT - 0.52) / 0.48);
-        // 48% ~ 86%: 원이 사라진 직후 플리가 아래에서 위로 부드럽게 등장
-        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.48) / 0.38));
+        const opacity = 1 - clamp01Orb((dropT - 0.55) / 0.45);
+        // 52% ~ 88% (~610px): 원이 사라진 직후 플리가 자연스러운 속도로 아래에서 위로 등장
+        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.52) / 0.36));
         return { y: orbY, opacity, pliT };
       }
 
@@ -1772,7 +1772,7 @@ document.addEventListener('DOMContentLoaded', () => {
         targetOrbOpacity = targets.opacity;
         targetPliT = targets.pliT;
 
-        const smooth = 1 - Math.exp(-10.5 * dt);
+        const smooth = 1 - Math.exp(-8.8 * dt);
         const diffY = targetOrbY - currentOrbY;
         const diffOp = targetOrbOpacity - currentOrbOpacity;
         const diffPli = targetPliT - currentPliT;
