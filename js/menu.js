@@ -1915,6 +1915,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 5번 섹션: 1단계 파편 완전 소멸(0~50%) → 2단계 별자리 배경 단독 등장(50~70%) → 3단계 검색창 & 패널 순차 등장(72~96%)
       if (useStickyFinale && searchInsightsSectionEl) {
+        searchInsightsSectionEl.classList.toggle('is_shatter_active', s5p > 0.0005);
         drawOrbShatter(s5p);
 
         if (insightsBgImgEl) {

@@ -2097,6 +2097,10 @@ body.is_intro_locked .desktop_home main {
     padding-bottom: 64px;
   }
 
+  .product_search_insights_section.is_shatter_active .insights_sticky_stage {
+    background: rgb(246, 250, 253);
+  }
+
   .product_search_insights_section.is_shatter_ready .insights_bg_img {
     opacity: 0;
     will-change: opacity;
