@@ -4723,6 +4723,7 @@ body.is_all_menu_open {
 
   .finder_tab {
     width: 100%;
+    max-width: none;
     min-width: 0;
     height: 48px;
     font-size: 16px;
