@@ -2746,104 +2746,248 @@ body.is_intro_locked {
 }
 
 .interest_chart_card {
-  display: flex;
-  flex-direction: column;
-}
-
-.bubble_chart {
   position: relative;
-  width: 100%;
-  height: 423px;
-  background: #ffffff;
-}
-
-.chart_bubble {
-  position: absolute;
-  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(246, 250, 253, 0.92) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(circle at 74% 72%, rgba(247, 251, 253, 0.9) 0%, rgba(255, 255, 255, 0) 54%),
+    #ffffff;
 }
 
-.bubble_savings {
-  width: 207.2px;
-  height: 207.2px;
-  left: 77.6px;
-  top: 56.2px;
-  background: #0046ff;
-  color: #ffffff;
-  font-size: 32px;
-  font-weight: 700;
+.stellar_universe_chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-main);
+  user-select: none;
 }
 
-.bubble_deposit {
-  width: 139.2px;
-  height: 139.2px;
-  left: 313.6px;
-  top: 246.6px;
-  background: #0046ff;
-  color: #ffffff;
-  font-size: 20.8px;
+.stellar_orbits_svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 3D 크리스털 유리 행성 공통 재질 (절제된 Glassmorphism + 가독성 최우선) */
+.stellar_planet {
+  position: absolute;
+  z-index: 2;
+  border-radius: 9999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+}
+
+.stellar_planet::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 16%;
+  width: 46%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.16) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+.stellar_planet:hover {
+  transform: translate3d(0, -4px, 0) scale(1.028);
+}
+
+.stellar_planet .planet_name,
+.stellar_planet .planet_value {
+  position: relative;
+  z-index: 1;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.stellar_planet .planet_name {
   font-weight: 600;
 }
 
-.bubble_fund {
-  width: 84.8px;
-  height: 84.8px;
-  left: 313.6px;
-  top: 161.8px;
-  background: #e0f0f5;
-  color: #000000;
+.stellar_planet .planet_value {
+  font-weight: 800;
+}
+
+/* 1. 적금 42% (지름 200px · 좌측 상단 · 신한 블루 크리스털) */
+.planet_savings {
+  width: 200px;
+  height: 200px;
+  left: 62px;
+  top: 86px;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.56) 0%, rgba(174, 212, 255, 0.28) 26%, rgba(0, 70, 255, 0) 58%),
+    radial-gradient(circle at 76% 78%, rgba(196, 188, 255, 0.52) 0%, rgba(106, 92, 255, 0.2) 38%, rgba(0, 70, 255, 0) 70%),
+    radial-gradient(circle at 50% 48%, rgba(0, 70, 255, 0.86) 0%, rgba(0, 70, 255, 0.94) 68%, rgba(44, 108, 255, 0.88) 100%);
+  box-shadow:
+    inset 6px 8px 18px rgba(255, 255, 255, 0.52),
+    inset -8px -10px 22px rgba(106, 92, 255, 0.32),
+    0 0 36px rgba(0, 70, 255, 0.16),
+    0 16px 32px rgba(0, 70, 255, 0.18);
+}
+
+.planet_savings .planet_name {
+  font-size: 19px;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 6px rgba(0, 38, 150, 0.24);
+}
+
+.planet_savings .planet_value {
+  font-size: 38px;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 38, 150, 0.28);
+}
+
+/* 2. 예금 37% (지름 188px · 우측 하단 · 파스텔 스카이블루 유리 구체) */
+.planet_deposit {
+  width: 188px;
+  height: 188px;
+  left: 270px;
+  top: 318px;
+  color: var(--clr-primary-950);
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.32) 32%, rgba(165, 208, 255, 0) 64%),
+    radial-gradient(circle at 76% 78%, rgba(171, 195, 237, 0.62) 0%, rgba(196, 188, 255, 0.24) 44%, rgba(165, 208, 255, 0) 76%),
+    radial-gradient(circle at 50% 50%, rgba(220, 235, 241, 0.72) 0%, rgba(174, 212, 255, 0.84) 62%, rgba(165, 208, 255, 0.9) 100%);
+  box-shadow:
+    inset 6px 8px 18px rgba(255, 255, 255, 0.88),
+    inset -7px -9px 18px rgba(106, 92, 255, 0.14),
+    0 0 34px rgba(165, 208, 255, 0.34),
+    0 14px 28px rgba(171, 195, 237, 0.28);
+}
+
+.planet_deposit .planet_name {
+  font-size: 18px;
+  color: rgba(22, 9, 108, 0.82);
+}
+
+.planet_deposit .planet_value {
+  font-size: 35px;
+  color: var(--clr-primary-950);
+}
+
+/* 3. 펀드 14% (지름 115px · 우측 상단 · 파스텔 라벤더 크리스털) */
+.planet_fund {
+  width: 115px;
+  height: 115px;
+  left: 339px;
+  top: 117px;
+  color: var(--clr-primary-950);
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.3) 34%, rgba(202, 194, 255, 0) 64%),
+    radial-gradient(circle at 78% 80%, rgba(106, 92, 255, 0.36) 0%, rgba(196, 188, 255, 0.28) 46%, rgba(202, 194, 255, 0) 76%),
+    radial-gradient(circle at 50% 50%, rgba(246, 250, 253, 0.78) 0%, rgba(202, 194, 255, 0.78) 64%, rgba(196, 188, 255, 0.88) 100%);
+  box-shadow:
+    inset 5px 6px 14px rgba(255, 255, 255, 0.88),
+    inset -6px -7px 15px rgba(106, 92, 255, 0.2),
+    0 0 28px rgba(196, 188, 255, 0.36),
+    0 12px 24px rgba(106, 92, 255, 0.14);
+}
+
+.planet_fund .planet_name {
+  font-size: 14px;
+  color: rgba(22, 9, 108, 0.82);
+}
+
+.planet_fund .planet_value {
+  font-size: 23px;
+  color: var(--clr-primary-950);
+}
+
+/* 4. 대출 6% (지름 76px · 좌측 하단 · 아이스 블루 유리 구체) */
+.planet_loan {
+  width: 76px;
+  height: 76px;
+  left: 94px;
+  top: 386px;
+  gap: 1px;
+  color: var(--clr-primary-950);
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.38) 38%, rgba(220, 235, 241, 0) 68%),
+    radial-gradient(circle at 76% 78%, rgba(171, 195, 237, 0.54) 0%, rgba(174, 212, 255, 0.2) 48%, rgba(220, 235, 241, 0) 78%),
+    radial-gradient(circle at 50% 50%, rgba(247, 251, 253, 0.86) 0%, rgba(220, 235, 241, 0.9) 68%, rgba(174, 212, 255, 0.78) 100%);
+  box-shadow:
+    inset 4px 5px 10px rgba(255, 255, 255, 0.92),
+    inset -4px -5px 10px rgba(171, 195, 237, 0.32),
+    0 0 22px rgba(174, 212, 255, 0.32),
+    0 10px 20px rgba(171, 195, 237, 0.24);
+}
+
+.planet_loan .planet_name {
+  font-size: 12px;
+  color: rgba(22, 9, 108, 0.82);
+}
+
+.planet_loan .planet_value {
   font-size: 16px;
-  font-weight: 500;
+  color: var(--clr-primary-950);
 }
 
-.bubble_loan {
-  width: 48px;
-  height: 48px;
-  left: 208.8px;
-  top: 263.4px;
-  background: #e0f0f5;
-  color: #000000;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.bubble_fx {
-  width: 30.4px;
-  height: 30.4px;
-  left: 229.6px;
-  top: 313.8px;
-  background: #ebf6f9;
-  color: #000000;
-  font-size: 11.2px;
-  font-weight: 400;
-}
-
-.chart_legend {
-  flex: 1;
+/* 5. 외환 1% (지름 31px · 중앙 하단 · 펄 화이트 + 은은한 라벤더 + 외부 라벨) */
+.stellar_planet_group {
+  position: absolute;
+  z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: #ffffff;
+  gap: 8px;
 }
 
-.chart_legend_list {
-  width: 292px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  row-gap: 27px;
-  column-gap: 48px;
+.planet_fx_group {
+  left: 234px;
+  top: 511px;
+  transform: translateX(-50%);
 }
 
-.legend_item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--clr-text-body);
-  white-space: pre;
+.planet_fx {
+  position: relative;
+  width: 31px;
+  height: 31px;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 1) 0%, rgba(246, 250, 253, 0.82) 46%, rgba(196, 188, 255, 0.45) 100%);
+  box-shadow:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
+    inset -3px -4px 7px rgba(196, 188, 255, 0.48),
+    0 0 18px rgba(196, 188, 255, 0.42),
+    0 6px 14px rgba(171, 195, 237, 0.26);
+}
+
+.planet_external_label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--clr-primary-950);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.planet_external_label .planet_name {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(22, 9, 108, 0.8);
+}
+
+.planet_external_label .planet_value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--clr-primary-950);
 }
 
 .trending_products_card {

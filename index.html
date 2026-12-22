@@ -659,36 +659,80 @@
           <div class="insights_panel">
             <h2 class="insights_panel_title">상품별 관심도 비중</h2>
             <div class="insights_card interest_chart_card">
-              <div class="bubble_chart" aria-label="상품별 관심도 버블 차트">
-                <div class="chart_bubble bubble_savings"><span>적금</span></div>
-                <div class="chart_bubble bubble_deposit"><span>예금</span></div>
-                <div class="chart_bubble bubble_fund"><span>펀드</span></div>
-                <div class="chart_bubble bubble_loan"><span>대출</span></div>
-                <div class="chart_bubble bubble_fx"><span>외환</span></div>
-              </div>
-              <div class="chart_legend">
-                <ul class="chart_legend_list">
-                  <li class="legend_item">
-                    <img src="./assets/images/chart-segment-01.svg" alt="" width="19" height="19">
-                    <span>적금 42%</span>
-                  </li>
-                  <li class="legend_item">
-                    <img src="./assets/images/chart-segment-02.svg" alt="" width="19" height="19">
-                    <span>예금 37%</span>
-                  </li>
-                  <li class="legend_item">
-                    <img src="./assets/images/chart-segment-03.svg" alt="" width="19" height="19">
-                    <span>펀드 14%</span>
-                  </li>
-                  <li class="legend_item">
-                    <img src="./assets/images/chart-segment-04.svg" alt="" width="19" height="19">
-                    <span>대출  6%</span>
-                  </li>
-                  <li class="legend_item">
-                    <img src="./assets/images/chart-segment-05.svg" alt="" width="19" height="19">
-                    <span>외환  1%</span>
-                  </li>
-                </ul>
+              <div class="stellar_universe_chart" role="img" aria-label="상품별 관심도 비중: 적금 42%, 예금 37%, 펀드 14%, 대출 6%, 외환 1%">
+                <!-- 스텔라 궤도 2개 + 4각 별빛 포인트 4개 (행성 뒤쪽 배치) -->
+                <svg class="stellar_orbits_svg" viewBox="0 0 540 640" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="stellarOrbitGrad1" x1="40" y1="120" x2="500" y2="520" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#AED4FF" stop-opacity="0.55" />
+                      <stop offset="50%" stop-color="#C4BCFF" stop-opacity="0.32" />
+                      <stop offset="100%" stop-color="#ABC3ED" stop-opacity="0.5" />
+                    </linearGradient>
+                    <linearGradient id="stellarOrbitGrad2" x1="480" y1="140" x2="70" y2="540" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#CAC2FF" stop-opacity="0.5" />
+                      <stop offset="52%" stop-color="#AED4FF" stop-opacity="0.3" />
+                      <stop offset="100%" stop-color="#C4BCFF" stop-opacity="0.48" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 궤도 1 (좌상 → 우하 타원) -->
+                  <ellipse
+                    cx="270"
+                    cy="318"
+                    rx="238"
+                    ry="134"
+                    transform="rotate(24 270 318)"
+                    stroke="url(#stellarOrbitGrad1)"
+                    stroke-width="1"
+                  />
+                  <!-- 궤도 2 (우상 → 좌하 타원) -->
+                  <ellipse
+                    cx="266"
+                    cy="332"
+                    rx="212"
+                    ry="116"
+                    transform="rotate(-28 266 332)"
+                    stroke="url(#stellarOrbitGrad2)"
+                    stroke-width="1"
+                  />
+                  <!-- 4각 스텔라 별빛 포인트 (4개 · 행성 텍스트를 가리지 않는 빈 궤도 위) -->
+                  <path class="stellar_orbit_star" d="M312 102 L314.2 108.8 L321 111 L314.2 113.2 L312 120 L309.8 113.2 L303 111 L309.8 108.8 Z" fill="#6A5CFF" fill-opacity="0.45" />
+                  <path class="stellar_orbit_star" d="M474 282 L475.7 287.3 L481 289 L475.7 290.7 L474 296 L472.3 290.7 L467 289 L472.3 287.3 Z" fill="#0046FF" fill-opacity="0.38" />
+                  <path class="stellar_orbit_star" d="M76 312 L77.6 316.9 L82.5 318.5 L77.6 320.1 L76 325 L74.4 320.1 L69.5 318.5 L74.4 316.9 Z" fill="#6A5CFF" fill-opacity="0.4" />
+                  <path class="stellar_orbit_star" d="M306 544 L307.4 548.6 L312 550 L307.4 551.4 L306 556 L304.6 551.4 L300 550 L304.6 548.6 Z" fill="#0046FF" fill-opacity="0.34" />
+                </svg>
+
+                <!-- 1. 적금 42% (지름 200px · 좌측 상단) -->
+                <div class="stellar_planet planet_savings">
+                  <span class="planet_name">적금</span>
+                  <span class="planet_value">42%</span>
+                </div>
+
+                <!-- 2. 예금 37% (지름 188px · 우측 하단) -->
+                <div class="stellar_planet planet_deposit">
+                  <span class="planet_name">예금</span>
+                  <span class="planet_value">37%</span>
+                </div>
+
+                <!-- 3. 펀드 14% (지름 115px · 우측 상단) -->
+                <div class="stellar_planet planet_fund">
+                  <span class="planet_name">펀드</span>
+                  <span class="planet_value">14%</span>
+                </div>
+
+                <!-- 4. 대출 6% (지름 76px · 좌측 하단) -->
+                <div class="stellar_planet planet_loan">
+                  <span class="planet_name">대출</span>
+                  <span class="planet_value">6%</span>
+                </div>
+
+                <!-- 5. 외환 1% (지름 31px · 중앙 하단 + 외부 라벨) -->
+                <div class="stellar_planet_group planet_fx_group">
+                  <div class="stellar_planet planet_fx" aria-hidden="true"></div>
+                  <div class="planet_external_label">
+                    <span class="planet_name">외환</span>
+                    <span class="planet_value">1%</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
