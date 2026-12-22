@@ -1669,6 +1669,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const recommendMorePill = recommendMoreBtn
     ? recommendMoreBtn.querySelector('.recommend_more_pill')
     : null;
+  if (recommendMoreBtn) {
+    recommendMoreBtn.addEventListener('click', (event) => {
+      const href = recommendMoreBtn.getAttribute('href');
+      if (!href || href === '#none' || href === '#') {
+        event.preventDefault();
+      }
+    });
+  }
   const searchInsightsSectionEl = document.getElementById('product_search_insights_section');
   const orbShatterCanvas = document.getElementById('orb_shatter_canvas');
   const insightsBgImgEl = searchInsightsSectionEl
