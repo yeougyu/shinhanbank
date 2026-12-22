@@ -2376,14 +2376,15 @@ document.addEventListener('DOMContentLoaded', () => {
         recommendMorePill.style.transform = `translate3d(-50%, calc(-50% + ${pillShiftY.toFixed(1)}px), 0) scale(${pillScale.toFixed(4)})`;
       }
 
-      // 5번 섹션: 1단계 파편 완전 소멸(0~50%) → 2단계 별자리 배경 단독 등장(50~70%) → 3단계 검색창 & 패널 순차 등장(72~96%)
+      // 5번 섹션: 0~66% 구간에서 파편 소멸 → 별자리 배경 → 검색창 & 패널 등장 완료, 66~100% 구간은 완전 표시 상태로 넉넉히 머무름(스크롤 업 시 즉시 소멸 방지)
       if (useStickyFinale && searchInsightsSectionEl) {
         const effectiveS5P = isSec5Pinned ? s5p : 0;
+        const s5AnimP = clamp01Orb(effectiveS5P / 0.66);
         searchInsightsSectionEl.classList.toggle('is_shatter_active', isSec5Pinned && effectiveS5P > 0.0005);
-        drawOrbShatter(effectiveS5P);
+        drawOrbShatter(s5AnimP);
 
         if (insightsBgImgEl) {
-          const bgOp = easeInOutSineOrb(clamp01Orb((effectiveS5P - 0.50) / 0.20));
+          const bgOp = easeInOutSineOrb(clamp01Orb((s5AnimP - 0.50) / 0.20));
           insightsBgImgEl.style.opacity = bgOp.toFixed(3);
           if (insightsStarlightEl) {
             insightsStarlightEl.style.opacity = bgOp.toFixed(3);
@@ -2391,13 +2392,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (insightsSearchFormEl) {
-          const formT = easeOutCubicOrb(clamp01Orb((effectiveS5P - 0.72) / 0.12));
+          const formT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.72) / 0.12));
           insightsSearchFormEl.style.opacity = formT.toFixed(3);
           insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
         }
 
         if (insightsPanelEls.length > 0) {
-          const pT = easeOutCubicOrb(clamp01Orb((effectiveS5P - 0.80) / 0.14));
+          const pT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.80) / 0.14));
           const panelShift = ((1 - pT) * 36).toFixed(1);
           const panelOp = pT.toFixed(3);
           for (let i = 0; i < insightsPanelEls.length; i += 1) {
