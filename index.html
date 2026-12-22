@@ -905,67 +905,91 @@
         </div>
       </section>
 
-      <!-- 9. 자주 찾는 서비스 (757:14175) -->
+      <!-- 9. 자주 찾는 서비스 (토스 '토스가 바꾼 일상' 스타일 스티키 대각선 스테거 모션) -->
       <section id="frequently_used_services_section" class="frequently_used_services_section" aria-labelledby="services_heading">
-        <h2 id="services_heading" class="services_title">자주 찾는 서비스</h2>
+        <div class="services_sticky_stage">
+          <div class="services_header_wrap">
+            <h2 id="services_heading" class="services_title">자주 찾는 서비스</h2>
+            <p class="services_subtitle">일상 속 금융 업무를 더 빠르고 간편하게 이용해 보세요</p>
+          </div>
 
-        <div class="services_bento_grid">
-          <a href="#frequently_used_services_section" class="service_card service_card_account">
-            <div class="service_thumb">
-              <img src="./assets/images/service-07.png" alt="계좌조회">
+          <div class="services_toss_grid">
+            <!-- 외곽 좌측 보조 열 (여백 페이드) -->
+            <div class="services_col services_col_outer" data-col="0" aria-hidden="true">
+              <div class="service_filler_card" data-surround="true"></div>
+              <div class="service_filler_card" data-surround="true"></div>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">계좌조회</div>
-          </a>
 
-          <a href="#frequently_used_services_section" class="service_card service_card_transfer">
-            <div class="service_thumb">
-              <img src="./assets/images/service-06.png" alt="빠른이체">
+            <!-- 1열: 계좌조회(메인) + 대학 등록금(하단 확장) -->
+            <div class="services_col" data-col="1">
+              <div class="service_filler_card" data-surround="true" aria-hidden="true"></div>
+              <a href="#frequently_used_services_section" class="service_card service_hero_card" data-hero="0">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-07.png" alt="계좌조회">
+                </div>
+                <div class="service_label">계좌조회</div>
+              </a>
+              <a href="#frequently_used_services_section" class="service_card service_surround_card" data-surround="true">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-01.png" alt="대학 등록금">
+                </div>
+                <div class="service_label">대학 등록금</div>
+              </a>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">빠른이체</div>
-          </a>
 
-          <a href="#frequently_used_services_section" class="service_card service_card_auto">
-            <div class="service_thumb">
-              <img src="./assets/images/service-05.png" alt="자동이체 관리">
-              <img src="./assets/images/icon-service-arrow.svg" alt="" class="service_overlay_icon" width="76" height="76">
+            <!-- 2열: 공과금 납부(상단 확장) + 빠른이체(메인) -->
+            <div class="services_col" data-col="2">
+              <a href="#frequently_used_services_section" class="service_card service_surround_card" data-surround="true">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-02.png" alt="공과금 납부">
+                </div>
+                <div class="service_label">공과금 납부</div>
+              </a>
+              <a href="#frequently_used_services_section" class="service_card service_hero_card" data-hero="1">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-06.png" alt="빠른이체">
+                </div>
+                <div class="service_label">빠른이체</div>
+              </a>
+              <div class="service_filler_card" data-surround="true" aria-hidden="true"></div>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">자동이체 관리</div>
-          </a>
 
-          <a href="#frequently_used_services_section" class="service_card service_card_cert">
-            <div class="service_thumb">
-              <img src="./assets/images/service-03.png" alt="증명서 발급">
+            <!-- 3열: 증명서 발급(상단 확장) + 자동이체 관리(메인) -->
+            <div class="services_col" data-col="3">
+              <a href="#frequently_used_services_section" class="service_card service_surround_card" data-surround="true">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-03.png" alt="증명서 발급">
+                </div>
+                <div class="service_label">증명서 발급</div>
+              </a>
+              <a href="#frequently_used_services_section" class="service_card service_hero_card" data-hero="2">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-05.png" alt="자동이체 관리">
+                  <img src="./assets/images/icon-service-arrow.svg" alt="" class="service_overlay_icon" width="64" height="64">
+                </div>
+                <div class="service_label">자동이체 관리</div>
+              </a>
+              <div class="service_filler_card" data-surround="true" aria-hidden="true"></div>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">증명서 발급</div>
-          </a>
 
-          <a href="#frequently_used_services_section" class="service_card service_card_fx">
-            <div class="service_thumb">
-              <img src="./assets/images/service-04.png" alt="환율 조회 및 환전">
+            <!-- 4열: 환율 조회 및 환전(메인) -->
+            <div class="services_col" data-col="4">
+              <div class="service_filler_card" data-surround="true" aria-hidden="true"></div>
+              <a href="#frequently_used_services_section" class="service_card service_hero_card" data-hero="3">
+                <div class="service_thumb">
+                  <img src="./assets/images/service-04.png" alt="환율 조회 및 환전">
+                </div>
+                <div class="service_label">환율 조회 및 환전</div>
+              </a>
+              <div class="service_filler_card" data-surround="true" aria-hidden="true"></div>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">환율 조회 및 환전</div>
-          </a>
 
-          <a href="#frequently_used_services_section" class="service_card service_card_tuition">
-            <div class="service_thumb">
-              <img src="./assets/images/service-01.png" alt="대학 등록금">
+            <!-- 외곽 우측 보조 열 (여백 페이드) -->
+            <div class="services_col services_col_outer" data-col="5" aria-hidden="true">
+              <div class="service_filler_card" data-surround="true"></div>
+              <div class="service_filler_card" data-surround="true"></div>
             </div>
-            <div class="service_divider"></div>
-            <div class="service_label">대학 등록금</div>
-          </a>
-
-          <a href="#frequently_used_services_section" class="service_card service_card_utility">
-            <div class="service_thumb">
-              <img src="./assets/images/service-02.png" alt="공과금 납부">
-            </div>
-            <div class="service_divider"></div>
-            <div class="service_label">공과금 납부</div>
-          </a>
+          </div>
         </div>
       </section>
 

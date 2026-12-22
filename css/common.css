@@ -1375,7 +1375,11 @@ body.is_intro_locked {
   overflow: clip;
 }
 
-.frequently_used_services_section,
+.frequently_used_services_section {
+  position: relative;
+  overflow: clip;
+}
+
 .news_section {
   position: relative;
   overflow: hidden;
@@ -3533,100 +3537,153 @@ body.is_intro_locked {
 }
 
 /* ==========================================================================
-   9. 자주 찾는 서비스 (645:2176)
+   9. 자주 찾는 서비스 (토스 '토스가 바꾼 일상' 스타일 스티키 대각선 스테거)
    ========================================================================== */
 .frequently_used_services_section {
   width: 100%;
-  min-height: 1100px;
-  padding: 84px 24px 98px;
-  background: linear-gradient(180deg, #e1f0f5 0%, #f6fbfd 100%);
+  min-height: calc(100vh + min(260vh, 2200px));
+  padding: 0;
+  background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 52%, #f6fbfd 100%);
+}
+
+.services_sticky_stage {
+  --srv-card-size: clamp(148px, 21.5vh, 218px);
+  --srv-gap: clamp(12px, 1.8vh, 18px);
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 620px;
+  padding: clamp(64px, 8vh, 96px) 24px clamp(20px, 3vh, 36px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 57px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.services_header_wrap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(14px, 2.2vh, 26px);
+  text-align: center;
+  transition: opacity 0.25s ease;
 }
 
 .services_title {
-  font-size: 44px;
+  font-size: clamp(32px, 3.6vh, 44px);
   font-weight: 700;
   letter-spacing: -0.88px;
   color: var(--clr-gray-900);
 }
 
-.services_bento_grid {
-  width: min(1300px, 100%);
-  display: grid;
-  grid-template-columns: 339px 325px 257px 331px;
-  grid-template-rows: 260px 260px 260px;
-  gap: 16px;
+.services_subtitle {
+  font-size: clamp(15px, 1.8vh, 18px);
+  font-weight: 500;
+  color: #64748b;
+  letter-spacing: -0.01em;
+}
+
+.services_toss_grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: var(--srv-gap);
+  width: 100%;
+  max-width: 1580px;
+}
+
+.services_col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--srv-gap);
+  flex: 0 0 var(--srv-card-size);
+  width: var(--srv-card-size);
+}
+
+.services_col[data-col="0"] {
+  transform: translateY(-2vh);
+}
+
+.services_col[data-col="1"] {
+  transform: translateY(-3.6vh);
+}
+
+.services_col[data-col="2"] {
+  transform: translateY(-1vh);
+}
+
+.services_col[data-col="3"] {
+  transform: translateY(1.8vh);
+}
+
+.services_col[data-col="4"] {
+  transform: translateY(4.4vh);
+}
+
+.services_col[data-col="5"] {
+  transform: translateY(2.4vh);
 }
 
 .service_card {
+  position: relative;
+  width: var(--srv-card-size);
+  height: var(--srv-card-size);
   background: var(--clr-ui-white);
-  border: 1px solid var(--clr-border-weak);
-  border-radius: 24px;
-  padding: 10px 24px;
+  border: 1px solid rgba(171, 195, 237, 0.34);
+  border-radius: clamp(20px, 2.6vh, 28px);
+  padding: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 10px 28px rgba(27, 49, 97, 0.07);
+  transition: box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .service_card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 70, 255, 0.28);
+  box-shadow: 0 18px 36px rgba(0, 70, 255, 0.13);
 }
 
-.service_card_account {
-  grid-column: 1 / 2;
-  grid-row: 1 / 3;
+.service_card:hover .service_thumb img:first-child {
+  transform: scale(1.06);
 }
 
-.service_card_transfer {
-  grid-column: 2 / 4;
-  grid-row: 1 / 2;
+.service_filler_card {
+  width: var(--srv-card-size);
+  height: var(--srv-card-size);
+  border-radius: clamp(20px, 2.6vh, 28px);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.72) 0%, rgba(232, 244, 248, 0.45) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
 }
 
-.service_card_auto {
-  grid-column: 4 / 5;
-  grid-row: 1 / 2;
-}
-
-.service_card_cert {
-  grid-column: 2 / 3;
-  grid-row: 2 / 3;
-}
-
-.service_card_fx {
-  grid-column: 3 / 5;
-  grid-row: 2 / 3;
-}
-
-.service_card_tuition {
-  grid-column: 1 / 3;
-  grid-row: 3 / 4;
-}
-
-.service_card_utility {
-  grid-column: 3 / 5;
-  grid-row: 3 / 4;
+.services_col_outer .service_filler_card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.48) 0%, rgba(232, 244, 248, 0.22) 100%);
+  border-color: rgba(255, 255, 255, 0.52);
 }
 
 .service_thumb {
+  position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
-  border-radius: 20px;
   background: var(--clr-primary-50);
   overflow: hidden;
-  position: relative;
 }
 
 .service_thumb img:first-child {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .service_overlay_icon {
@@ -3634,26 +3691,69 @@ body.is_intro_locked {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 76px;
-  height: 76px;
-}
-
-.service_divider {
-  width: 100%;
-  height: 1px;
-  background: #e5e7eb;
-  margin-top: 8px;
+  width: 64px;
+  height: 64px;
 }
 
 .service_label {
-  height: 60px;
+  height: 50px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-sub);
-  font-size: 24px;
-  font-weight: 400;
-  color: var(--clr-text-body);
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(229, 231, 235, 0.75);
+  font-family: var(--font-main);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--clr-gray-900);
+  white-space: nowrap;
+}
+
+.frequently_used_services_section.is_toss_ready .service_hero_card,
+.frequently_used_services_section.is_toss_ready .service_surround_card,
+.frequently_used_services_section.is_toss_ready .service_filler_card {
+  opacity: 0;
+}
+
+@media (max-width: 1180px), (prefers-reduced-motion: reduce) {
+  .frequently_used_services_section {
+    min-height: auto;
+    padding: 72px 24px 84px;
+  }
+
+  .services_sticky_stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .services_toss_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 680px;
+  }
+
+  .services_col {
+    display: contents;
+  }
+
+  .services_col_outer,
+  .service_filler_card {
+    display: none !important;
+  }
+
+  .service_card {
+    width: 100%;
+    height: 230px;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ==========================================================================
