@@ -273,6 +273,195 @@ document.addEventListener('DOMContentLoaded', () => {
     menuTrigger.setAttribute('aria-expanded', String(isOpen));
   }
 
+  /* ========================================================================
+     최근 검색량이 많아진 상품: 5개 카테고리(각 5종) + 전체(카테고리별 대표 1종씩 5종)
+     1개씩 위로 반복 롤링 + 호버 시 일시정지 & 내부 스크롤 지원
+     ======================================================================== */
+  const trendingListEl = document.getElementById('trending_product_list');
+  const TRENDING_PRODUCTS = {
+    savings: [
+      { category: '적금', tags: ['자유납입', '비대면'], name: '신한 쏠편한 자유적금', desc: '원하는 금액을 자유롭게 저축하는 모바일 전용 적금', badge: '최고<br>연 3.8%', compact: true },
+      { category: '적금', tags: ['청년전용', '우대금리'], name: '신한 청년 미래적금', desc: '청년의 안정적인 목돈 마련을 지원하는 적금', badge: '최고<br>연 5.2%', compact: true, best: true },
+      { category: '적금', tags: ['신규고객', '우대금리'], name: '신한 첫걸음 적금', desc: '첫 거래 고객에게 우대금리 혜택을 제공하는 적금', badge: '최고<br>연 4.5%', compact: true },
+      { category: '적금', tags: ['급여이체', '직장인'], name: '신한 급여플러스 적금', desc: '급여이체 실적에 따라 우대금리를 제공하는 적금', badge: '최고<br>연 4.2%', compact: true },
+      { category: '적금', tags: ['소액저축', '자유납입'], name: '신한 데일리 적금', desc: '부담 없는 소액 납입으로 저축 습관을 만드는 적금', badge: '최고<br>연 3.6%', compact: true }
+    ],
+    deposit: [
+      { category: '예금', tags: ['목돈관리', '비대면'], name: '신한 쏠편한 정기예금', desc: '안정적인 목돈 관리를 위한 비대면 정기예금', badge: '연 4.2%', compact: false, best: true },
+      { category: '예금', tags: ['모바일전용'], name: '신한 스마트 정기예금', desc: '모바일을 통해 간편하게 가입하는 정기예금', badge: '연 3.3%', compact: false },
+      { category: '예금', tags: ['목돈예치', '우대금리'], name: '신한 프리미엄 정기예금', desc: '일정 금액 이상의 목돈 예치 시 우대혜택을 제공하는 예금', badge: '최고<br>연 3.6%', compact: true },
+      { category: '예금', tags: ['단기운용'], name: '신한 단기 정기예금', desc: '여유자금을 짧은 기간 동안 운용할 수 있는 예금', badge: '연 2.8%', compact: false },
+      { category: '예금', tags: ['월이자지급'], name: '신한 월이자 정기예금', desc: '매월 이자를 지급받을 수 있는 정기예금', badge: '연 3.1%', compact: false }
+    ],
+    fund: [
+      { category: '펀드', tags: ['고위험', '해외주식'], name: '신한 미국테크 성장 펀드', desc: '미국의 주요 기술기업에 투자하는 성장 추구형 펀드', badge: '+7.56%', compact: false, best: true },
+      { category: '펀드', tags: ['고위험', '테마투자'], name: '신한 글로벌 AI 펀드', desc: '인공지능 및 반도체 관련 글로벌 기업에 투자하는 펀드', badge: '+5.82%', compact: false },
+      { category: '펀드', tags: ['해외주식', '배당투자'], name: '신한 글로벌 배당 펀드', desc: '글로벌 배당주를 중심으로 투자하는 펀드', badge: '+2.43%', compact: false },
+      { category: '펀드', tags: ['채권투자'], name: '신한 국내 우량채권 펀드', desc: '국내 국공채와 우량 회사채에 투자하는 펀드', badge: '+0.85%', compact: false },
+      { category: '펀드', tags: ['ESG', '장기투자'], name: '신한 친환경 ESG 펀드', desc: '친환경 산업과 지속가능경영 기업에 투자하는 펀드', badge: '-1.24%', compact: false }
+    ],
+    fx: [
+      { category: '외환', tags: ['환율우대', '모바일'], name: '신한 쏠편한 환전', desc: '모바일에서 간편하게 환전하고 외화를 수령하는 서비스', badge: '최대 90%<br>우대', compact: true },
+      { category: '외환', tags: ['외화보유', '자유입출금'], name: '신한 글로벌 외화예금', desc: '다양한 외국 통화를 자유롭게 보관하고 관리하는 예금', badge: '자유<br>입출금', compact: true },
+      { category: '외환', tags: ['외화저축', 'USD'], name: '신한 외화 정기예금', desc: '보유한 외화를 일정 기간 예치해 이자를 받는 상품', badge: 'USD<br>연 3.5%', compact: true },
+      { category: '외환', tags: ['비대면', '수수료우대'], name: '신한 글로벌 해외송금', desc: '해외 계좌로 간편하게 외화를 송금하는 서비스', badge: '수수료<br>우대', compact: true },
+      { category: '외환', tags: ['해외여행', '환전우대'], name: '신한 트래블 외화지갑', desc: '여행에 필요한 외화를 미리 환전하고 관리하는 서비스', badge: '최대 100%<br>우대', compact: true, best: true }
+    ],
+    loan: [
+      { category: '대출', tags: ['서민금융', '정책지원'], name: '신한 햇살론뱅크', desc: '금융 취약계층의 안정적인 금융생활을 지원하는 정책금융 상품', badge: '금리<br>조회', compact: true },
+      { category: '대출', tags: ['직장인', '비대면'], name: '신한 직장인 신용대출', desc: '일정한 소득이 있는 직장인을 위한 신용대출', badge: '연 4.5%~', compact: true },
+      { category: '대출', tags: ['주거지원', '보증금'], name: '신한 쏠편한 전세대출', desc: '전세보증금 마련을 지원하는 주거금융 상품', badge: '연 3.8%~', compact: true, best: true },
+      { category: '대출', tags: ['주택담보', '장기상환'], name: '신한 주택담보대출', desc: '보유 주택을 담보로 필요한 자금을 마련하는 대출', badge: '연 4.1%~', compact: true },
+      { category: '대출', tags: ['소액대출', '모바일'], name: '신한 소액 비상금대출', desc: '갑작스럽게 필요한 생활자금을 위한 소액대출', badge: '연 5.8%~', compact: true }
+    ]
+  };
+
+  // 전체 탭: 적금·예금·펀드·외환·대출 5개 메뉴 중 가장 우수한 대표 상품 1종씩 (총 5종)
+  TRENDING_PRODUCTS.all = ['savings', 'deposit', 'fund', 'fx', 'loan'].map((key) => {
+    const list = TRENDING_PRODUCTS[key];
+    return list.find((item) => item.best) || list[0];
+  });
+
+  const TRENDING_ITEM_STEP = 149 + 24; // 카드 높이 149px + gap 24px = 173px
+  let trendingLoopCount = 5;
+  let trendingPaused = false;
+  let trendingTimerId = 0;
+  let trendingAnimRafId = 0;
+
+  function buildTrendingItemMarkup(item, isClone) {
+    const tagsHtml = item.tags
+      .map((tag) => `<span class="feature_tag">${tag}</span>`)
+      .join('');
+    const badgeCls = item.compact ? 'rate_badge is_compact' : 'rate_badge';
+    return `
+      <li class="trending_product_item"${isClone ? ' data-clone="true" aria-hidden="true"' : ''}>
+        <div class="trending_item_top">
+          <div class="trending_tags">
+            <span class="category_tag">${item.category}</span>
+            ${tagsHtml}
+          </div>
+        </div>
+        <div class="trending_item_mid">
+          <p class="trending_product_name">상품이름 : ${item.name}</p>
+          <span class="${badgeCls}">${item.badge}</span>
+        </div>
+        <p class="trending_product_desc">상품설명 : ${item.desc}</p>
+      </li>
+    `;
+  }
+
+  function stopTrendingStepAnim() {
+    if (trendingAnimRafId) {
+      window.cancelAnimationFrame(trendingAnimRafId);
+      trendingAnimRafId = 0;
+    }
+  }
+
+  function animateTrendingScrollTo(targetTop, durationMs, onDone) {
+    if (!trendingListEl) return;
+    stopTrendingStepAnim();
+    const startTop = trendingListEl.scrollTop;
+    const delta = targetTop - startTop;
+    const startTs = performance.now();
+
+    function step(now) {
+      if (trendingPaused) {
+        trendingAnimRafId = 0;
+        return;
+      }
+      const t = Math.min(1, (now - startTs) / durationMs);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      trendingListEl.scrollTop = startTop + delta * eased;
+      if (t < 1) {
+        trendingAnimRafId = window.requestAnimationFrame(step);
+      } else {
+        trendingAnimRafId = 0;
+        if (onDone) onDone();
+      }
+    }
+
+    trendingAnimRafId = window.requestAnimationFrame(step);
+  }
+
+  function scheduleNextTrendingStep() {
+    window.clearTimeout(trendingTimerId);
+    if (!trendingListEl || trendingPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    trendingTimerId = window.setTimeout(() => {
+      if (!trendingListEl || trendingPaused) return;
+      const loopHeight = trendingLoopCount * TRENDING_ITEM_STEP;
+      if (trendingListEl.scrollTop >= loopHeight - 2) {
+        trendingListEl.scrollTop -= loopHeight;
+      }
+      const currentIdx = Math.floor((trendingListEl.scrollTop + 4) / TRENDING_ITEM_STEP);
+      const nextTop = (currentIdx + 1) * TRENDING_ITEM_STEP;
+
+      animateTrendingScrollTo(nextTop, 620, () => {
+        if (trendingListEl && trendingListEl.scrollTop >= loopHeight - 2) {
+          trendingListEl.scrollTop -= loopHeight;
+        }
+        scheduleNextTrendingStep();
+      });
+    }, 2200);
+  }
+
+  function renderTrendingCategory(categoryKey) {
+    if (!trendingListEl) return;
+    const items = TRENDING_PRODUCTS[categoryKey] || TRENDING_PRODUCTS.all;
+    trendingLoopCount = items.length;
+
+    // 5개 원본 + 자연스러운 1개씩 무한 반복용 상단 3개 복제
+    const clones = items.slice(0, 3);
+    trendingListEl.innerHTML =
+      items.map((item) => buildTrendingItemMarkup(item, false)).join('') +
+      clones.map((item) => buildTrendingItemMarkup(item, true)).join('');
+
+    stopTrendingStepAnim();
+    trendingListEl.scrollTop = 0;
+    scheduleNextTrendingStep();
+  }
+
+  if (trendingListEl) {
+    trendingListEl.addEventListener('mouseenter', () => {
+      trendingPaused = true;
+      window.clearTimeout(trendingTimerId);
+      stopTrendingStepAnim();
+    });
+
+    trendingListEl.addEventListener('mouseleave', () => {
+      trendingPaused = false;
+      scheduleNextTrendingStep();
+    });
+
+    trendingListEl.addEventListener('focusin', () => {
+      trendingPaused = true;
+      window.clearTimeout(trendingTimerId);
+      stopTrendingStepAnim();
+    });
+
+    trendingListEl.addEventListener('focusout', () => {
+      trendingPaused = false;
+      scheduleNextTrendingStep();
+    });
+
+    // 호버 중 수동 스크롤 시에도 무한 루프 경계에서 자연스럽게 순환
+    trendingListEl.addEventListener(
+      'scroll',
+      () => {
+        if (!trendingPaused) return;
+        const loopHeight = trendingLoopCount * TRENDING_ITEM_STEP;
+        if (trendingListEl.scrollTop >= loopHeight) {
+          trendingListEl.scrollTop -= loopHeight;
+        }
+      },
+      { passive: true }
+    );
+
+    renderTrendingCategory('all');
+  }
+
   function handleCategoryChange(event) {
     const clickedTab = event.currentTarget;
     const selectedCategory = clickedTab.dataset.category;
@@ -283,10 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tab.setAttribute('aria-selected', String(isSelected));
     });
 
-    trendingItems.forEach((item) => {
-      const matches = selectedCategory === 'all' || item.dataset.category === selectedCategory;
-      item.classList.toggle('is_hidden', !matches);
-    });
+    renderTrendingCategory(selectedCategory);
   }
 
   /* ========================================================================

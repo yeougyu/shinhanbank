@@ -2512,14 +2512,37 @@ body.is_intro_locked .desktop_home main {
 
 .trending_product_list {
   width: 100%;
-  min-height: 496px;
+  height: 496px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 70, 255, 0.24) transparent;
+}
+
+.trending_product_list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.trending_product_list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.trending_product_list::-webkit-scrollbar-thumb {
+  background: rgba(0, 70, 255, 0.22);
+  border-radius: 999px;
+}
+
+.trending_product_list:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 70, 255, 0.42);
 }
 
 .trending_product_item {
   height: 149px;
+  flex-shrink: 0;
   background: #ffffff;
   border: 0.8px solid var(--clr-border-weak);
   border-radius: 19.2px;
@@ -2527,6 +2550,12 @@ body.is_intro_locked .desktop_home main {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trending_product_item:hover {
+  border-color: rgba(0, 70, 255, 0.26);
+  box-shadow: 0 6px 18px rgba(0, 70, 255, 0.08);
 }
 
 .trending_product_item.is_hidden {
@@ -2536,33 +2565,38 @@ body.is_intro_locked .desktop_home main {
 .trending_tags {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .category_tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
+  min-width: 48px;
   height: 32px;
+  padding: 0 10px;
   border-radius: 24px;
   background: #f9fafb;
   font-size: 16px;
   font-weight: 700;
   color: #000000;
+  white-space: nowrap;
 }
 
 .feature_tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
+  min-width: 48px;
   height: 32px;
+  padding: 0 11px;
   border-radius: 24px;
   background: #e0f0f5;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: #000000;
+  white-space: nowrap;
 }
 
 .trending_item_mid {
@@ -2576,6 +2610,9 @@ body.is_intro_locked .desktop_home main {
   font-size: 16px;
   font-weight: 700;
   color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rate_badge {
@@ -2584,12 +2621,20 @@ body.is_intro_locked .desktop_home main {
   border-radius: 999px;
   background: var(--clr-brand-blue);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.18;
+  text-align: center;
+  padding: 0 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  word-break: keep-all;
+}
+
+.rate_badge.is_compact {
+  font-size: 12.5px;
 }
 
 .trending_product_desc {
