@@ -1137,6 +1137,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncPortalVideoPlayback(portalP) {
+      if (window.innerWidth <= 768) {
+        if (portalDiveVideo && !portalDiveVideo.paused) portalDiveVideo.pause();
+        return;
+      }
       if (!portalDiveVideo || !portalDiveVideo.duration || Number.isNaN(portalDiveVideo.duration)) return;
 
       const dur = portalDiveVideo.duration;
