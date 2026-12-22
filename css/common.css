@@ -2456,7 +2456,7 @@ body.is_intro_locked .desktop_home main {
 
 @media (min-width: 1181px) {
   .product_search_insights_section {
-    min-height: 400vh;
+    min-height: calc(100vh + min(240vh, 2100px));
     margin-top: -100vh;
   }
 
