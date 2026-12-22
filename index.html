@@ -217,6 +217,56 @@
           </ul>
         </div>
       </div>
+      <!-- 통합 검색 드로어 (구글형 미니멀 필 검색바 · 신한 파스텔 스카이 톤) -->
+      <div id="global_search_overlay" class="global_search_overlay" aria-hidden="true">
+        <div class="global_search_backdrop" id="global_search_backdrop"></div>
+        <div class="global_search_panel" role="dialog" aria-modal="true" aria-label="신한은행 통합 검색">
+          <div class="global_search_inner">
+            <button type="button" class="global_search_close" id="global_search_close" aria-label="검색 닫기">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <form id="global_search_form" class="global_search_pill" role="search">
+              <span class="global_search_icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                  <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="global_search_input"
+                class="global_search_input"
+                placeholder="신한은행 상품·서비스를 검색해 보세요"
+                autocomplete="off"
+              >
+              <button type="button" id="global_search_clear" class="global_search_clear" aria-label="검색어 지우기" hidden>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+              <button type="submit" class="global_search_submit">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 2L11.7 7.3L17 9L11.7 10.7L10 16L8.3 10.7L3 9L8.3 7.3L10 2Z" fill="currentColor" />
+                </svg>
+                <span>검색</span>
+              </button>
+            </form>
+
+            <div class="global_search_chips" aria-label="추천 검색어">
+              <button type="button" class="search_chip" data-keyword="청년 미래적금">#청년 미래적금</button>
+              <button type="button" class="search_chip" data-keyword="정기예금">#쏠편한 정기예금</button>
+              <button type="button" class="search_chip" data-keyword="트래블">#트래블 외화지갑</button>
+              <button type="button" class="search_chip" data-keyword="전세대출">#쏠편한 전세대출</button>
+              <button type="button" class="search_chip" data-keyword="미국테크">#미국테크 펀드</button>
+            </div>
+
+            <div id="global_search_results" class="global_search_results" hidden></div>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main id="main_content" class="main_content">

@@ -322,6 +322,132 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
+     헤더 통합 검색 드로어 (구글형 미니멀 필 검색바 + 실시간 상품 검색)
+     ======================================================================== */
+  const searchTriggerBtn = document.querySelector('.search_trigger');
+  const globalSearchOverlay = document.getElementById('global_search_overlay');
+  const globalSearchBackdrop = document.getElementById('global_search_backdrop');
+  const globalSearchClose = document.getElementById('global_search_close');
+  const globalSearchForm = document.getElementById('global_search_form');
+  const globalSearchInput = document.getElementById('global_search_input');
+  const globalSearchClear = document.getElementById('global_search_clear');
+  const globalSearchResults = document.getElementById('global_search_results');
+  const globalSearchChips = globalSearchOverlay
+    ? Array.from(globalSearchOverlay.querySelectorAll('.search_chip'))
+    : [];
+
+  function setGlobalSearchOpen(isOpen) {
+    if (!globalSearchOverlay) return;
+    globalSearchOverlay.classList.toggle('is_open', isOpen);
+    globalSearchOverlay.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen) {
+      setLangDropdownOpen(false);
+      closeGnbDropdown();
+      if (globalSearchInput) {
+        window.setTimeout(() => globalSearchInput.focus(), 60);
+      }
+    }
+  }
+
+  function renderGlobalSearchResults(query) {
+    if (!globalSearchResults) return;
+    const trimmed = (query || '').trim();
+    if (globalSearchClear) {
+      globalSearchClear.hidden = trimmed.length === 0;
+    }
+    if (!trimmed) {
+      globalSearchResults.hidden = true;
+      globalSearchResults.innerHTML = '';
+      return;
+    }
+
+    const q = trimmed.toLowerCase();
+    const allPool = ['savings', 'deposit', 'fund', 'fx', 'loan'].flatMap((key) => TRENDING_PRODUCTS[key] || []);
+    const matched = allPool.filter((item) => {
+      const hay = `${item.category} ${item.name} ${item.desc} ${item.tags.join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    globalSearchResults.hidden = false;
+    if (matched.length === 0) {
+      globalSearchResults.innerHTML = `<p class="global_search_empty">"${trimmed}"에 해당하는 상품이 없습니다.</p>`;
+      return;
+    }
+
+    globalSearchResults.innerHTML = matched
+      .slice(0, 6)
+      .map((item) => {
+        const cleanBadge = item.badge.replace(/<br\s*\/?>/gi, ' ');
+        return `
+          <button type="button" class="global_search_result_item" data-name="${item.name}">
+            <span class="global_search_result_main">
+              <span class="global_search_result_title">[${item.category}] ${item.name}</span>
+              <span class="global_search_result_desc">${item.desc}</span>
+            </span>
+            <span class="global_search_result_badge">${cleanBadge}</span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  if (searchTriggerBtn && globalSearchOverlay) {
+    searchTriggerBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setGlobalSearchOpen(true);
+    });
+
+    if (globalSearchBackdrop) {
+      globalSearchBackdrop.addEventListener('click', () => setGlobalSearchOpen(false));
+    }
+    if (globalSearchClose) {
+      globalSearchClose.addEventListener('click', () => setGlobalSearchOpen(false));
+    }
+    if (globalSearchClear && globalSearchInput) {
+      globalSearchClear.addEventListener('click', () => {
+        globalSearchInput.value = '';
+        renderGlobalSearchResults('');
+        globalSearchInput.focus();
+      });
+    }
+    if (globalSearchInput) {
+      globalSearchInput.addEventListener('input', () => {
+        renderGlobalSearchResults(globalSearchInput.value);
+      });
+    }
+    if (globalSearchForm && globalSearchInput) {
+      globalSearchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        renderGlobalSearchResults(globalSearchInput.value);
+      });
+    }
+    globalSearchChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const kw = chip.dataset.keyword || '';
+        if (globalSearchInput) {
+          globalSearchInput.value = kw;
+          renderGlobalSearchResults(kw);
+          globalSearchInput.focus();
+        }
+      });
+    });
+    if (globalSearchResults) {
+      globalSearchResults.addEventListener('click', (event) => {
+        const btn = event.target.closest('.global_search_result_item');
+        if (!btn) return;
+        const name = btn.dataset.name || '';
+        setGlobalSearchOpen(false);
+        showStatusToast(`${name} 상품 상세 안내`);
+      });
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && globalSearchOverlay.classList.contains('is_open')) {
+        setGlobalSearchOpen(false);
+      }
+    });
+  }
+
+  /* ========================================================================
      최근 검색량이 많아진 상품: 5개 카테고리(각 5종) + 전체(카테고리별 대표 1종씩 5종)
      1개씩 위로 반복 롤링 + 호버 시 일시정지 & 내부 스크롤 지원
      ======================================================================== */

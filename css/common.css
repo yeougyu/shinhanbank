@@ -669,6 +669,275 @@ body.is_intro_locked .desktop_home main {
 }
 
 /* ==========================================================================
+   1-2. 통합 검색 드로어 (구글형 미니멀 필 검색바 · 신한 파스텔 스카이 톤)
+   ========================================================================== */
+.global_search_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.global_search_overlay.is_open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.global_search_backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.22);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.global_search_panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 62%, #e8f4f8 100%);
+  border-bottom: 1px solid rgba(171, 195, 237, 0.45);
+  box-shadow: 0 20px 52px rgba(27, 49, 97, 0.12);
+  padding: 52px 24px 44px;
+  transform: translate3d(0, -24px, 0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.global_search_overlay.is_open .global_search_panel {
+  transform: translate3d(0, 0, 0);
+}
+
+.global_search_inner {
+  position: relative;
+  width: min(820px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.global_search_close {
+  position: fixed;
+  top: 26px;
+  right: 36px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(171, 195, 237, 0.55);
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(27, 49, 97, 0.08);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.global_search_close:hover {
+  background: #ffffff;
+  color: #111827;
+  transform: scale(1.06);
+}
+
+.global_search_pill {
+  width: 100%;
+  height: 64px;
+  padding: 8px 10px 8px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(171, 195, 237, 0.52);
+  box-shadow:
+    0 12px 32px rgba(27, 49, 97, 0.08),
+    0 2px 8px rgba(27, 49, 97, 0.04);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.global_search_pill:focus-within {
+  border-color: rgba(0, 70, 255, 0.48);
+  box-shadow:
+    0 14px 36px rgba(0, 70, 255, 0.13),
+    0 0 0 4px rgba(171, 195, 237, 0.26);
+}
+
+.global_search_icon {
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.global_search_input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 500;
+  color: #111827;
+  outline: none;
+}
+
+.global_search_input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.global_search_clear {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.global_search_clear:hover {
+  background: #e2e8f0;
+  color: #1f2937;
+}
+
+.global_search_clear[hidden] {
+  display: none;
+}
+
+.global_search_submit {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eef4ff 0%, #e5ecff 100%);
+  border: 1px solid rgba(106, 92, 255, 0.22);
+  color: #1d4ed8;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.global_search_submit:hover {
+  background: var(--clr-brand-blue);
+  border-color: var(--clr-brand-blue);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 70, 255, 0.26);
+}
+
+.global_search_chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search_chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(171, 195, 237, 0.5);
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.search_chip:hover {
+  background: #ffffff;
+  border-color: var(--clr-brand-blue);
+  color: var(--clr-brand-blue);
+  transform: translateY(-1px);
+}
+
+.global_search_results {
+  width: 100%;
+  max-height: 290px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(171, 195, 237, 0.45);
+  border-radius: 20px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 26px rgba(27, 49, 97, 0.08);
+}
+
+.global_search_results[hidden] {
+  display: none;
+}
+
+.global_search_result_item {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  transition: background-color 0.16s ease;
+}
+
+.global_search_result_item:hover {
+  background: #eff6ff;
+}
+
+.global_search_result_main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.global_search_result_title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.global_search_result_desc {
+  font-size: 13px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.global_search_result_badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: var(--clr-brand-blue);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.global_search_empty {
+  padding: 18px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* ==========================================================================
    2. 히어로 (645:1733)
    ========================================================================== */
 .hero_section {
