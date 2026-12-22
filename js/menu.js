@@ -426,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const stepDist = offsets[1] || TRENDING_ITEM_STEP;
 
       // 1칸 위로 부드럽게 이동한 직후, 화면을 벗어난 첫 번째 카드를 맨 아래로 재배치해 중복 없이 무한 상승 반복
-      animateTrendingScrollTo(stepDist, 620, () => {
+      animateTrendingScrollTo(stepDist, 950, () => {
         if (!trendingListEl || trendingPaused) return;
         const firstEl = trendingListEl.firstElementChild;
         if (firstEl) {
@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         scheduleNextTrendingStep();
       });
-    }, 2200);
+    }, 3600);
   }
 
   function renderTrendingCategory(categoryKey) {
