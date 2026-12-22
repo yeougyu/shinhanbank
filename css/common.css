@@ -3993,7 +3993,7 @@ body.is_all_menu_open {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 2.6vh, 30px);
+  gap: clamp(24px, 3.2vh, 38px);
 }
 
 .services_group_divider {
@@ -4040,23 +4040,33 @@ body.is_all_menu_open {
 }
 
 .services_col[data-col="0"] {
-  transform: translateY(-1.8vh);
+  transform: translateY(0);
 }
 
 .services_col[data-col="1"] {
-  transform: translateY(0.6vh);
+  transform: translateY(1.4vh);
 }
 
 .services_col[data-col="2"] {
-  transform: translateY(2.2vh);
+  transform: translateY(2.8vh);
 }
 
 .services_col[data-col="3"] {
-  transform: translateY(-0.8vh);
+  transform: translateY(0.6vh);
 }
 
 .services_col[data-col="4"] {
-  transform: translateY(1.8vh);
+  transform: translateY(2.2vh);
+}
+
+.service_filler_card {
+  width: var(--srv-card-size);
+  height: var(--srv-card-size);
+  border-radius: clamp(20px, 2.4vh, 26px);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.72) 0%, rgba(232, 244, 248, 0.44) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 22px rgba(27, 49, 97, 0.035);
+  pointer-events: none;
 }
 
 .service_card {
@@ -4126,7 +4136,8 @@ body.is_all_menu_open {
   word-break: keep-all;
 }
 
-.frequently_used_services_section.is_toss_ready .service_card {
+.frequently_used_services_section.is_toss_ready .service_card,
+.frequently_used_services_section.is_toss_ready .service_filler_card {
   opacity: 0;
 }
 
@@ -4164,6 +4175,10 @@ body.is_all_menu_open {
 
   .services_col {
     display: contents;
+  }
+
+  .service_filler_card {
+    display: none !important;
   }
 
   .service_card {

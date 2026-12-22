@@ -2636,7 +2636,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (servicesDivider) servicesDivider.style.opacity = '';
         servicesCols.forEach((col) => {
-          const cards = col.querySelectorAll('.service_card');
+          const cards = col.querySelectorAll('.service_card, .service_filler_card');
           cards.forEach((c) => {
             c.style.opacity = '';
             c.style.transform = '';
@@ -2663,7 +2663,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const colCounterOffsets = [64, 28, -8, 42, -24];
 
       servicesCols.forEach((col, colIdx) => {
-        const cards = col.querySelectorAll('.service_card');
+        const cards = col.querySelectorAll('.service_card, .service_filler_card');
         const colBaseStart = 0.05 + colIdx * 0.06;
         const diagY = (colCounterOffsets[colIdx] || 0) * (1 - invertT);
 
@@ -2674,7 +2674,9 @@ document.addEventListener('DOMContentLoaded', () => {
           const scale = 0.92 + t * 0.08;
           card.style.opacity = t.toFixed(3);
           card.style.transform = `translate3d(0, ${(slideY + diagY).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-          card.style.pointerEvents = t > 0.25 ? 'auto' : 'none';
+          if (card.classList.contains('service_card')) {
+            card.style.pointerEvents = t > 0.25 ? 'auto' : 'none';
+          }
         });
       });
     }
