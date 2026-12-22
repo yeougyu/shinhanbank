@@ -394,6 +394,24 @@ document.addEventListener('DOMContentLoaded', () => {
     return offsets;
   }
 
+  function normalizeTrendingScrollToTopItem() {
+    if (!trendingListEl || trendingListEl.children.length < 2) return;
+    // 사용자가 수동 스크롤해 내려둔 경우에도, 지나간 맨 위 카드를 아래로 순환시켜 되감기 없이 계속 위로 이어지게 정렬
+    let guard = 0;
+    while (guard < trendingLoopCount && trendingListEl.children.length >= 2) {
+      const offsets = getTrendingItemOffsets();
+      const firstStep = offsets[1] || TRENDING_ITEM_STEP;
+      if (trendingListEl.scrollTop >= firstStep - 4) {
+        const firstEl = trendingListEl.firstElementChild;
+        trendingListEl.appendChild(firstEl);
+        trendingListEl.scrollTop = Math.max(0, trendingListEl.scrollTop - firstStep);
+        guard += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
   function scheduleNextTrendingStep() {
     window.clearTimeout(trendingTimerId);
     if (!trendingListEl || trendingPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -401,23 +419,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     trendingTimerId = window.setTimeout(() => {
-      if (!trendingListEl || trendingPaused) return;
+      if (!trendingListEl || trendingPaused || trendingListEl.children.length < 2) return;
+      normalizeTrendingScrollToTopItem();
+
       const offsets = getTrendingItemOffsets();
-      // 5개 항목 중 3개가 노출되므로 유효 시작 인덱스는 0(1~3), 1(2~4), 2(3~5)
-      const maxStartIdx = Math.max(0, trendingLoopCount - 3);
+      const stepDist = offsets[1] || TRENDING_ITEM_STEP;
 
-      let currentIdx = 0;
-      for (let i = 0; i <= maxStartIdx; i += 1) {
-        if (trendingListEl.scrollTop + 8 >= (offsets[i] || i * TRENDING_ITEM_STEP)) {
-          currentIdx = i;
+      // 1칸 위로 부드럽게 이동한 직후, 화면을 벗어난 첫 번째 카드를 맨 아래로 재배치해 중복 없이 무한 상승 반복
+      animateTrendingScrollTo(stepDist, 620, () => {
+        if (!trendingListEl || trendingPaused) return;
+        const firstEl = trendingListEl.firstElementChild;
+        if (firstEl) {
+          trendingListEl.appendChild(firstEl);
+          trendingListEl.scrollTop = 0;
         }
-      }
-
-      const nextIdx = currentIdx >= maxStartIdx ? 0 : currentIdx + 1;
-      const nextTop = offsets[nextIdx] !== undefined ? offsets[nextIdx] : nextIdx * TRENDING_ITEM_STEP;
-      const duration = nextIdx === 0 ? 720 : 620;
-
-      animateTrendingScrollTo(nextTop, duration, () => {
         scheduleNextTrendingStep();
       });
     }, 2200);
