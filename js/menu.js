@@ -378,7 +378,10 @@ document.addEventListener('DOMContentLoaded', () => {
           destY = Math.max(0, targetTop + (targetH - vh) * 0.5);
         } else if (selector === '#product_search_insights_section' && window.innerWidth > 1180) {
           // 구체 파편 폭발 이후 별자리·검색창·행성 그래프·상품 목록이 100% 표시된 머무름 구간으로 이동
-          destY = targetTop + Math.max(0, targetH - vh) * 0.78;
+          destY = targetTop + Math.max(0, targetH - vh) * 0.66;
+        } else if (selector === '#product_finder_section' && window.innerWidth > 1180) {
+          // 중앙 등장 전환이 완료되어 맞춤 상품 찾기 폼이 100% 펼쳐진 구간으로 이동
+          destY = targetTop + Math.max(0, targetH - vh) * 0.55;
         } else if (selector === '#frequently_used_services_section' && window.innerWidth > 1180) {
           // 자주 찾는 서비스(7개) + 진위 확인 서비스(5개) 12개 카드가 모두 완성된 구간으로 이동
           destY = targetTop + Math.max(0, targetH - vh) * 0.78;
@@ -1936,6 +1939,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const insightsPanelEls = searchInsightsSectionEl
     ? Array.from(searchInsightsSectionEl.querySelectorAll('.insights_panel'))
     : [];
+  const productFinderSectionEl = document.getElementById('product_finder_section');
+  const productFinderStageEl = productFinderSectionEl
+    ? productFinderSectionEl.querySelector('.product_finder_sticky_stage')
+    : null;
+  const productFinderContentEl = productFinderSectionEl
+    ? productFinderSectionEl.querySelector('.product_finder_content')
+    : null;
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
     let sec3CenterY = 0;
@@ -1945,6 +1955,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let stickyEndScrollY = 0;
     let s5StickyStartY = 0;
     let s5StickyRunway = 900;
+    let s6StickyStartY = 0;
+    let s6RevealSpan = 450;
     let useStickyFinale = true;
     let rowTriggerYs = [];
     let currentRelY = 0;
@@ -2191,6 +2203,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (searchInsightsSectionEl) {
         searchInsightsSectionEl.classList.toggle('is_shatter_ready', useStickyFinale);
       }
+      if (productFinderSectionEl) {
+        productFinderSectionEl.classList.toggle('is_star_emerge_ready', useStickyFinale);
+      }
 
       if (useStickyFinale && productListContainerEl) {
         const containerH = productListContainerEl.offsetHeight || 6667;
@@ -2211,6 +2226,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           stickyRunway = Math.max(1, recommendSectionEl.offsetHeight - sec4PadTop - vh - containerH);
           stickyEndScrollY = stickyStartScrollY + stickyRunway;
+        }
+
+        if (productFinderSectionEl) {
+          s6StickyStartY = mainDocTop + productFinderSectionEl.offsetTop;
+          s6RevealSpan = Math.max(1, (productFinderSectionEl.offsetHeight - vh) * 0.45);
         }
 
         rowTriggerYs = recommendRowsForOrb.map((row) => {
@@ -2360,41 +2380,66 @@ document.addEventListener('DOMContentLoaded', () => {
         recommendMorePill.style.transform = `translate3d(-50%, calc(-50% + ${pillShiftY.toFixed(1)}px), 0) scale(${pillScale.toFixed(4)})`;
       }
 
-      // 5번 섹션: 0~66% 구간에서 파편 소멸 → 별자리 배경 → 검색창 & 패널 등장 완료, 66~100% 구간은 완전 표시 상태로 넉넉히 머무름(스크롤 업 시 즉시 소멸 방지)
+      // 5번 섹션 전체 시퀀스:
+      //   0~56%: 구체 파편 소멸 → 별자리 배경 → 검색창 & 양쪽 카드 등장
+      //   56~78%: 검색창·행성 그래프·상품 목록이 100% 표시된 채 머무름
+      //   78~98%: 검색창·양쪽 카드·배경이 서서히 사라짐
+      //   6번 섹션 고정 완료(scrollY >= s6StickyStartY) 직후: 아래에서 올라오지 않고 정중앙 제자리에서 확대되며 등장
       if (useStickyFinale && searchInsightsSectionEl) {
         const effectiveS5P = isSec5Pinned ? s5p : 0;
-        const s5AnimP = clamp01Orb(effectiveS5P / 0.66);
-        searchInsightsSectionEl.classList.toggle('is_shatter_active', isSec5Pinned && effectiveS5P > 0.0005);
+        const s5AnimP = clamp01Orb(effectiveS5P / 0.56);
+        const exitT = easeInOutSineOrb(clamp01Orb((effectiveS5P - 0.78) / 0.18));
+        const finderRawP = productFinderSectionEl
+          ? clamp01Orb((window.scrollY - s6StickyStartY) / s6RevealSpan)
+          : 0;
+        const finderEmergeT = easeOutCubicOrb(finderRawP);
+
+        searchInsightsSectionEl.classList.toggle('is_shatter_active', isSec5Pinned && effectiveS5P > 0.0005 && exitT < 0.99);
         drawOrbShatter(s5AnimP);
 
         if (insightsBgImgEl) {
-          const bgOp = easeInOutSineOrb(clamp01Orb((s5AnimP - 0.46) / 0.20));
+          const bgIn = easeInOutSineOrb(clamp01Orb((s5AnimP - 0.46) / 0.20));
+          const bgOp = bgIn * (1 - exitT * 0.92);
           insightsBgImgEl.style.opacity = bgOp.toFixed(3);
           if (insightsStarlightEl) {
-            insightsStarlightEl.style.opacity = bgOp.toFixed(3);
+            insightsStarlightEl.style.opacity = (bgIn * (1 - exitT)).toFixed(3);
           }
         }
 
         if (insightsSearchFormEl) {
-          const formT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.68) / 0.12));
-          insightsSearchFormEl.style.opacity = formT.toFixed(3);
-          insightsSearchFormEl.style.visibility = formT <= 0.01 ? 'hidden' : 'visible';
-          insightsSearchFormEl.style.pointerEvents = formT <= 0.05 ? 'none' : 'auto';
-          insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
+          const formIn = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.68) / 0.12));
+          const formOp = formIn * (1 - exitT);
+          const formShiftY = (1 - formIn) * 32 - exitT * 20;
+          insightsSearchFormEl.style.opacity = formOp.toFixed(3);
+          insightsSearchFormEl.style.visibility = formOp <= 0.01 ? 'hidden' : 'visible';
+          insightsSearchFormEl.style.pointerEvents = formOp <= 0.05 ? 'none' : 'auto';
+          insightsSearchFormEl.style.transform = `translate3d(0, ${formShiftY.toFixed(1)}px, 0)`;
         }
 
         if (insightsPanelEls.length > 0) {
-          const pT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.76) / 0.14));
-          const panelShift = ((1 - pT) * 36).toFixed(1);
-          const panelOp = pT.toFixed(3);
-          const panelVis = pT <= 0.01 ? 'hidden' : 'visible';
-          const panelPe = pT <= 0.05 ? 'none' : 'auto';
+          const pIn = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.76) / 0.14));
+          const panelOpNum = pIn * (1 - exitT);
+          const panelShift = ((1 - pIn) * 36 + exitT * 14).toFixed(1);
+          const panelScale = (1 - exitT * 0.04).toFixed(4);
+          const panelOp = panelOpNum.toFixed(3);
+          const panelVis = panelOpNum <= 0.01 ? 'hidden' : 'visible';
+          const panelPe = panelOpNum <= 0.05 ? 'none' : 'auto';
           for (let i = 0; i < insightsPanelEls.length; i += 1) {
             insightsPanelEls[i].style.opacity = panelOp;
             insightsPanelEls[i].style.visibility = panelVis;
             insightsPanelEls[i].style.pointerEvents = panelPe;
-            insightsPanelEls[i].style.transform = `translate3d(0, ${panelShift}px, 0)`;
+            insightsPanelEls[i].style.transform = `translate3d(0, ${panelShift}px, 0) scale(${panelScale})`;
           }
+        }
+
+        // 6번 섹션('내 상황에 맞게 체크해서 상품을 찾아보세요'): 상단에 완전히 고정된 뒤 정중앙 제자리에서 확대 등장
+        if (productFinderStageEl && productFinderContentEl) {
+          const stageOp = finderEmergeT;
+          const contentScale = 0.82 + finderEmergeT * 0.18;
+          productFinderStageEl.style.opacity = stageOp.toFixed(3);
+          productFinderStageEl.style.visibility = stageOp <= 0.01 ? 'hidden' : 'visible';
+          productFinderStageEl.style.pointerEvents = stageOp <= 0.05 ? 'none' : 'auto';
+          productFinderContentEl.style.transform = `scale(${contentScale.toFixed(4)})`;
         }
       }
     }
@@ -2479,11 +2524,10 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         const sec3Rect = recommendedSection.getBoundingClientRect();
-        const sec5Rect = searchInsightsSectionEl
-          ? searchInsightsSectionEl.getBoundingClientRect()
-          : recommendSectionEl.getBoundingClientRect();
+        const tailEl = productFinderSectionEl || searchInsightsSectionEl || recommendSectionEl;
+        const secTailRect = tailEl.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const inRange = sec5Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
+        const inRange = secTailRect.bottom >= -260 && sec3Rect.top <= vh + 200;
         const isSettling =
           Math.abs(diffRelY) >= 0.4 ||
           Math.abs(diffOp) >= 0.004 ||
