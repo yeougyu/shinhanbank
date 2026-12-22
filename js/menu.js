@@ -1132,15 +1132,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function computeSec2StickyProgress() {
-      if (window.innerWidth <= 1180) return 1;
+      if (window.innerWidth > 768 && window.innerWidth <= 1180) return 1;
       return clamp01((window.scrollY - sec2StickyStartY) / sec2StickyRunway);
     }
 
     function syncPortalVideoPlayback(portalP) {
-      if (window.innerWidth <= 768) {
-        if (portalDiveVideo && !portalDiveVideo.paused) portalDiveVideo.pause();
-        return;
-      }
       if (!portalDiveVideo || !portalDiveVideo.duration || Number.isNaN(portalDiveVideo.duration)) return;
 
       const dur = portalDiveVideo.duration;
@@ -1204,12 +1200,16 @@ document.addEventListener('DOMContentLoaded', () => {
       // 3) 교체 완료 후 우측 블랙홀 위치(실측 1:1 크기·좌표) -> 화면을 꽉 채우는 풀블리드 중앙으로 자연스럽게 확대
       // (mask-image 토글 없이 transform만 변경해 GPU 레이어 재생성으로 인한 검정 번쩍임과 끊김 완전 제거)
       if (portalDiveVideo) {
-        const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.28));
+        const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.26));
         const endPush = easeInOutSine(clamp01((portalP - 0.44) / 0.34));
-        const tx = (1 - centerT) * 16.75;
-        const ty = (1 - centerT) * portalBaseTyVh;
-        const targetMidScale = Math.max(1.78, portalBaseScale * 1.85);
-        const sc = portalBaseScale + centerT * (targetMidScale - portalBaseScale) + endPush * 0.22;
+        const isMobilePortal = window.innerWidth <= 768;
+        const startTx = isMobilePortal ? 0 : 16.75;
+        const startTy = isMobilePortal ? 19 : portalBaseTyVh;
+        const baseScale = isMobilePortal ? 0.56 : portalBaseScale;
+        const tx = (1 - centerT) * startTx;
+        const ty = (1 - centerT) * startTy;
+        const targetMidScale = isMobilePortal ? 1.85 : Math.max(1.78, portalBaseScale * 1.85);
+        const sc = baseScale + centerT * (targetMidScale - baseScale) + endPush * 0.28;
         portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}vw, ${ty.toFixed(2)}vh, 0) scale(${sc.toFixed(4)})`;
       }
 
@@ -1251,26 +1251,52 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // 6) 2번 섹션 Sticky 고정 화면:
-      //    1단계(2%~): 양옆 신한뱅크 글로벌 원형 텍스트 먼저 등장 & 회전 시작
-      //    2단계(18%~44%): 3개 카드 내용 전체가 한꺼번에 서서히 등장
-      //    3단계(44%~100%): 모두 표시된 상태로 넉넉하게 고정 유지
-      communityInkSection.classList.toggle('is_ornament_revealed', s2p >= 0.02);
-
-      if (s2p >= 0.44) {
-        communityInkSection.classList.add('is_cards_revealed');
-        initiativeCards.forEach((card) => {
+      //    - 스마트폰(<= 768px): 블랙홀 출구 직후 1번 → 2번 → 3번 카드가 제자리에서 하나씩 스르륵 교차 등장
+      //    - PC(> 1180px): 원형 텍스트 먼저 등장 & 회전 → 3개 카드 동시 페이드인 → 고정 머무름
+      if (window.innerWidth <= 768) {
+        communityInkSection.classList.toggle('is_mobile_s2_active', s2p > 0.005);
+        communityInkSection.classList.remove('is_ornament_revealed', 'is_cards_revealed');
+        const mobileSlots = [
+          { inS: 0.02, inD: 0.09, outS: 0.26, outD: 0.08, holdEnd: false },
+          { inS: 0.34, inD: 0.09, outS: 0.58, outD: 0.08, holdEnd: false },
+          { inS: 0.66, inD: 0.10, outS: 1.0, outD: 0.01, holdEnd: true }
+        ];
+        initiativeCards.forEach((card, idx) => {
           if (!card) return;
+          const slot = mobileSlots[idx];
+          const inT = easeInOutSine(clamp01((s2p - slot.inS) / slot.inD));
+          const outT = slot.holdEnd ? 0 : easeInOutSine(clamp01((s2p - slot.outS) / slot.outD));
+          const op = inT * (1 - outT);
+          const shiftY = (1 - inT) * 18 - outT * 14;
+          card.classList.toggle('is_mobile_step_vis', op > 0.01);
+          card.style.setProperty('--m-step-op', op.toFixed(3));
           card.style.opacity = '';
-          card.style.transform = '';
+          card.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
         });
       } else {
-        communityInkSection.classList.remove('is_cards_revealed');
-        const allCardsOpacity = easeInOutSine(clamp01((s2p - 0.18) / 0.26)).toFixed(3);
-        initiativeCards.forEach((card) => {
-          if (!card) return;
-          card.style.opacity = allCardsOpacity;
-          card.style.transform = 'none';
-        });
+        communityInkSection.classList.remove('is_mobile_s2_active');
+        communityInkSection.classList.toggle('is_ornament_revealed', s2p >= 0.02);
+
+        if (s2p >= 0.44) {
+          communityInkSection.classList.add('is_cards_revealed');
+          initiativeCards.forEach((card) => {
+            if (!card) return;
+            card.classList.remove('is_mobile_step_vis');
+            card.style.removeProperty('--m-step-op');
+            card.style.opacity = '';
+            card.style.transform = '';
+          });
+        } else {
+          communityInkSection.classList.remove('is_cards_revealed');
+          const allCardsOpacity = easeInOutSine(clamp01((s2p - 0.18) / 0.26)).toFixed(3);
+          initiativeCards.forEach((card) => {
+            if (!card) return;
+            card.classList.remove('is_mobile_step_vis');
+            card.style.removeProperty('--m-step-op');
+            card.style.opacity = allCardsOpacity;
+            card.style.transform = 'none';
+          });
+        }
       }
     }
 
