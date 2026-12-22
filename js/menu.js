@@ -1578,9 +1578,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (recommendedSection && recommendedStage && floatingCards.length > 0 && !prefersReducedMotion) {
-    const STAGE_CX = 960;
-    const STAGE_CY = 540;
-    const ORBIT_ASPECT = 1.92;
+    let stageCx = 960;
+    let stageCy = 540;
+    let orbitAspect = 1.92;
     const ORBIT_SPEED = 0.0018;
     const ENTER_DURATION = 580;
 
@@ -1614,6 +1614,8 @@ document.addEventListener('DOMContentLoaded', () => {
         relY: 0,
         orbitR: 0,
         startAngle: 0,
+        startDeltaX: 0,
+        startDeltaY: 0,
         orbitDeltaX: 0,
         orbitDeltaY: 0,
         x: 0,
@@ -1624,15 +1626,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function cacheCardBaseCenters() {
-      cardStates.forEach((state) => {
+      const isCompact = window.innerWidth <= 1180;
+      const isPhone = window.innerWidth <= 768;
+      let compactRy = 0;
+      if (isCompact) {
+        stageCx = (recommendedStage.offsetWidth || window.innerWidth) * 0.5;
+        stageCy = (recommendedStage.offsetHeight || (isPhone ? 500 : 760)) * 0.5;
+        const orbitRx = isPhone
+          ? Math.max(80, Math.min(stageCx - 42, 145))
+          : Math.max(180, stageCx - 95);
+        compactRy = isPhone
+          ? Math.max(76, Math.min(orbitRx * 0.68, 102))
+          : Math.min(stageCy - 85, orbitRx / 1.65);
+        orbitAspect = orbitRx / compactRy;
+      } else {
+        stageCx = 960;
+        stageCy = 540;
+        orbitAspect = 1.92;
+      }
+
+      cardStates.forEach((state, idx) => {
         state.baseX = state.el.offsetLeft + state.el.offsetWidth * 0.5;
         state.baseY = state.el.offsetTop + state.el.offsetHeight * 0.5;
-        state.relX = state.baseX - STAGE_CX;
-        state.relY = state.baseY - STAGE_CY;
-        const nx = state.relX / ORBIT_ASPECT;
-        const ny = state.relY;
-        state.orbitR = Math.hypot(nx, ny);
-        state.startAngle = Math.atan2(ny, nx);
+        state.relX = state.baseX - stageCx;
+        state.relY = state.baseY - stageCy;
+        if (isCompact) {
+          state.orbitR = compactRy;
+          state.startAngle = (idx / cardStates.length) * Math.PI * 2 - Math.PI * 0.5;
+          state.startDeltaX = Math.cos(state.startAngle) * state.orbitR * orbitAspect - state.relX;
+          state.startDeltaY = Math.sin(state.startAngle) * state.orbitR - state.relY;
+        } else {
+          const nx = state.relX / orbitAspect;
+          const ny = state.relY;
+          state.orbitR = Math.hypot(nx, ny);
+          state.startAngle = Math.atan2(ny, nx);
+          state.startDeltaX = 0;
+          state.startDeltaY = 0;
+        }
       });
     }
 
@@ -1649,6 +1679,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const orbitStarTailGlow = document.getElementById('orbit_star_tail_glow');
     const orbitStarHead = document.getElementById('orbit_star_head');
 
+    const SVG_CX = 960;
+    const SVG_CY = 540;
     const ORBIT_STAR_RX = 640;
     const ORBIT_STAR_RY = 335;
     let starOrbitAngle = -Math.PI * 0.35;
@@ -1670,8 +1702,8 @@ document.addEventListener('DOMContentLoaded', () => {
       let d = '';
       for (let i = 0; i <= segments; i += 1) {
         const a = starOrbitAngle - tailSpan * (1 - i / segments);
-        const x = STAGE_CX + Math.cos(a) * ORBIT_STAR_RX;
-        const y = STAGE_CY + Math.sin(a) * ORBIT_STAR_RY;
+        const x = SVG_CX + Math.cos(a) * ORBIT_STAR_RX;
+        const y = SVG_CY + Math.sin(a) * ORBIT_STAR_RY;
         d += i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
       }
       orbitStarTail.setAttribute('d', d);
@@ -1679,8 +1711,8 @@ document.addEventListener('DOMContentLoaded', () => {
       orbitStarTail.style.opacity = '0.9';
       orbitStarTailGlow.style.opacity = '0.24';
 
-      const hx = STAGE_CX + Math.cos(starOrbitAngle) * ORBIT_STAR_RX;
-      const hy = STAGE_CY + Math.sin(starOrbitAngle) * ORBIT_STAR_RY;
+      const hx = SVG_CX + Math.cos(starOrbitAngle) * ORBIT_STAR_RX;
+      const hy = SVG_CY + Math.sin(starOrbitAngle) * ORBIT_STAR_RY;
       orbitStarHead.setAttribute('transform', `translate(${hx.toFixed(1)}, ${hy.toFixed(1)})`);
       orbitStarHead.setAttribute('opacity', '1');
     }
@@ -1740,19 +1772,22 @@ document.addEventListener('DOMContentLoaded', () => {
           for (let i = 0; i < cardStates.length; i += 1) {
             const state = cardStates[i];
             const rawT = (elapsed - state.enterDelay) / ENTER_DURATION;
+            const sx = state.startDeltaX.toFixed(1);
             if (rawT <= 0) {
+              const sy = (state.startDeltaY + 140).toFixed(1);
               state.el.style.opacity = '0';
-              state.el.style.transform = `translate3d(0px, 140px, var(--base-z)) rotateZ(var(--base-rot)) scale(0.8)`;
+              state.el.style.transform = `translate3d(${sx}px, ${sy}px, var(--base-z)) rotateZ(var(--base-rot)) scale(0.8)`;
             } else if (rawT < 1) {
               const eased = easeOutBack(rawT);
-              const popY = (1 - eased) * 140;
+              const popY = state.startDeltaY + (1 - eased) * 140;
               const popScale = 0.8 + eased * 0.2;
               const popOpacity = Math.min(1, rawT * 2.2);
               state.el.style.opacity = popOpacity.toFixed(3);
-              state.el.style.transform = `translate3d(0px, ${popY.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) scale(${popScale.toFixed(3)})`;
+              state.el.style.transform = `translate3d(${sx}px, ${popY.toFixed(1)}px, var(--base-z)) rotateZ(var(--base-rot)) scale(${popScale.toFixed(3)})`;
             } else {
+              const sy = state.startDeltaY.toFixed(1);
               state.el.style.opacity = '1';
-              state.el.style.transform = `translate3d(0px, 0px, var(--base-z)) rotateZ(var(--base-rot))`;
+              state.el.style.transform = `translate3d(${sx}px, ${sy}px, var(--base-z)) rotateZ(var(--base-rot))`;
             }
           }
 
@@ -1775,7 +1810,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const state = cardStates[i];
 
             const curAngle = state.startAngle + orbitAngle;
-            const orbitX = Math.cos(curAngle) * state.orbitR * ORBIT_ASPECT;
+            const orbitX = Math.cos(curAngle) * state.orbitR * orbitAspect;
             const orbitY = Math.sin(curAngle) * state.orbitR;
             state.orbitDeltaX = orbitX - state.relX;
             state.orbitDeltaY = orbitY - state.relY;
@@ -2295,15 +2330,37 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!useStickyFinale) {
         const y = Math.max(sec3CenterY, viewCenterInMain);
         const sec4EndY = sec4TopInMain + recommendSectionEl.offsetHeight;
-        const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
+        let orbOpacity = 1;
+        let orbRelY = Math.min(sec4EndY, y) - viewCenterInMain;
+        let compactPliT = 0;
+        let compactPillT = 0;
+        let compactFadeAwayT = 0;
+        if (recommendMoreBtn) {
+          const btnRect = recommendMoreBtn.getBoundingClientRect();
+          // 1단계: 구체가 아래로 완전히 내려가며 소멸 (btnRect.top: 86vh -> 50vh)
+          const orbDropT = clamp01Orb((vh * 0.86 - btnRect.top) / Math.max(120, vh * 0.36));
+          orbRelY = (Math.min(sec4EndY, y) - viewCenterInMain) + orbDropT * (vh * 0.48);
+          orbOpacity = 1 - clamp01Orb((orbDropT - 0.35) / 0.65);
+
+          // 2단계: 구체가 완전히 사라진 뒤(btnRect.top < 48vh)에만 고양이가 아래에서 위로 등장
+          const revealP = clamp01Orb((vh * 0.48 - btnRect.top) / Math.max(110, vh * 0.22));
+          compactPliT = easeOutCubicOrb(revealP);
+          compactPillT = easeOutCubicOrb(clamp01Orb((revealP - 0.35) / 0.55));
+
+          // 3단계: 5번 검색 섹션으로 내려갈 때(btnRect.top < 16vh) 고양이와 구체가 자연스럽게 사라짐
+          compactFadeAwayT = easeOutCubicOrb(clamp01Orb((vh * 0.16 - btnRect.top) / Math.max(90, vh * 0.14)));
+        } else {
+          const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
+          orbOpacity = 1 - fadeT;
+        }
         return {
           viewCenterInMain,
-          relY: Math.min(sec4EndY, y) - viewCenterInMain,
-          opacity: 1 - fadeT,
-          pliT: fadeT >= 0.65 ? 1 : 0,
-          pillT: fadeT >= 0.85 ? 1 : 0,
+          relY: orbRelY,
+          opacity: orbOpacity,
+          pliT: compactPliT,
+          pillT: compactPillT,
           isolateT: 0,
-          fadeAwayT: 0,
+          fadeAwayT: compactFadeAwayT,
           s5p: 1
         };
       }
@@ -2372,14 +2429,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (recommendMoreBtn && !prefersReducedMotion) {
-        const isInteractive = pliT > 0.35 && fadeAwayT < 0.25 && s5p <= 0.001;
+        const isInteractive = useStickyFinale
+          ? (pliT > 0.35 && fadeAwayT < 0.25 && s5p <= 0.001)
+          : (pliT > 0.35 && fadeAwayT < 0.25);
         recommendMoreBtn.classList.toggle('is_pli_revealed', isInteractive);
       }
 
       if (recommendMoreStage && !prefersReducedMotion) {
-        const stageShiftY = (1 - pliT) * 220;
-        recommendMoreStage.style.opacity = pliT.toFixed(3);
-        recommendMoreStage.style.transform = `translate3d(0, ${stageShiftY.toFixed(1)}px, 0)`;
+        const stageShiftY = (1 - pliT) * (useStickyFinale ? 220 : 120);
+        if (useStickyFinale) {
+          recommendMoreStage.style.opacity = pliT.toFixed(3);
+          recommendMoreStage.style.visibility = '';
+          recommendMoreStage.style.transform = `translate3d(0, ${stageShiftY.toFixed(1)}px, 0)`;
+        } else {
+          const compactScale = window.innerWidth <= 768 ? 0.49 : 0.74;
+          const compactStageOp = pliT * (1 - fadeAwayT);
+          recommendMoreStage.style.opacity = compactStageOp.toFixed(3);
+          recommendMoreStage.style.visibility = compactStageOp <= 0.005 ? 'hidden' : 'visible';
+          recommendMoreStage.style.transform = `translate3d(0, ${stageShiftY.toFixed(1)}px, 0) scale(${compactScale})`;
+        }
       }
 
       // 고양이 단독 레이어: 퇴장 시 아래로 살짝 내려가며 사라짐
