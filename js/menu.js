@@ -383,6 +383,17 @@ document.addEventListener('DOMContentLoaded', () => {
     trendingAnimRafId = window.requestAnimationFrame(step);
   }
 
+  function getTrendingItemOffsets() {
+    if (!trendingListEl) return [];
+    const children = trendingListEl.children;
+    const baseOffset = children.length > 0 ? children[0].offsetTop : 2;
+    const offsets = [];
+    for (let i = 0; i < children.length; i += 1) {
+      offsets.push(Math.max(0, children[i].offsetTop - baseOffset));
+    }
+    return offsets;
+  }
+
   function scheduleNextTrendingStep() {
     window.clearTimeout(trendingTimerId);
     if (!trendingListEl || trendingPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -391,12 +402,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     trendingTimerId = window.setTimeout(() => {
       if (!trendingListEl || trendingPaused) return;
-      const loopHeight = trendingLoopCount * TRENDING_ITEM_STEP;
+      const offsets = getTrendingItemOffsets();
+      const loopHeight = offsets[trendingLoopCount] || trendingLoopCount * TRENDING_ITEM_STEP;
       if (trendingListEl.scrollTop >= loopHeight - 2) {
         trendingListEl.scrollTop -= loopHeight;
       }
-      const currentIdx = Math.floor((trendingListEl.scrollTop + 4) / TRENDING_ITEM_STEP);
-      const nextTop = (currentIdx + 1) * TRENDING_ITEM_STEP;
+
+      // 현재 위치에서 가장 가까운 다음 카드의 실제 offsetTop으로 정확히 정렬 (상단 테두리 1px 보존)
+      let currentIdx = 0;
+      for (let i = 0; i < trendingLoopCount; i += 1) {
+        if (trendingListEl.scrollTop + 8 >= (offsets[i] || i * TRENDING_ITEM_STEP)) {
+          currentIdx = i;
+        }
+      }
+      const nextIdx = currentIdx + 1;
+      const nextTop = offsets[nextIdx] !== undefined ? offsets[nextIdx] : nextIdx * TRENDING_ITEM_STEP;
 
       animateTrendingScrollTo(nextTop, 620, () => {
         if (trendingListEl && trendingListEl.scrollTop >= loopHeight - 2) {
@@ -451,7 +471,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'scroll',
       () => {
         if (!trendingPaused) return;
-        const loopHeight = trendingLoopCount * TRENDING_ITEM_STEP;
+        const offsets = getTrendingItemOffsets();
+        const loopHeight = offsets[trendingLoopCount] || trendingLoopCount * TRENDING_ITEM_STEP;
         if (trendingListEl.scrollTop >= loopHeight) {
           trendingListEl.scrollTop -= loopHeight;
         }
