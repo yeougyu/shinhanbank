@@ -2519,26 +2519,13 @@ body.is_intro_locked .desktop_home main {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 2px 4px 2px 0;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 70, 255, 0.24) transparent;
+  padding: 2px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .trending_product_list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.trending_product_list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.trending_product_list::-webkit-scrollbar-thumb {
-  background: rgba(0, 70, 255, 0.22);
-  border-radius: 999px;
-}
-
-.trending_product_list:hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 70, 255, 0.42);
+  display: none;
 }
 
 .trending_product_item {
