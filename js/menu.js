@@ -181,20 +181,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
+  const globalSearchOverlay = document.getElementById('global_search_overlay');
   let lastScrollY = window.scrollY;
+
+  function updateMainDrawerPush(pushPx) {
+    document.documentElement.style.setProperty('--header-drawer-push', `${Math.max(0, Math.round(pushPx || 0))}px`);
+  }
 
   function handleHeaderScroll() {
     if (!siteHeader) return;
     const currentScrollY = window.scrollY;
     const isMenuOpen = primaryNav && primaryNav.classList.contains('is_open');
     const isDropdownOpen = siteHeader.classList.contains('is_dropdown_open');
+    const isSearchOpen = globalSearchOverlay && globalSearchOverlay.classList.contains('is_open');
 
     siteHeader.classList.toggle('is_scrolled', currentScrollY > 24);
 
-    if (currentScrollY <= 80 || isMenuOpen || isDropdownOpen) {
+    if (currentScrollY <= 80 || isMenuOpen || isDropdownOpen || isSearchOpen) {
       siteHeader.classList.remove('is_hidden');
     } else if (currentScrollY > lastScrollY + 4) {
       siteHeader.classList.add('is_hidden');
+      setLangDropdownOpen(false);
     } else if (currentScrollY < lastScrollY - 4) {
       siteHeader.classList.remove('is_hidden');
     }
@@ -204,6 +211,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openGnbDropdown(link) {
     if (!siteHeader || !gnbDropdown || window.innerWidth <= 1180) return;
+    // 검색 드로어·언어 드롭다운과 동일 GNB 그룹으로 상호 배타 전환
+    if (typeof setGlobalSearchOpen === 'function') {
+      setGlobalSearchOpen(false, true);
+    }
+    if (typeof setLangDropdownOpen === 'function') {
+      setLangDropdownOpen(false);
+    }
+
     const menuKey = link.dataset.menu;
     let activePanel = null;
 
@@ -230,16 +245,20 @@ document.addEventListener('DOMContentLoaded', () => {
       siteHeader.classList.add('is_dropdown_open');
       siteHeader.classList.remove('is_hidden');
       gnbDropdown.setAttribute('aria-hidden', 'false');
+      updateMainDrawerPush(isTall ? 360 : 230);
     }
   }
 
-  function closeGnbDropdown() {
+  function closeGnbDropdown(keepPush) {
     if (!siteHeader || !gnbDropdown) return;
     siteHeader.classList.remove('is_dropdown_open');
     gnbDropdown.classList.remove('is_tall');
     gnbDropdown.setAttribute('aria-hidden', 'true');
     primaryNavLinks.forEach((item) => item.classList.remove('is_active'));
     gnbPanels.forEach((panel) => panel.classList.remove('is_active'));
+    if (keepPush !== true && (!globalSearchOverlay || !globalSearchOverlay.classList.contains('is_open'))) {
+      updateMainDrawerPush(0);
+    }
   }
 
   primaryNavLinks.forEach((link) => {
@@ -252,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (siteHeader) {
-    siteHeader.addEventListener('mouseleave', closeGnbDropdown);
+    siteHeader.addEventListener('mouseleave', () => closeGnbDropdown(false));
   }
 
   if (gnbDropdown) {
@@ -325,7 +344,9 @@ document.addEventListener('DOMContentLoaded', () => {
      헤더 통합 검색 드로어 (구글형 미니멀 필 검색바 + 실시간 상품 검색)
      ======================================================================== */
   const searchTriggerBtn = document.querySelector('.search_trigger');
-  const globalSearchOverlay = document.getElementById('global_search_overlay');
+  const globalSearchPanel = globalSearchOverlay
+    ? globalSearchOverlay.querySelector('.global_search_panel')
+    : null;
   const globalSearchBackdrop = document.getElementById('global_search_backdrop');
   const globalSearchClose = document.getElementById('global_search_close');
   const globalSearchForm = document.getElementById('global_search_form');
@@ -336,16 +357,26 @@ document.addEventListener('DOMContentLoaded', () => {
     ? Array.from(globalSearchOverlay.querySelectorAll('.search_chip'))
     : [];
 
-  function setGlobalSearchOpen(isOpen) {
+  function syncSearchDrawerPush() {
+    if (!globalSearchOverlay || !globalSearchOverlay.classList.contains('is_open')) return;
+    const h = globalSearchPanel ? globalSearchPanel.offsetHeight : 186;
+    updateMainDrawerPush(h);
+  }
+
+  function setGlobalSearchOpen(isOpen, keepPush) {
     if (!globalSearchOverlay) return;
     globalSearchOverlay.classList.toggle('is_open', isOpen);
     globalSearchOverlay.setAttribute('aria-hidden', String(!isOpen));
     if (isOpen) {
       setLangDropdownOpen(false);
-      closeGnbDropdown();
+      closeGnbDropdown(true);
+      if (siteHeader) siteHeader.classList.remove('is_hidden');
+      syncSearchDrawerPush();
       if (globalSearchInput) {
         window.setTimeout(() => globalSearchInput.focus(), 60);
       }
+    } else if (!keepPush && (!siteHeader || !siteHeader.classList.contains('is_dropdown_open'))) {
+      updateMainDrawerPush(0);
     }
   }
 
@@ -358,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!trimmed) {
       globalSearchResults.hidden = true;
       globalSearchResults.innerHTML = '';
+      syncSearchDrawerPush();
       return;
     }
 
@@ -371,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
     globalSearchResults.hidden = false;
     if (matched.length === 0) {
       globalSearchResults.innerHTML = `<p class="global_search_empty">"${trimmed}"에 해당하는 상품이 없습니다.</p>`;
+      syncSearchDrawerPush();
       return;
     }
 
@@ -389,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       })
       .join('');
+    syncSearchDrawerPush();
   }
 
   if (searchTriggerBtn && globalSearchOverlay) {

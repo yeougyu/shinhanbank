@@ -693,9 +693,7 @@ body.is_intro_locked .desktop_home main {
 .global_search_backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(17, 24, 39, 0.22);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(17, 24, 39, 0.08);
 }
 
 .global_search_panel {
@@ -1099,6 +1097,8 @@ body.is_intro_locked .desktop_home main {
 .main_content {
   position: relative;
   overflow: clip;
+  margin-top: var(--header-drawer-push, 0px);
+  transition: margin-top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero_dissolve_layer {
