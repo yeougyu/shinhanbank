@@ -2578,4 +2578,53 @@ document.addEventListener('DOMContentLoaded', () => {
       { passive: true }
     );
   }
+
+  /* ========================================================================
+     10. 푸터 글로벌 / 패밀리 사이트 위로 열리는 드롭다운 토글
+     ======================================================================== */
+  const footerDropdownWraps = Array.from(document.querySelectorAll('.footer_dropdown_wrap'));
+  if (footerDropdownWraps.length > 0) {
+    function closeAllFooterDropdowns(exceptWrap) {
+      footerDropdownWraps.forEach((wrap) => {
+        if (wrap === exceptWrap) return;
+        wrap.classList.remove('is_open');
+        const btn = wrap.querySelector('.family_select_btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    footerDropdownWraps.forEach((wrap) => {
+      const btn = wrap.querySelector('.family_select_btn');
+      if (!btn) return;
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const willOpen = !wrap.classList.contains('is_open');
+        closeAllFooterDropdowns(wrap);
+        wrap.classList.toggle('is_open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      const links = wrap.querySelectorAll('.footer_dropdown_header_link, .footer_dropdown_item');
+      links.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          const label = link.textContent.replace('›', '').trim();
+          closeAllFooterDropdowns();
+          showStatusToast(`${label} 페이지로 이동 준비 중입니다.`);
+        });
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.footer_dropdown_wrap')) {
+        closeAllFooterDropdowns();
+      }
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeAllFooterDropdowns();
+      }
+    });
+  }
 });
