@@ -1474,6 +1474,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const recommendMorePill = recommendMoreBtn
     ? recommendMoreBtn.querySelector('.recommend_more_pill')
     : null;
+  const searchInsightsSectionEl = document.getElementById('product_search_insights_section');
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
     let sec3CenterY = 0;
@@ -1583,13 +1584,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return { viewCenterInMain, relY, opacity, pliT, pillT };
       }
 
-      // Phase C: Sticky 해제 후 5번 검색창 섹션으로 자연스럽게 전환 (원 소멸, 플리+구체+버튼 유지 — 4번 섹션 내부 고정)
+      // Phase C: Sticky 해제 후 5번 검색창·관심도 인사이트 섹션이 화면에 충분히 올라올 때쯤 플리와 구체가 천천히 사라짐
+      let exitT = 0;
+      if (searchInsightsSectionEl) {
+        const sec5Top = searchInsightsSectionEl.getBoundingClientRect().top;
+        // 검색창이 진입하는 동안(vh ~ vh*0.62)은 그대로 잔류하고, 이후 차트 영역이 올라오면서(vh*0.62 ~ vh*0.14) 서서히 퇴장
+        exitT = clamp01Orb((vh * 0.62 - sec5Top) / (vh * 0.48));
+      }
+      const exitPliT = 1 - easeInOutSineOrb(exitT);
+      const exitPillT = 1 - easeOutCubicOrb(clamp01Orb(exitT / 0.65));
       return {
         viewCenterInMain,
         relY: sec4TopInMain + recommendSectionEl.offsetHeight - 360 - viewCenterInMain,
         opacity: 0,
-        pliT: 1,
-        pillT: 1
+        pliT: exitPliT,
+        pillT: exitPillT
       };
     }
 

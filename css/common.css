@@ -1878,7 +1878,7 @@ body.is_intro_locked .desktop_home main {
   height: 647px;
   margin-top: 20px;
   overflow: visible;
-  clip-path: inset(-180px -180px 0 -180px);
+  clip-path: inset(-360px -360px 0 -360px);
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -1902,22 +1902,23 @@ body.is_intro_locked .desktop_home main {
   will-change: transform, opacity;
 }
 
-/* 구체 주변의 은은한 발광 후광 */
+/* 구체 주변의 은은한 발광 후광 (내려오던 중앙 구체와 동일한 밝기·확산감) */
 .recommend_orb_halo {
   position: absolute;
   left: 50%;
   top: 278px;
-  width: 540px;
-  height: 540px;
+  width: 960px;
+  height: 960px;
   border-radius: 50%;
   transform: translate3d(-50%, -50%, 0) scale(1);
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(196, 188, 255, 0.34) 40%,
-    rgba(165, 208, 255, 0.2) 60%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(196, 188, 255, 0.44) 28%,
+    rgba(165, 208, 255, 0.26) 50%,
+    rgba(171, 195, 237, 0.1) 66%,
     rgba(255, 255, 255, 0) 78%
   );
   animation: pliOrbHaloBreathe 3.4s ease-in-out infinite alternate;
