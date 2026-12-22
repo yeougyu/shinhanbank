@@ -2350,7 +2350,7 @@ body.is_intro_locked {
 .recommend_more_pill {
   position: absolute;
   left: 50%;
-  top: 272px;
+  top: 338px;
   z-index: 3;
   transform: translate3d(-50%, -50%, 0);
   display: inline-flex;
@@ -2475,6 +2475,8 @@ body.is_intro_locked {
   .product_search_insights_section.is_shatter_ready .quick_search_form,
   .product_search_insights_section.is_shatter_ready .insights_panel {
     opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
     transform: translate3d(0, 32px, 0);
   }
 }

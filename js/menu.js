@@ -2396,6 +2396,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (insightsSearchFormEl) {
           const formT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.68) / 0.12));
           insightsSearchFormEl.style.opacity = formT.toFixed(3);
+          insightsSearchFormEl.style.visibility = formT <= 0.01 ? 'hidden' : 'visible';
+          insightsSearchFormEl.style.pointerEvents = formT <= 0.05 ? 'none' : 'auto';
           insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
         }
 
@@ -2403,8 +2405,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const pT = easeOutCubicOrb(clamp01Orb((s5AnimP - 0.76) / 0.14));
           const panelShift = ((1 - pT) * 36).toFixed(1);
           const panelOp = pT.toFixed(3);
+          const panelVis = pT <= 0.01 ? 'hidden' : 'visible';
+          const panelPe = pT <= 0.05 ? 'none' : 'auto';
           for (let i = 0; i < insightsPanelEls.length; i += 1) {
             insightsPanelEls[i].style.opacity = panelOp;
+            insightsPanelEls[i].style.visibility = panelVis;
+            insightsPanelEls[i].style.pointerEvents = panelPe;
             insightsPanelEls[i].style.transform = `translate3d(0, ${panelShift}px, 0)`;
           }
         }
