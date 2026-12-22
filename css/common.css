@@ -382,15 +382,6 @@ body.is_intro_locked {
   position: relative;
 }
 
-.desktop_home main {
-  transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-origin: center top;
-}
-
-body.is_intro_locked .desktop_home main {
-  transform: scale(0.965);
-}
-
 .brand_logo img.is_flying_target {
   opacity: 0;
 }
