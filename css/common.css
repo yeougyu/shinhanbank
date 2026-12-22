@@ -1966,6 +1966,56 @@ body.is_all_menu_open {
   background: linear-gradient(180deg, #f6fafd 0%, #e8f4f8 50%, #f6fafd 90.865%);
 }
 
+/* 신한은행 새소식 진입 모션 (제목 제자리 페이드 / 좌측 L→R / 우측 3개 R→L 순차) */
+.news_section.is_news_anim_ready .news_section_heading {
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+.news_section.is_news_anim_ready .featured_news_card {
+  opacity: 0;
+  transform: translate3d(-64px, 0, 0);
+  transition: opacity 0.85s ease 0.14s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.news_section.is_news_anim_ready .news_list_item {
+  opacity: 0;
+  transform: translate3d(64px, 0, 0);
+  transition: opacity 0.82s ease, transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.news_section.is_news_anim_ready .news_list_item:nth-child(1) {
+  transition-delay: 0.26s;
+}
+
+.news_section.is_news_anim_ready .news_list_item:nth-child(2) {
+  transition-delay: 0.42s;
+}
+
+.news_section.is_news_anim_ready .news_list_item:nth-child(3) {
+  transition-delay: 0.58s;
+}
+
+.news_section.is_news_anim_ready.is_news_revealed .news_section_heading {
+  opacity: 1;
+}
+
+.news_section.is_news_anim_ready.is_news_revealed .featured_news_card,
+.news_section.is_news_anim_ready.is_news_revealed .news_list_item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news_section.is_news_anim_ready .news_section_heading,
+  .news_section.is_news_anim_ready .featured_news_card,
+  .news_section.is_news_anim_ready .news_list_item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 .news_section_heading {
   display: flex;
   flex-direction: column;

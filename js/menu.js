@@ -2777,4 +2777,30 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  /* ========================================================================
+     11. 신한은행 새소식 진입 모션 (제목 제자리 페이드 / 좌측 L→R / 우측 3개 R→L 순차)
+     ======================================================================== */
+  const newsSectionEl = document.getElementById('news_section');
+  if (newsSectionEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    newsSectionEl.classList.add('is_news_anim_ready');
+    if ('IntersectionObserver' in window) {
+      const newsObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              newsSectionEl.classList.add('is_news_revealed');
+            } else if (entry.boundingClientRect.top > (window.innerHeight || 900) * 0.9) {
+              // 위로 다시 올라갔을 때 재진입 시 모션이 다시 재생되도록 초기화
+              newsSectionEl.classList.remove('is_news_revealed');
+            }
+          });
+        },
+        { threshold: 0.22 }
+      );
+      newsObserver.observe(newsSectionEl);
+    } else {
+      newsSectionEl.classList.add('is_news_revealed');
+    }
+  }
 });
