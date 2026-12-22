@@ -552,19 +552,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return list.find((item) => item.best) || list[0];
   });
 
-  const TRENDING_ITEM_STEP = 149 + 24; // 카드 높이 149px + gap 24px = 173px
-  let trendingLoopCount = 5;
-  let trendingPaused = false;
-  let trendingTimerId = 0;
-  let trendingAnimRafId = 0;
-
-  function buildTrendingItemMarkup(item, isClone) {
+  function buildTrendingItemMarkup(item) {
     const tagsHtml = item.tags
       .map((tag) => `<span class="feature_tag">${tag}</span>`)
       .join('');
     const badgeCls = item.compact ? 'rate_badge is_compact' : 'rate_badge';
     return `
-      <li class="trending_product_item"${isClone ? ' data-clone="true" aria-hidden="true"' : ''}>
+      <li class="trending_product_item">
         <div class="trending_item_top">
           <div class="trending_tags">
             <span class="category_tag">${item.category}</span>
@@ -580,130 +574,14 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  function stopTrendingStepAnim() {
-    if (trendingAnimRafId) {
-      window.cancelAnimationFrame(trendingAnimRafId);
-      trendingAnimRafId = 0;
-    }
-  }
-
-  function animateTrendingScrollTo(targetTop, durationMs, onDone) {
-    if (!trendingListEl) return;
-    stopTrendingStepAnim();
-    const startTop = trendingListEl.scrollTop;
-    const delta = targetTop - startTop;
-    const startTs = performance.now();
-
-    function step(now) {
-      if (trendingPaused) {
-        trendingAnimRafId = 0;
-        return;
-      }
-      const t = Math.min(1, (now - startTs) / durationMs);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      trendingListEl.scrollTop = startTop + delta * eased;
-      if (t < 1) {
-        trendingAnimRafId = window.requestAnimationFrame(step);
-      } else {
-        trendingAnimRafId = 0;
-        if (onDone) onDone();
-      }
-    }
-
-    trendingAnimRafId = window.requestAnimationFrame(step);
-  }
-
-  function getTrendingItemOffsets() {
-    if (!trendingListEl) return [];
-    const children = trendingListEl.children;
-    const baseOffset = children.length > 0 ? children[0].offsetTop : 2;
-    const offsets = [];
-    for (let i = 0; i < children.length; i += 1) {
-      offsets.push(Math.max(0, children[i].offsetTop - baseOffset));
-    }
-    return offsets;
-  }
-
-  function normalizeTrendingScrollToTopItem() {
-    if (!trendingListEl || trendingListEl.children.length < 2) return;
-    // 사용자가 수동 스크롤해 내려둔 경우에도, 지나간 맨 위 카드를 아래로 순환시켜 되감기 없이 계속 위로 이어지게 정렬
-    let guard = 0;
-    while (guard < trendingLoopCount && trendingListEl.children.length >= 2) {
-      const offsets = getTrendingItemOffsets();
-      const firstStep = offsets[1] || TRENDING_ITEM_STEP;
-      if (trendingListEl.scrollTop >= firstStep - 4) {
-        const firstEl = trendingListEl.firstElementChild;
-        trendingListEl.appendChild(firstEl);
-        trendingListEl.scrollTop = Math.max(0, trendingListEl.scrollTop - firstStep);
-        guard += 1;
-      } else {
-        break;
-      }
-    }
-  }
-
-  function scheduleNextTrendingStep() {
-    window.clearTimeout(trendingTimerId);
-    if (!trendingListEl || trendingPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
-    trendingTimerId = window.setTimeout(() => {
-      if (!trendingListEl || trendingPaused || trendingListEl.children.length < 2) return;
-      normalizeTrendingScrollToTopItem();
-
-      const offsets = getTrendingItemOffsets();
-      const stepDist = offsets[1] || TRENDING_ITEM_STEP;
-
-      // 1칸 위로 부드럽게 이동한 직후, 화면을 벗어난 첫 번째 카드를 맨 아래로 재배치해 중복 없이 무한 상승 반복
-      animateTrendingScrollTo(stepDist, 950, () => {
-        if (!trendingListEl || trendingPaused) return;
-        const firstEl = trendingListEl.firstElementChild;
-        if (firstEl) {
-          trendingListEl.appendChild(firstEl);
-          trendingListEl.scrollTop = 0;
-        }
-        scheduleNextTrendingStep();
-      });
-    }, 3600);
-  }
-
   function renderTrendingCategory(categoryKey) {
     if (!trendingListEl) return;
     const items = TRENDING_PRODUCTS[categoryKey] || TRENDING_PRODUCTS.all;
-    trendingLoopCount = items.length;
-
-    // 복제 항목 없이 실제 5개 상품만 렌더링 (수동 스크롤 시 중복 노출 방지)
-    trendingListEl.innerHTML = items.map((item) => buildTrendingItemMarkup(item, false)).join('');
-
-    stopTrendingStepAnim();
+    trendingListEl.innerHTML = items.map((item) => buildTrendingItemMarkup(item)).join('');
     trendingListEl.scrollTop = 0;
-    scheduleNextTrendingStep();
   }
 
   if (trendingListEl) {
-    trendingListEl.addEventListener('mouseenter', () => {
-      trendingPaused = true;
-      window.clearTimeout(trendingTimerId);
-      stopTrendingStepAnim();
-    });
-
-    trendingListEl.addEventListener('mouseleave', () => {
-      trendingPaused = false;
-      scheduleNextTrendingStep();
-    });
-
-    trendingListEl.addEventListener('focusin', () => {
-      trendingPaused = true;
-      window.clearTimeout(trendingTimerId);
-      stopTrendingStepAnim();
-    });
-
-    trendingListEl.addEventListener('focusout', () => {
-      trendingPaused = false;
-      scheduleNextTrendingStep();
-    });
-
     renderTrendingCategory('all');
   }
 
