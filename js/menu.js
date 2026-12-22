@@ -366,9 +366,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const selector = chip.dataset.menuJump;
         setAllMenuOpen(false);
         const target = selector ? document.querySelector(selector) : null;
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!target) return;
+
+        const vh = window.innerHeight || 900;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY;
+        const targetH = target.offsetHeight;
+        let destY = targetTop;
+
+        if (selector === '#recommended_products_section') {
+          // 상단 헤더(100px)에 카드가 가리지 않도록 섹션 정중앙 정렬
+          destY = Math.max(0, targetTop + (targetH - vh) * 0.5);
+        } else if (selector === '#product_search_insights_section' && window.innerWidth > 1180) {
+          // 구체 파편 폭발 이후 별자리·검색창·행성 그래프·상품 목록이 100% 표시된 머무름 구간으로 이동
+          destY = targetTop + Math.max(0, targetH - vh) * 0.78;
+        } else if (selector === '#frequently_used_services_section' && window.innerWidth > 1180) {
+          // 자주 찾는 서비스(7개) + 진위 확인 서비스(5개) 12개 카드가 모두 완성된 구간으로 이동
+          destY = targetTop + Math.max(0, targetH - vh) * 0.78;
         }
+
+        window.scrollTo({ top: Math.round(destY), behavior: 'smooth' });
       });
     });
 
