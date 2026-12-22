@@ -503,8 +503,11 @@
 
           <a href="#product_finder_section" class="recommend_more_btn" aria-label="추가 상품 보러가기">
             <span class="recommend_more_stage">
-              <span class="recommend_orb_halo" aria-hidden="true"></span>
-              <img src="./assets/images/char-pli.png" alt="구체를 들고 올라오는 플리 캐릭터" class="recommend_more_cat_img">
+              <span class="recommend_orb_solo" aria-hidden="true">
+                <span class="recommend_orb_halo"></span>
+                <img src="./assets/images/char-pli-orb.png" alt="" class="recommend_more_orb_img">
+              </span>
+              <img src="./assets/images/char-pli-cat.png" alt="구체를 들고 올라오는 플리 캐릭터" class="recommend_more_cat_img">
               <span class="recommend_more_pill">
                 <span class="recommend_more_pill_text">추가 상품 보러가기</span>
                 <svg class="recommend_more_pill_arrow" width="30" height="20" viewBox="0 0 28 18" fill="none" aria-hidden="true">
@@ -516,11 +519,13 @@
         </div>
       </section>
 
-      <!-- 7. 상품 검색 및 관심도 인사이트 (645:1946) -->
+      <!-- 7. 상품 검색 및 관심도 인사이트 (645:1946 · 구체 크리스탈 파편 전환 후 순차 등장) -->
       <section id="product_search_insights_section" class="product_search_insights_section" aria-label="금융상품 빠른 검색 및 관심도 현황">
-        <img src="./assets/images/myinterface-bg.png" alt="" class="insights_bg_img" aria-hidden="true">
+        <div class="insights_sticky_stage">
+          <img src="./assets/images/myinterface-bg.png" alt="" class="insights_bg_img" aria-hidden="true">
+          <canvas id="orb_shatter_canvas" class="orb_shatter_canvas" aria-hidden="true"></canvas>
 
-        <form id="quick_search_form" class="quick_search_form" aria-label="빠른 상품 검색">
+          <form id="quick_search_form" class="quick_search_form" aria-label="빠른 상품 검색">
           <label class="quick_field">
             <span class="quick_field_icon" aria-hidden="true"></span>
             <span class="quick_field_copy">
@@ -646,6 +651,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </section>
 

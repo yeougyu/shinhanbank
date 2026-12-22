@@ -1768,13 +1768,21 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .recommend_section {
   width: 100%;
-  min-height: 5250px;
+  min-height: 6200px;
   padding: 40px 24px 0;
   background: linear-gradient(180deg, rgb(232, 244, 248) 0%, rgb(247, 251, 253) 34.297%, rgb(232, 244, 248) 58.927%, rgb(246, 250, 253) 100%);
 }
 
+@media (min-width: 1181px) {
+  .recommend_section {
+    min-height: calc(6200px + 100vh);
+    padding-bottom: 0;
+  }
+}
+
 .product_list_container {
   position: sticky;
+  z-index: 2;
   top: var(--recommend-sticky-top, calc(100vh - 2960px));
   width: min(1600px, 100%);
   margin: 0 auto;
@@ -1902,11 +1910,24 @@ body.is_intro_locked .desktop_home main {
   will-change: transform, opacity;
 }
 
+/* 구체 단독 래퍼 (고양이가 사라진 뒤 구체만 남아 화면 중앙으로 이동) */
+.recommend_orb_solo {
+  position: absolute;
+  left: 50%;
+  top: 338px;
+  width: 672px;
+  height: 672px;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 /* 구체 주변의 은은한 발광 후광 (내려오던 중앙 구체와 동일한 밝기·확산감) */
 .recommend_orb_halo {
   position: absolute;
   left: 50%;
-  top: 278px;
+  top: 50%;
   width: 960px;
   height: 960px;
   border-radius: 50%;
@@ -1925,6 +1946,17 @@ body.is_intro_locked .desktop_home main {
   transition: transform 0.42s cubic-bezier(0.22, 1.3, 0.36, 1), opacity 0.38s ease;
 }
 
+.recommend_more_orb_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 2;
+  transition: transform 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
+  pointer-events: none;
+}
+
 @keyframes pliOrbHaloBreathe {
   0% {
     opacity: 0.76;
@@ -1936,7 +1968,7 @@ body.is_intro_locked .desktop_home main {
   }
 }
 
-/* 피그마 801:2548 동일 크기(1196x1132 cover → 1809x1132, 상단 647px 노출) */
+/* 피그마 801:2548 동일 크기(고양이 단독 레이어 — 구체 뒤로 자연스럽게 퇴장) */
 .recommend_more_cat_img {
   position: absolute;
   left: 50%;
@@ -1949,6 +1981,7 @@ body.is_intro_locked .desktop_home main {
   transform-origin: center bottom;
   transition: transform 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 /* 구체 정중앙에 뜨는 클릭형 버튼 메시지 (채우기 0 / 투명, 30px SemiBold) */
@@ -1993,9 +2026,14 @@ body.is_intro_locked .desktop_home main {
 }
 
 /* 마우스 호버 시 구체·후광·버튼이 부드럽게 부풀어 오르는 반응 */
+.recommend_more_btn.is_pli_revealed:hover .recommend_more_orb_img,
+.recommend_more_btn.is_pli_revealed:focus-visible .recommend_more_orb_img {
+  transform: scale(1.06);
+}
+
 .recommend_more_btn.is_pli_revealed:hover .recommend_more_cat_img,
 .recommend_more_btn.is_pli_revealed:focus-visible .recommend_more_cat_img {
-  transform: translate3d(-50%, -6px, 0) scale(1.03);
+  transform: translate3d(-50%, -4px, 0) scale(1.02);
 }
 
 .recommend_more_btn.is_pli_revealed:hover .recommend_orb_halo,
@@ -2016,11 +2054,17 @@ body.is_intro_locked .desktop_home main {
 }
 
 /* ==========================================================================
-   7. 상품 검색 및 관심도 인사이트 (645:1946)
+   7. 상품 검색 및 관심도 인사이트 (645:1946 · 구체 파편 폭발 → 배경 → UI 순차 등장)
    ========================================================================== */
 .product_search_insights_section {
   position: relative;
-  z-index: 2;
+  z-index: 5;
+  width: 100%;
+  min-height: 1080px;
+}
+
+.insights_sticky_stage {
+  position: relative;
   width: 100%;
   min-height: 1080px;
   padding-bottom: 100px;
@@ -2028,6 +2072,42 @@ body.is_intro_locked .desktop_home main {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.orb_shatter_canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  visibility: hidden;
+}
+
+@media (min-width: 1181px) {
+  .product_search_insights_section {
+    min-height: 260vh;
+    margin-top: -100vh;
+  }
+
+  .insights_sticky_stage {
+    position: sticky;
+    top: 0;
+    min-height: max(100vh, 1020px);
+    padding-bottom: 64px;
+  }
+
+  .product_search_insights_section.is_shatter_ready .insights_bg_img {
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  .product_search_insights_section.is_shatter_ready .quick_search_form,
+  .product_search_insights_section.is_shatter_ready .insights_panel {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    will-change: transform, opacity;
+  }
 }
 
 .insights_bg_img {
@@ -2383,6 +2463,8 @@ body.is_intro_locked .desktop_home main {
    8. 체크형 상품 조회 (645:2043)
    ========================================================================== */
 .product_finder_section {
+  position: relative;
+  z-index: 6;
   width: 100%;
   min-height: 1080px;
   padding: 105px 24px;

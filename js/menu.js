@@ -1465,16 +1465,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const recommendRowsForOrb = recommendSectionEl
     ? Array.from(recommendSectionEl.querySelectorAll('.product_row'))
     : [];
+  const productListEl = recommendSectionEl
+    ? recommendSectionEl.querySelector('.product_list')
+    : null;
   const recommendMoreBtn = recommendSectionEl
     ? recommendSectionEl.querySelector('.recommend_more_btn')
     : null;
   const recommendMoreStage = recommendMoreBtn
     ? recommendMoreBtn.querySelector('.recommend_more_stage')
     : null;
+  const recommendOrbSolo = recommendMoreBtn
+    ? recommendMoreBtn.querySelector('.recommend_orb_solo')
+    : null;
+  const recommendMoreCatImg = recommendMoreBtn
+    ? recommendMoreBtn.querySelector('.recommend_more_cat_img')
+    : null;
   const recommendMorePill = recommendMoreBtn
     ? recommendMoreBtn.querySelector('.recommend_more_pill')
     : null;
   const searchInsightsSectionEl = document.getElementById('product_search_insights_section');
+  const orbShatterCanvas = document.getElementById('orb_shatter_canvas');
+  const insightsBgImgEl = searchInsightsSectionEl
+    ? searchInsightsSectionEl.querySelector('.insights_bg_img')
+    : null;
+  const insightsSearchFormEl = document.getElementById('quick_search_form');
+  const insightsPanelEls = searchInsightsSectionEl
+    ? Array.from(searchInsightsSectionEl.querySelectorAll('.insights_panel'))
+    : [];
 
   if (centerGlowOrb && recommendedSection && recommendSectionEl) {
     let sec3CenterY = 0;
@@ -1482,6 +1499,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let stickyStartScrollY = 0;
     let stickyRunway = 900;
     let stickyEndScrollY = 0;
+    let s5StickyStartY = 0;
+    let s5StickyRunway = 900;
     let useStickyFinale = true;
     let rowTriggerYs = [];
     let currentRelY = 0;
@@ -1492,8 +1511,218 @@ document.addEventListener('DOMContentLoaded', () => {
     let targetPliT = 0;
     let currentPillT = 0;
     let targetPillT = 0;
+    let currentIsolateT = 0;
+    let targetIsolateT = 0;
+    let currentFadeAwayT = 0;
+    let targetFadeAwayT = 0;
+    let currentS5P = 0;
+    let targetS5P = 0;
     let orbRafId = 0;
     let orbLastTs = 0;
+
+    // 60FPS 크리스탈 파편 폭발 Canvas (사전 할당으로 GC Zero, 진행률 변경 시에만 렌더)
+    const shatterCtx = orbShatterCanvas ? orbShatterCanvas.getContext('2d') : null;
+    let shatterW = 0;
+    let shatterH = 0;
+    let shatterDpr = 1;
+    let lastDrawnShatterP = -1;
+
+    // 결정론적 난수 (매번 동일한 미려한 파편 구도)
+    let shardSeed = 20261222;
+    function nextRand() {
+      shardSeed = (shardSeed * 1664525 + 1013904223) % 4294967296;
+      return shardSeed / 4294967296;
+    }
+
+    const SHARD_COLORS = [
+      'rgba(255, 255, 255, ',
+      'rgba(232, 224, 255, ',
+      'rgba(196, 188, 255, ',
+      'rgba(165, 208, 255, ',
+      'rgba(190, 152, 255, ',
+      'rgba(218, 236, 255, ',
+      'rgba(224, 180, 255, '
+    ];
+
+    const crystalShards = Array.from({ length: 108 }, (_, idx) => {
+      const angle = (idx / 108) * Math.PI * 2 + (nextRand() - 0.5) * 0.24;
+      const layer = nextRand(); // 0=원경, 1=근경(카메라 쪽으로 크게 날아옴)
+      const speed = 0.28 + Math.pow(layer, 0.7) * 1.15 + nextRand() * 0.25;
+      const baseSize = 7 + Math.pow(layer, 1.55) * 38;
+      const aspect = 0.42 + nextRand() * 0.95;
+      const delay = nextRand() * 0.14;
+      const startR = 16 + nextRand() * 115;
+      const rot0 = nextRand() * Math.PI * 2;
+      const rotSpeed = (nextRand() - 0.5) * 4.8;
+      const colorPrefix = SHARD_COLORS[Math.floor(nextRand() * SHARD_COLORS.length)];
+      const maxAlpha = 0.32 + nextRand() * 0.54;
+      const v1x = (nextRand() - 0.5) * 0.45;
+      const v2y = (nextRand() - 0.5) * 0.45;
+      return { angle, layer, speed, baseSize, aspect, delay, startR, rot0, rotSpeed, colorPrefix, maxAlpha, v1x, v2y };
+    });
+
+    const starDustMotes = Array.from({ length: 44 }, () => {
+      const angle = nextRand() * Math.PI * 2;
+      const speed = 0.2 + nextRand() * 0.95;
+      const radius = 1.4 + nextRand() * 2.8;
+      const delay = nextRand() * 0.12;
+      const startR = 12 + nextRand() * 120;
+      const maxAlpha = 0.45 + nextRand() * 0.5;
+      return { angle, speed, radius, delay, startR, maxAlpha };
+    });
+
+    function resizeShatterCanvas() {
+      if (!orbShatterCanvas || !shatterCtx) return;
+      const rect = orbShatterCanvas.getBoundingClientRect();
+      shatterW = Math.max(1, Math.round(rect.width || window.innerWidth));
+      shatterH = Math.max(1, Math.round(rect.height || window.innerHeight));
+      shatterDpr = window.innerWidth <= 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      orbShatterCanvas.width = Math.round(shatterW * shatterDpr);
+      orbShatterCanvas.height = Math.round(shatterH * shatterDpr);
+      shatterCtx.setTransform(shatterDpr, 0, 0, shatterDpr, 0, 0);
+      lastDrawnShatterP = -1;
+    }
+
+    function drawOrbShatter(s5p) {
+      if (!orbShatterCanvas || !shatterCtx) return;
+      // 0% 이하 또는 파편 소멸(86%) 이후에는 Canvas 비활성화해 GPU/CPU 부하 0 유지
+      if (s5p <= 0.0005 || s5p >= 0.86) {
+        if (lastDrawnShatterP !== 0) {
+          shatterCtx.clearRect(0, 0, shatterW, shatterH);
+          orbShatterCanvas.style.visibility = 'hidden';
+          lastDrawnShatterP = 0;
+        }
+        return;
+      }
+
+      if (Math.abs(s5p - lastDrawnShatterP) < 0.0004) return;
+      lastDrawnShatterP = s5p;
+      orbShatterCanvas.style.visibility = 'visible';
+
+      const ctx = shatterCtx;
+      ctx.clearRect(0, 0, shatterW, shatterH);
+
+      const cx = shatterW * 0.5;
+      const cy = shatterH * 0.5;
+      const diag = Math.hypot(cx, cy);
+
+      // 1) 0% ~ 28%: 중앙 발광 구체(280px) 유지 → 에너지 응축(살짝 팽창) 후 파편화 직전 섬광으로 소멸
+      if (s5p < 0.32) {
+        const chargeT = clamp01Orb(s5p / 0.14);
+        const burstT = clamp01Orb((s5p - 0.13) / 0.17);
+        const orbAlpha = 1 - easeOutCubicOrb(burstT);
+        const coreR = 140 * (1 + chargeT * 0.12 + burstT * 0.25);
+
+        if (orbAlpha > 0.004) {
+          // 바깥 은은한 발광 후광
+          const haloR = coreR * 2.55;
+          const haloGrad = ctx.createRadialGradient(cx, cy, coreR * 0.1, cx, cy, haloR);
+          haloGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * orbAlpha).toFixed(3)})`);
+          haloGrad.addColorStop(0.32, `rgba(196, 188, 255, ${(0.44 * orbAlpha).toFixed(3)})`);
+          haloGrad.addColorStop(0.58, `rgba(165, 208, 255, ${(0.24 * orbAlpha).toFixed(3)})`);
+          haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 구체 본체 (VS Code 동일 순백 → 연라벤더 → 연하늘)
+          const bodyGrad = ctx.createRadialGradient(cx - coreR * 0.14, cy - coreR * 0.14, coreR * 0.05, cx, cy, coreR);
+          bodyGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.96 * orbAlpha).toFixed(3)})`);
+          bodyGrad.addColorStop(0.55, `rgba(204, 196, 255, ${(0.82 * orbAlpha).toFixed(3)})`);
+          bodyGrad.addColorStop(0.88, `rgba(174, 212, 255, ${(0.76 * orbAlpha).toFixed(3)})`);
+          bodyGrad.addColorStop(0.97, `rgba(255, 255, 255, ${(0.92 * orbAlpha).toFixed(3)})`);
+          bodyGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2) 12% ~ 38%: 깨지는 순간 중앙에서 부드럽게 퍼지는 백색-라벤더 파동 링
+      if (s5p >= 0.12 && s5p <= 0.42) {
+        const ringT = clamp01Orb((s5p - 0.12) / 0.30);
+        const ringR = 110 + easeOutCubicOrb(ringT) * (diag * 0.58);
+        const ringAlpha = Math.sin(ringT * Math.PI) * 0.42;
+        if (ringAlpha > 0.005) {
+          ctx.strokeStyle = `rgba(216, 210, 255, ${ringAlpha.toFixed(3)})`;
+          ctx.lineWidth = 2.5 * (1 - ringT * 0.6);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // 3) 13% ~ 84%: 108개 반투명 삼각 크리스탈 파편이 3D 원근감으로 사방으로 폭발·소멸
+      if (s5p >= 0.13) {
+        const rawBurst = clamp01Orb((s5p - 0.13) / 0.68);
+        for (let i = 0; i < crystalShards.length; i += 1) {
+          const s = crystalShards[i];
+          const lt = clamp01Orb((rawBurst - s.delay) / Math.max(0.15, 1 - s.delay));
+          if (lt <= 0.002 || lt >= 0.998) continue;
+
+          const easeT = 1 - Math.pow(1 - lt, 2.35);
+          const dist = s.startR + easeT * diag * s.speed;
+          const x = cx + Math.cos(s.angle) * dist;
+          const y = cy + Math.sin(s.angle) * dist;
+
+          // 근경 파편일수록 카메라로 다가오며 커지는 원근 스케일
+          const scale = 0.35 + easeT * (0.75 + s.layer * 1.45);
+          const r = s.baseSize * scale;
+          const fadeIn = clamp01Orb(lt / 0.12);
+          const fadeOut = 1 - clamp01Orb((lt - 0.48) / 0.52);
+          const alpha = s.maxAlpha * fadeIn * fadeOut;
+          if (alpha <= 0.01) continue;
+
+          const rot = s.rot0 + easeT * s.rotSpeed;
+          const cosR = Math.cos(rot);
+          const sinR = Math.sin(rot);
+
+          // 회전된 삼각형 꼭짓점 직접 계산 (ctx.save/restore 절약)
+          const p0x = s.v1x * r;
+          const p0y = -r;
+          const p1x = r * s.aspect;
+          const p1y = (0.55 + s.v2y) * r;
+          const p2x = -r * 0.78;
+          const p2y = (0.68 - s.v2y * 0.5) * r;
+
+          ctx.fillStyle = `${s.colorPrefix}${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(x + p0x * cosR - p0y * sinR, y + p0x * sinR + p0y * cosR);
+          ctx.lineTo(x + p1x * cosR - p1y * sinR, y + p1x * sinR + p1y * cosR);
+          ctx.lineTo(x + p2x * cosR - p2y * sinR, y + p2x * sinR + p2y * cosR);
+          ctx.closePath();
+          ctx.fill();
+
+          // 밝은 크리스탈 단면 하이라이트 테두리
+          if (s.layer > 0.42 && alpha > 0.14) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+        }
+
+        // 미세 별빛 가루(Starlight Dust)
+        for (let i = 0; i < starDustMotes.length; i += 1) {
+          const m = starDustMotes[i];
+          const lt = clamp01Orb((rawBurst - m.delay) / Math.max(0.15, 1 - m.delay));
+          if (lt <= 0.002 || lt >= 0.998) continue;
+
+          const easeT = 1 - Math.pow(1 - lt, 2.0);
+          const dist = m.startR + easeT * diag * m.speed;
+          const x = cx + Math.cos(m.angle) * dist;
+          const y = cy + Math.sin(m.angle) * dist;
+          const alpha = m.maxAlpha * clamp01Orb(lt / 0.12) * (1 - clamp01Orb((lt - 0.55) / 0.45));
+          if (alpha <= 0.01) continue;
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, m.radius * (0.6 + easeT * 0.6), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
 
     function clamp01Orb(v) {
       return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -1515,8 +1744,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       useStickyFinale = window.innerWidth > 1180 && !prefersReducedMotion && Boolean(productListContainerEl);
 
+      if (searchInsightsSectionEl) {
+        searchInsightsSectionEl.classList.toggle('is_shatter_ready', useStickyFinale);
+      }
+
       if (useStickyFinale && productListContainerEl) {
-        const containerH = productListContainerEl.offsetHeight || 2980;
+        const containerH = productListContainerEl.offsetHeight || 3067;
         const sec4PadTop = parseFloat(window.getComputedStyle(recommendSectionEl).paddingTop) || 40;
         const stickyTopVal = vh - containerH;
         productListContainerEl.style.setProperty('--recommend-sticky-top', `${stickyTopVal}px`);
@@ -1524,8 +1757,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const mainDocTop = mainContentEl ? mainContentEl.getBoundingClientRect().top + window.scrollY : 0;
         const sec4DocTop = mainDocTop + sec4TopInMain;
         stickyStartScrollY = sec4DocTop + sec4PadTop + containerH - vh;
-        stickyRunway = Math.max(1, recommendSectionEl.offsetHeight - sec4PadTop - containerH);
+        // 하단 100vh는 5번 섹션(-100vh)과 겹쳐 이음새 없이 구체 파편 폭발로 핸드오프
+        stickyRunway = Math.max(1, recommendSectionEl.offsetHeight - sec4PadTop - vh - containerH);
         stickyEndScrollY = stickyStartScrollY + stickyRunway;
+
+        if (searchInsightsSectionEl) {
+          const sec5DocTop = mainDocTop + searchInsightsSectionEl.offsetTop;
+          s5StickyStartY = sec5DocTop;
+          s5StickyRunway = Math.max(1, searchInsightsSectionEl.offsetHeight - vh);
+        }
 
         rowTriggerYs = recommendRowsForOrb.map((row) => {
           return sec4TopInMain + sec4PadTop + row.offsetTop + row.offsetHeight * 0.25;
@@ -1535,10 +1775,11 @@ document.addEventListener('DOMContentLoaded', () => {
           return sec4TopInMain + row.offsetTop + row.offsetHeight * 0.25;
         });
       }
+
+      resizeShatterCanvas();
     }
 
     function computeCenterGlowTargets() {
-      // 폰트/이미지 로딩으로 위 섹션 높이가 변해도 항상 3번 섹션 타이틀 정중앙과 100% 일치하도록 동기화
       const liveSec3CenterY = recommendedSection.offsetTop + recommendedSection.offsetHeight * 0.5;
       if (Math.abs(liveSec3CenterY - sec3CenterY) > 1) {
         measureCenterGlowBounds();
@@ -1558,51 +1799,53 @@ document.addEventListener('DOMContentLoaded', () => {
           relY: Math.min(sec4EndY, y) - viewCenterInMain,
           opacity: 1 - fadeT,
           pliT: fadeT >= 0.65 ? 1 : 0,
-          pillT: fadeT >= 0.85 ? 1 : 0
+          pillT: fadeT >= 0.85 ? 1 : 0,
+          isolateT: 0,
+          fadeAwayT: 0,
+          s5p: 1
         };
       }
 
-      // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 화면 정중앙 고정 하강)
+      // Phase A: Sticky 고정 전 (3번 섹션 정중앙 고정 → 4번 섹션 상품들 따라 화면 정중앙 하강)
       if (scrollY <= stickyStartScrollY) {
-        // 3번 섹션 중앙(sec3CenterY)에서 4번 섹션으로 내려올 때 튐 없이 부드럽게 화면 중앙(relY = 0)으로 합류
         const relY = viewCenterInMain < sec3CenterY ? sec3CenterY - viewCenterInMain : 0;
-        return { viewCenterInMain, relY, opacity: 1, pliT: 0, pillT: 0 };
+        return { viewCenterInMain, relY, opacity: 1, pliT: 0, pillT: 0, isolateT: 0, fadeAwayT: 0, s5p: 0 };
       }
 
-      // Phase B: 4번 섹션 하단 Sticky 고정 구간
-      // 0% ~ 34%: 구체가 화면 중앙에서 아래로 단조 하강하며 완전히 소멸 (위로 튀는 현상 원천 차단)
-      // 34% ~ 54%: 스크롤을 내려도 화면이 잠시 멈춰있는 여백(대기 구간)
-      // 54% ~ 78%: 좀 더 스크롤을 내리면 플리가 아래에서 위로 구체를 들고 부드럽게 올라와 안착
-      // 78% ~ 92%: 안착 완료 후 구체 정중앙에 '추가 상품 보러가기 →' 버튼형 메시지 등장
+      // Phase B: 4번 섹션 하단 Sticky 구간
+      // 0% ~ 22%: 구체 화면 아래로 완전 하강 소멸
+      // 22% ~ 34%: 여운 대기 구간
+      // 34% ~ 50%: 플리가 구체를 들고 아래에서 위로 등장
+      // 50% ~ 60%: 구체 정중앙에 '추가 상품 보러가기 →' 등장
+      // 60% ~ 74%: 클릭/호버 감상 머무름 구간
+      // 74% ~ 100%: 연금 우대 리스트·고양이·버튼 퇴장 → 발광 구체만 남아 화면 정중앙(50vh)으로 이동
       if (scrollY < stickyEndScrollY) {
         const stickyP = clamp01Orb((scrollY - stickyStartScrollY) / stickyRunway);
-        const dropT = clamp01Orb(stickyP / 0.34);
+        const dropT = clamp01Orb(stickyP / 0.22);
         const relY = dropT * (vh * 0.68);
         const opacity = 1 - clamp01Orb((dropT - 0.52) / 0.48);
-        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.54) / 0.24));
-        const pillT = easeOutCubicOrb(clamp01Orb((stickyP - 0.78) / 0.14));
-        return { viewCenterInMain, relY, opacity, pliT, pillT };
+        const pliT = easeOutCubicOrb(clamp01Orb((stickyP - 0.34) / 0.16));
+        const pillT = easeOutCubicOrb(clamp01Orb((stickyP - 0.50) / 0.10));
+        const fadeAwayT = easeOutCubicOrb(clamp01Orb((stickyP - 0.74) / 0.14));
+        const isolateT = easeInOutSineOrb(clamp01Orb((stickyP - 0.76) / 0.22));
+        return { viewCenterInMain, relY, opacity, pliT, pillT, isolateT, fadeAwayT, s5p: 0 };
       }
 
-      // Phase C: Sticky 해제 후 5번 검색창·관심도 인사이트 섹션이 화면에 충분히 올라올 때쯤 플리와 구체가 천천히 사라짐
-      let exitT = 0;
-      if (searchInsightsSectionEl) {
-        const sec5Top = searchInsightsSectionEl.getBoundingClientRect().top;
-        // 검색창이 진입하는 동안(vh ~ vh*0.62)은 그대로 잔류하고, 이후 차트 영역이 올라오면서(vh*0.62 ~ vh*0.14) 서서히 퇴장
-        exitT = clamp01Orb((vh * 0.62 - sec5Top) / (vh * 0.48));
-      }
-      const exitPliT = 1 - easeInOutSineOrb(exitT);
-      const exitPillT = 1 - easeOutCubicOrb(clamp01Orb(exitT / 0.65));
+      // Phase C: 5번 섹션 Sticky 파편 폭발 → 별자리 배경 → 검색창 & 차트/리스트 순차 등장
+      const s5p = clamp01Orb((scrollY - s5StickyStartY) / s5StickyRunway);
       return {
         viewCenterInMain,
         relY: sec4TopInMain + recommendSectionEl.offsetHeight - 360 - viewCenterInMain,
         opacity: 0,
-        pliT: exitPliT,
-        pillT: exitPillT
+        pliT: 1,
+        pillT: 1,
+        isolateT: 1,
+        fadeAwayT: 1,
+        s5p
       };
     }
 
-    function applyCenterGlowState(y, opacity, pliT, pillT, ts) {
+    function applyCenterGlowState(y, opacity, pliT, pillT, isolateT, fadeAwayT, s5p, ts) {
       const pulse = prefersReducedMotion ? 1 : 1 + 0.045 * Math.sin((ts || 0) * 0.0012);
       const descentExpandT = easeInOutSineOrb(clamp01Orb((y - sec3CenterY) / 480));
       const orbScale = (1 + descentExpandT * 0.88) * pulse;
@@ -1619,8 +1862,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      // 4번 섹션 상단 상품 리스트(연금 우대 등): 고양이와 함께 부드럽게 페이드아웃
+      if (productListEl && !prefersReducedMotion) {
+        const listOp = 1 - fadeAwayT;
+        productListEl.style.opacity = listOp.toFixed(3);
+        productListEl.style.visibility = listOp <= 0.005 ? 'hidden' : 'visible';
+      }
+
       if (recommendMoreBtn && !prefersReducedMotion) {
-        recommendMoreBtn.classList.toggle('is_pli_revealed', pliT > 0.35);
+        const isInteractive = pliT > 0.35 && fadeAwayT < 0.25 && s5p <= 0.001;
+        recommendMoreBtn.classList.toggle('is_pli_revealed', isInteractive);
       }
 
       if (recommendMoreStage && !prefersReducedMotion) {
@@ -1629,11 +1880,62 @@ document.addEventListener('DOMContentLoaded', () => {
         recommendMoreStage.style.transform = `translate3d(0, ${stageShiftY.toFixed(1)}px, 0)`;
       }
 
+      // 고양이 단독 레이어: 퇴장 시 아래로 살짝 내려가며 사라짐
+      if (recommendMoreCatImg && !prefersReducedMotion) {
+        const catOp = 1 - fadeAwayT;
+        recommendMoreCatImg.style.opacity = catOp.toFixed(3);
+        recommendMoreCatImg.style.visibility = catOp <= 0.005 ? 'hidden' : 'visible';
+      }
+
+      // 구체 단독 레이어: 고양이가 사라진 뒤 화면 정중앙(50vh)으로 이동 후, 5번 섹션 Canvas에 즉시 핸드오프
+      if (recommendOrbSolo && !prefersReducedMotion) {
+        if (s5p > 0.001) {
+          recommendOrbSolo.style.opacity = '0';
+          recommendOrbSolo.style.visibility = 'hidden';
+        } else {
+          const vh = window.innerHeight || 900;
+          // Sticky 하단 기준 현재 구체의 화면 Y는 (vh - 647 + 338 = vh - 309), 목표는 화면 정중앙 (vh * 0.5)
+          const deltaToCenterY = vh * 0.5 - (vh - 309);
+          const soloY = isolateT * deltaToCenterY;
+          const soloScale = 1 - isolateT * 0.42; // 484px -> 280px (파편 폭발 시작 구체와 1:1 일치)
+          recommendOrbSolo.style.opacity = '1';
+          recommendOrbSolo.style.visibility = 'visible';
+          recommendOrbSolo.style.transform = `translate3d(-50%, calc(-50% + ${soloY.toFixed(1)}px), 0) scale(${soloScale.toFixed(4)})`;
+        }
+      }
+
       if (recommendMorePill && !prefersReducedMotion) {
+        const pillOp = pillT * (1 - fadeAwayT);
         const pillShiftY = (1 - pillT) * 14;
         const pillScale = 0.94 + pillT * 0.06;
-        recommendMorePill.style.opacity = pillT.toFixed(3);
+        recommendMorePill.style.opacity = pillOp.toFixed(3);
+        recommendMorePill.style.visibility = pillOp <= 0.005 ? 'hidden' : 'visible';
         recommendMorePill.style.transform = `translate3d(-50%, calc(-50% + ${pillShiftY.toFixed(1)}px), 0) scale(${pillScale.toFixed(4)})`;
+      }
+
+      // 5번 섹션: 크리스탈 파편 폭발 → 별자리 배경 먼저 노출 → 검색창 & 관심도/최근검색 패널 순차 등장
+      if (useStickyFinale && searchInsightsSectionEl) {
+        drawOrbShatter(s5p);
+
+        if (insightsBgImgEl) {
+          const bgOp = easeInOutSineOrb(clamp01Orb((s5p - 0.18) / 0.34));
+          insightsBgImgEl.style.opacity = bgOp.toFixed(3);
+        }
+
+        if (insightsSearchFormEl) {
+          const formT = easeOutCubicOrb(clamp01Orb((s5p - 0.52) / 0.20));
+          insightsSearchFormEl.style.opacity = formT.toFixed(3);
+          insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
+        }
+
+        if (insightsPanelEls.length > 0) {
+          const panelStarts = [0.62, 0.70];
+          for (let i = 0; i < insightsPanelEls.length; i += 1) {
+            const pT = easeOutCubicOrb(clamp01Orb((s5p - (panelStarts[i] || 0.66)) / 0.20));
+            insightsPanelEls[i].style.opacity = pT.toFixed(3);
+            insightsPanelEls[i].style.transform = `translate3d(0, ${((1 - pT) * 36).toFixed(1)}px, 0)`;
+          }
+        }
       }
     }
 
@@ -1651,11 +1953,20 @@ document.addEventListener('DOMContentLoaded', () => {
     targetPliT = initTargets.pliT;
     currentPillT = initTargets.pillT;
     targetPillT = initTargets.pillT;
+    currentIsolateT = initTargets.isolateT;
+    targetIsolateT = initTargets.isolateT;
+    currentFadeAwayT = initTargets.fadeAwayT;
+    targetFadeAwayT = initTargets.fadeAwayT;
+    currentS5P = initTargets.s5p;
+    targetS5P = initTargets.s5p;
     applyCenterGlowState(
       initTargets.viewCenterInMain + currentRelY,
       currentOrbOpacity,
       currentPliT,
       currentPillT,
+      currentIsolateT,
+      currentFadeAwayT,
+      currentS5P,
       0
     );
 
@@ -1670,14 +1981,19 @@ document.addEventListener('DOMContentLoaded', () => {
         targetOrbOpacity = targets.opacity;
         targetPliT = targets.pliT;
         targetPillT = targets.pillT;
+        targetIsolateT = targets.isolateT;
+        targetFadeAwayT = targets.fadeAwayT;
+        targetS5P = targets.s5p;
 
         const smooth = 1 - Math.exp(-11.5 * dt);
         const diffRelY = targetRelY - currentRelY;
         const diffOp = targetOrbOpacity - currentOrbOpacity;
         const diffPli = targetPliT - currentPliT;
         const diffPill = targetPillT - currentPillT;
+        const diffIso = targetIsolateT - currentIsolateT;
+        const diffFade = targetFadeAwayT - currentFadeAwayT;
+        const diffS5 = targetS5P - currentS5P;
 
-        // 3번 섹션 고정 구간 및 보이지 않는 구간에서는 즉각 동기화해 스크롤 시 위로 밀려 올라가는 현상 제거
         if (window.scrollY <= stickyStartScrollY || currentOrbOpacity <= 0.002) {
           currentRelY = targetRelY;
         } else {
@@ -1686,19 +2002,36 @@ document.addEventListener('DOMContentLoaded', () => {
         currentOrbOpacity = Math.abs(diffOp) < 0.004 ? targetOrbOpacity : currentOrbOpacity + diffOp * smooth;
         currentPliT = Math.abs(diffPli) < 0.004 ? targetPliT : currentPliT + diffPli * smooth;
         currentPillT = Math.abs(diffPill) < 0.004 ? targetPillT : currentPillT + diffPill * smooth;
+        currentIsolateT = Math.abs(diffIso) < 0.003 ? targetIsolateT : currentIsolateT + diffIso * smooth;
+        currentFadeAwayT = Math.abs(diffFade) < 0.004 ? targetFadeAwayT : currentFadeAwayT + diffFade * smooth;
+        currentS5P = Math.abs(diffS5) < 0.0008 ? targetS5P : currentS5P + diffS5 * smooth;
 
         const liveOrbY = targets.viewCenterInMain + currentRelY;
-        applyCenterGlowState(liveOrbY, currentOrbOpacity, currentPliT, currentPillT, ts);
+        applyCenterGlowState(
+          liveOrbY,
+          currentOrbOpacity,
+          currentPliT,
+          currentPillT,
+          currentIsolateT,
+          currentFadeAwayT,
+          currentS5P,
+          ts
+        );
 
         const sec3Rect = recommendedSection.getBoundingClientRect();
-        const sec4Rect = recommendSectionEl.getBoundingClientRect();
+        const sec5Rect = searchInsightsSectionEl
+          ? searchInsightsSectionEl.getBoundingClientRect()
+          : recommendSectionEl.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const inRange = sec4Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
+        const inRange = sec5Rect.bottom >= -260 && sec3Rect.top <= vh + 200;
         const isSettling =
           Math.abs(diffRelY) >= 0.4 ||
           Math.abs(diffOp) >= 0.004 ||
           Math.abs(diffPli) >= 0.004 ||
-          Math.abs(diffPill) >= 0.004;
+          Math.abs(diffPill) >= 0.004 ||
+          Math.abs(diffIso) >= 0.003 ||
+          Math.abs(diffFade) >= 0.004 ||
+          Math.abs(diffS5) >= 0.0008;
 
         if (inRange || isSettling) {
           orbRafId = window.requestAnimationFrame(stepCenterGlow);
@@ -1722,11 +2055,17 @@ document.addEventListener('DOMContentLoaded', () => {
         currentOrbOpacity = t.opacity;
         currentPliT = t.pliT;
         currentPillT = t.pillT;
+        currentIsolateT = t.isolateT;
+        currentFadeAwayT = t.fadeAwayT;
+        currentS5P = t.s5p;
         applyCenterGlowState(
           t.viewCenterInMain + currentRelY,
           currentOrbOpacity,
           currentPliT,
           currentPillT,
+          currentIsolateT,
+          currentFadeAwayT,
+          currentS5P,
           performance.now()
         );
       }
