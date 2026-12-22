@@ -4713,17 +4713,32 @@ body.is_all_menu_open {
   }
 
   .product_type_tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     height: auto;
     padding: 14px;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     border-radius: 20px;
   }
 
   .finder_tab {
-    flex: 1 1 130px;
+    width: 100%;
+    min-width: 0;
     height: 48px;
     font-size: 16px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
+  .finder_tab:nth-child(1),
+  .finder_tab:nth-child(2) {
+    grid-column: span 3;
+  }
+
+  .finder_tab:nth-child(3),
+  .finder_tab:nth-child(4),
+  .finder_tab:nth-child(5) {
+    grid-column: span 2;
   }
 
   .product_filter_form {
@@ -5345,11 +5360,9 @@ body.is_all_menu_open {
   }
 
   .finder_tab {
-    flex: 1 1 calc(33.33% - 8px);
-    min-width: 90px;
     height: 42px;
-    font-size: 13.5px;
-    padding: 0 8px;
+    font-size: 13px;
+    padding: 0 6px;
   }
 
   .product_filter_form {
