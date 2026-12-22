@@ -1253,14 +1253,13 @@ document.addEventListener('DOMContentLoaded', () => {
         initiativeCardListEl.style.opacity = '';
       }
 
-      // 6) 2번 섹션 Sticky 고정 화면: 1열 → 2열 → 3열 제자리 순차 등장(2% ~ 54%) → 원형 텍스트 회전하며 넉넉하게 고정 유지(54% ~ 100%)
-      const cardRanges = [
-        [0.02, 0.16],
-        [0.19, 0.16],
-        [0.36, 0.16]
-      ];
+      // 6) 2번 섹션 Sticky 고정 화면:
+      //    1단계(2%~): 양옆 신한뱅크 글로벌 원형 텍스트 먼저 등장 & 회전 시작
+      //    2단계(18%~44%): 3개 카드 내용 전체가 한꺼번에 서서히 등장
+      //    3단계(44%~100%): 모두 표시된 상태로 넉넉하게 고정 유지
+      communityInkSection.classList.toggle('is_ornament_revealed', s2p >= 0.02);
 
-      if (s2p >= 0.54) {
+      if (s2p >= 0.44) {
         communityInkSection.classList.add('is_cards_revealed');
         initiativeCards.forEach((card) => {
           if (!card) return;
@@ -1269,11 +1268,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } else {
         communityInkSection.classList.remove('is_cards_revealed');
-        initiativeCards.forEach((card, idx) => {
+        const allCardsOpacity = easeInOutSine(clamp01((s2p - 0.18) / 0.26)).toFixed(3);
+        initiativeCards.forEach((card) => {
           if (!card) return;
-          const [startP, spanP] = cardRanges[idx];
-          const ct = easeInOutSine(clamp01((s2p - startP) / spanP));
-          card.style.opacity = ct.toFixed(3);
+          card.style.opacity = allCardsOpacity;
           card.style.transform = 'none';
         });
       }

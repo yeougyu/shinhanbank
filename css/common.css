@@ -1224,8 +1224,9 @@ body.is_intro_locked {
   position: sticky;
   top: 0;
   width: 100%;
-  min-height: max(1080px, 100vh);
-  min-height: max(1080px, 100dvh);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 620px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1289,12 +1290,12 @@ body.is_intro_locked {
 }
 
 .community_initiatives_section.is_ink_ready:not(.is_ink_done) .rotating_ornament,
-.community_initiatives_section.is_scrub_ready:not(.is_cards_revealed) .rotating_ornament {
+.community_initiatives_section.is_scrub_ready:not(.is_ornament_revealed) .rotating_ornament {
   opacity: 0;
   animation-play-state: paused;
 }
 
-.community_initiatives_section.is_scrub_ready.is_cards_revealed .rotating_ornament {
+.community_initiatives_section.is_scrub_ready.is_ornament_revealed .rotating_ornament {
   opacity: 0.72;
   animation-play-state: running;
 }
@@ -1318,7 +1319,7 @@ body.is_intro_locked {
   position: relative;
   z-index: 2;
   width: min(1600px, calc(100% - 48px));
-  padding: 60px 0;
+  padding: clamp(20px, 4vh, 60px) 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1326,9 +1327,9 @@ body.is_intro_locked {
 .initiative_card {
   display: flex;
   flex-direction: column;
-  gap: 46px;
-  min-height: 600px;
-  padding: 60px;
+  gap: clamp(22px, 3.6vh, 46px);
+  min-height: 0;
+  padding: clamp(24px, 3.6vw, 60px);
 }
 
 /* Scroll Scrubbing 기반 2번 섹션: 아래에서 올라오지 않고 제자리에서 하나씩 순차 등장 */
