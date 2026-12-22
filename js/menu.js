@@ -2782,27 +2782,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ========================================================================
      11. 신한은행 새소식 진입 모션 (제목 제자리 페이드 / 좌측 L→R / 우측 3개 R→L 순차)
+         하단(푸터) 도달 시 유지, 위로 올릴 때 부드럽게 퇴장 → 다시 내릴 때 재등장
      ======================================================================== */
   const newsSectionEl = document.getElementById('news_section');
   if (newsSectionEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     newsSectionEl.classList.add('is_news_anim_ready');
-    if ('IntersectionObserver' in window) {
-      const newsObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              newsSectionEl.classList.add('is_news_revealed');
-            } else if (entry.boundingClientRect.top > (window.innerHeight || 900) * 0.9) {
-              // 위로 다시 올라갔을 때 재진입 시 모션이 다시 재생되도록 초기화
-              newsSectionEl.classList.remove('is_news_revealed');
-            }
-          });
-        },
-        { threshold: 0.22 }
-      );
-      newsObserver.observe(newsSectionEl);
-    } else {
-      newsSectionEl.classList.add('is_news_revealed');
+    let lastNewsScrollY = window.scrollY;
+    let newsScrollRaf = 0;
+
+    function updateNewsReveal() {
+      newsScrollRaf = 0;
+      const vh = window.innerHeight || 900;
+      const rect = newsSectionEl.getBoundingClientRect();
+      const curY = window.scrollY;
+      const scrollingUp = curY < lastNewsScrollY;
+      lastNewsScrollY = curY;
+
+      if (scrollingUp) {
+        // 하단 푸터 부근(rect.top <= 0)에서는 유지하고, 위로 올려 섹션 상단이 화면 아래로 내려갈 때 부드럽게 퇴장
+        if (rect.top >= vh * 0.28) {
+          newsSectionEl.classList.remove('is_news_revealed');
+        }
+      } else {
+        // 아래로 스크롤해 진입하면 다시 스르륵 등장
+        if (rect.top <= vh * 0.68 && rect.bottom > 0) {
+          newsSectionEl.classList.add('is_news_revealed');
+        }
+      }
     }
+
+    function scheduleNewsReveal() {
+      if (!newsScrollRaf) {
+        newsScrollRaf = window.requestAnimationFrame(updateNewsReveal);
+      }
+    }
+
+    updateNewsReveal();
+    window.addEventListener('scroll', scheduleNewsReveal, { passive: true });
+    window.addEventListener('resize', scheduleNewsReveal, { passive: true });
   }
 });
