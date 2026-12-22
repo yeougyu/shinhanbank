@@ -1488,6 +1488,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const insightsBgImgEl = searchInsightsSectionEl
     ? searchInsightsSectionEl.querySelector('.insights_bg_img')
     : null;
+  const insightsStarlightEl = searchInsightsSectionEl
+    ? searchInsightsSectionEl.querySelector('.insights_starlight_layer')
+    : null;
   const insightsSearchFormEl = document.getElementById('quick_search_form');
   const insightsPanelEls = searchInsightsSectionEl
     ? Array.from(searchInsightsSectionEl.querySelectorAll('.insights_panel'))
@@ -1921,6 +1924,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (insightsBgImgEl) {
           const bgOp = easeInOutSineOrb(clamp01Orb((s5p - 0.50) / 0.20));
           insightsBgImgEl.style.opacity = bgOp.toFixed(3);
+          if (insightsStarlightEl) {
+            insightsStarlightEl.style.opacity = bgOp.toFixed(3);
+          }
         }
 
         if (insightsSearchFormEl) {

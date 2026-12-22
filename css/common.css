@@ -2101,7 +2101,8 @@ body.is_intro_locked .desktop_home main {
     background: rgb(246, 250, 253);
   }
 
-  .product_search_insights_section.is_shatter_ready .insights_bg_img {
+  .product_search_insights_section.is_shatter_ready .insights_bg_img,
+  .product_search_insights_section.is_shatter_ready .insights_starlight_layer {
     opacity: 0;
     will-change: opacity;
   }
@@ -2121,6 +2122,143 @@ body.is_intro_locked .desktop_home main {
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+}
+
+/* 별자리 배경 위 반짝이는 별빛 레이어 (순수 CSS GPU 합성, CPU 부하 0) */
+.insights_starlight_layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.constellation_star {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+}
+
+/* 별자리 핵심 4각 별 반짝임 */
+.constellation_star.is_major {
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(196, 188, 255, 0.62) 26%,
+    rgba(165, 208, 255, 0.24) 52%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  border-radius: 50%;
+  animation: constellationMajorTwinkle var(--dur, 2.8s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+.constellation_star.is_major::before,
+.constellation_star.is_major::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.constellation_star.is_major::before {
+  width: 46px;
+  height: 2.5px;
+}
+
+.constellation_star.is_major::after {
+  width: 2.5px;
+  height: 46px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* 별자리 노드 은은한 점멸 빛 */
+.constellation_star.is_dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(186, 198, 255, 0.52) 40%,
+    rgba(165, 208, 255, 0) 75%
+  );
+  animation: constellationDotTwinkle var(--dur, 3.2s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+/* 별자리 주변 작은 십자 별빛 */
+.constellation_star.is_spark {
+  width: 18px;
+  height: 18px;
+  animation: constellationSparkTwinkle var(--dur, 3s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+.constellation_star.is_spark::before,
+.constellation_star.is_spark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(164, 178, 255, 0.92);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.constellation_star.is_spark::before {
+  width: 14px;
+  height: 1.8px;
+}
+
+.constellation_star.is_spark::after {
+  width: 1.8px;
+  height: 14px;
+}
+
+@keyframes constellationMajorTwinkle {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(-50%, -50%, 0) scale(0.76);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.22);
+  }
+}
+
+@keyframes constellationDotTwinkle {
+  0% {
+    opacity: 0.22;
+    transform: translate3d(-50%, -50%, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(1.28);
+  }
+}
+
+@keyframes constellationSparkTwinkle {
+  0% {
+    opacity: 0.12;
+    transform: translate3d(-50%, -50%, 0) scale(0.55) rotate(0deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate3d(-50%, -50%, 0) scale(1.15) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation_star {
+    animation: none !important;
+    opacity: 0.55;
+  }
 }
 
 .quick_search_form {
