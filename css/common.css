@@ -5393,6 +5393,20 @@ body.is_all_menu_open {
     font-size: 13px;
   }
 
+  .finder_segment_group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .finder_segment_btn {
+    flex: 1 0 auto;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+
   .region_input {
     width: 100%;
   }
