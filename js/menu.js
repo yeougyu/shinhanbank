@@ -2099,9 +2099,10 @@ document.addEventListener('DOMContentLoaded', () => {
         recommendMoreCatImg.style.visibility = catOp <= 0.005 ? 'hidden' : 'visible';
       }
 
-      // 구체 단독 레이어: 고양이가 사라진 뒤 화면 정중앙(50vh)으로 이동 후, 5번 섹션 Canvas에 즉시 핸드오프
+      // 구체 단독 레이어: 고양이가 사라진 뒤 화면 정중앙(50vh)으로 이동 후, 5번 섹션이 상단에 완전히 고정된 순간(scrollY >= s5StickyStartY)에만 Canvas에 핸드오프
+      const isSec5Pinned = useStickyFinale && window.scrollY >= s5StickyStartY - 1;
       if (recommendOrbSolo && !prefersReducedMotion) {
-        if (s5p > 0.001) {
+        if (isSec5Pinned && s5p > 0.0005) {
           recommendOrbSolo.style.opacity = '0';
           recommendOrbSolo.style.visibility = 'hidden';
         } else {
@@ -2127,11 +2128,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 5번 섹션: 1단계 파편 완전 소멸(0~50%) → 2단계 별자리 배경 단독 등장(50~70%) → 3단계 검색창 & 패널 순차 등장(72~96%)
       if (useStickyFinale && searchInsightsSectionEl) {
-        searchInsightsSectionEl.classList.toggle('is_shatter_active', s5p > 0.0005);
-        drawOrbShatter(s5p);
+        const effectiveS5P = isSec5Pinned ? s5p : 0;
+        searchInsightsSectionEl.classList.toggle('is_shatter_active', isSec5Pinned && effectiveS5P > 0.0005);
+        drawOrbShatter(effectiveS5P);
 
         if (insightsBgImgEl) {
-          const bgOp = easeInOutSineOrb(clamp01Orb((s5p - 0.50) / 0.20));
+          const bgOp = easeInOutSineOrb(clamp01Orb((effectiveS5P - 0.50) / 0.20));
           insightsBgImgEl.style.opacity = bgOp.toFixed(3);
           if (insightsStarlightEl) {
             insightsStarlightEl.style.opacity = bgOp.toFixed(3);
@@ -2139,13 +2141,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (insightsSearchFormEl) {
-          const formT = easeOutCubicOrb(clamp01Orb((s5p - 0.72) / 0.12));
+          const formT = easeOutCubicOrb(clamp01Orb((effectiveS5P - 0.72) / 0.12));
           insightsSearchFormEl.style.opacity = formT.toFixed(3);
           insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
         }
 
         if (insightsPanelEls.length > 0) {
-          const pT = easeOutCubicOrb(clamp01Orb((s5p - 0.80) / 0.14));
+          const pT = easeOutCubicOrb(clamp01Orb((effectiveS5P - 0.80) / 0.14));
           const panelShift = ((1 - pT) * 36).toFixed(1);
           const panelOp = pT.toFixed(3);
           for (let i = 0; i < insightsPanelEls.length; i += 1) {

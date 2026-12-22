@@ -1770,7 +1770,14 @@ body.is_intro_locked .desktop_home main {
   width: 100%;
   min-height: 6200px;
   padding: 40px 24px 0;
-  background: linear-gradient(180deg, rgb(232, 244, 248) 0%, rgb(247, 251, 253) 34.297%, rgb(232, 244, 248) 58.927%, rgb(246, 250, 253) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(232, 244, 248) 0%,
+    rgb(247, 251, 253) 34%,
+    rgb(232, 244, 248) 54%,
+    rgb(246, 250, 253) 70%,
+    rgb(246, 250, 253) 100%
+  );
 }
 
 @media (min-width: 1181px) {
