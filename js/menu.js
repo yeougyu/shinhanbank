@@ -2440,17 +2440,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
-     9. 자주 찾는 서비스: 토스 '토스가 바꾼 일상' 스타일 스티키 대각선 스테거 모션
-     1단계(0~28%): 제목 디블러 등장 + 메인 4개 카드 좌→우 우상향(↗) 순차 슬라이드인
-     2단계(28~58%): 4개 카드가 우하향(↘) 대각선 리듬으로 부드럽게 반전 정렬
-     3단계(48~76%): 주변 3개 서비스(증명서·공과금·등록금) & 외곽 여백 카드 확장 등장
-     4단계(76~100%): 전체 7개 서비스가 클릭 가능한 상태로 넉넉히 머무름
+     9. 자주 찾는 서비스 / 진위 확인 서비스: 토스 스타일 대각선 스테거 모션
+     좌측 3열(2·3·2 = 7개) + 우측 2열(3·2 = 5개)이 스크롤에 맞춰 우상향→우하향 리듬으로 순차 안착
      ======================================================================== */
   const servicesSectionEl = document.getElementById('frequently_used_services_section');
   if (servicesSectionEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const servicesHeaderEl = servicesSectionEl.querySelector('.services_header_wrap');
-    const heroServiceCards = Array.from(servicesSectionEl.querySelectorAll('.service_hero_card'));
-    const surroundServiceCards = Array.from(servicesSectionEl.querySelectorAll('[data-surround="true"]'));
+    const servicesHeaders = Array.from(servicesSectionEl.querySelectorAll('.services_header_wrap'));
+    const servicesDivider = servicesSectionEl.querySelector('.services_group_divider');
+    const servicesCols = Array.from(servicesSectionEl.querySelectorAll('.services_col'));
 
     const clampS = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeOutS = (t) => 1 - Math.pow(1 - t, 3);
@@ -2476,68 +2473,60 @@ document.addEventListener('DOMContentLoaded', () => {
     function computeServicesProgress() {
       if (!srvActiveDesktop) return 1;
       const vh = window.innerHeight || 900;
-      // 섹션이 화면 하단에서 올라오기 시작할 때부터 서서히 진입 시작
       const lead = vh * 0.35;
       return clampS((window.scrollY - (srvStartY - lead)) / (srvRunway + lead));
     }
 
     function renderServicesMotion(p) {
       if (!srvActiveDesktop) {
-        if (servicesHeaderEl) {
-          servicesHeaderEl.style.opacity = '';
-          servicesHeaderEl.style.filter = '';
-          servicesHeaderEl.style.transform = '';
-        }
-        heroServiceCards.forEach((c) => {
-          c.style.opacity = '';
-          c.style.transform = '';
+        servicesHeaders.forEach((h) => {
+          h.style.opacity = '';
+          h.style.filter = '';
+          h.style.transform = '';
         });
-        surroundServiceCards.forEach((c) => {
-          c.style.opacity = '';
-          c.style.transform = '';
-          c.style.pointerEvents = '';
+        if (servicesDivider) servicesDivider.style.opacity = '';
+        servicesCols.forEach((col) => {
+          const cards = col.querySelectorAll('.service_card');
+          cards.forEach((c) => {
+            c.style.opacity = '';
+            c.style.transform = '';
+            c.style.pointerEvents = '';
+          });
         });
         return;
       }
 
-      // 1) 상단 타이틀: 0~18% 선명하게 등장
-      if (servicesHeaderEl) {
-        const hT = easeOutS(clampS(p / 0.18));
-        const blurPx = ((1 - hT) * 10).toFixed(1);
-        servicesHeaderEl.style.opacity = hT.toFixed(3);
-        servicesHeaderEl.style.filter = hT >= 0.99 ? 'none' : `blur(${blurPx}px)`;
-        servicesHeaderEl.style.transform = `translate3d(0, ${((1 - hT) * 24).toFixed(1)}px, 0)`;
-      }
-
-      // 2) 메인 4개 카드:
-      //    - 진입(4~30%): 좌→우 순차 슬라이드인 + 우상향(↗) 대각선 오프셋(열의 우하향 오프셋을 상쇄)
-      //    - 반전(28~58%): 오프셋이 0으로 풀리며 열 고유의 우하향(↘) 토스 리듬으로 부드럽게 안착
-      const invertT = easeInOutS(clampS((p - 0.28) / 0.30));
-      const counterOffsets = [96, 32, -32, -96];
-      heroServiceCards.forEach((card, idx) => {
-        const enterStart = 0.04 + idx * 0.045;
-        const enterT = easeOutS(clampS((p - enterStart) / 0.18));
-        const slideY = (1 - enterT) * 110;
-        const diagY = counterOffsets[idx] * (1 - invertT);
-        const scale = 0.94 + enterT * 0.06;
-        card.style.opacity = enterT.toFixed(3);
-        card.style.transform = `translate3d(0, ${(slideY + diagY).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      // 1) 좌·우 타이틀 디블러 등장 (0~20%)
+      const hT = easeOutS(clampS(p / 0.2));
+      const blurPx = ((1 - hT) * 10).toFixed(1);
+      servicesHeaders.forEach((h) => {
+        h.style.opacity = hT.toFixed(3);
+        h.style.filter = hT >= 0.99 ? 'none' : `blur(${blurPx}px)`;
+        h.style.transform = `translate3d(0, ${((1 - hT) * 20).toFixed(1)}px, 0)`;
       });
-
-      // 3) 주변 3개 서비스 카드 & 외곽 보조 카드: 48~76% 구간에 부드럽게 확장 등장
-      const surroundT = easeOutS(clampS((p - 0.48) / 0.26));
-      const surScale = (0.86 + surroundT * 0.14).toFixed(4);
-      const surY = ((1 - surroundT) * 28).toFixed(1);
-      const surOp = surroundT.toFixed(3);
-      const surInteractive = surroundT > 0.2 ? 'auto' : 'none';
-      for (let i = 0; i < surroundServiceCards.length; i += 1) {
-        const el = surroundServiceCards[i];
-        el.style.opacity = surOp;
-        el.style.transform = `translate3d(0, ${surY}px, 0) scale(${surScale})`;
-        if (el.classList.contains('service_surround_card')) {
-          el.style.pointerEvents = surInteractive;
-        }
+      if (servicesDivider) {
+        servicesDivider.style.opacity = easeOutS(clampS((p - 0.15) / 0.35)).toFixed(3);
       }
+
+      // 2) 5개 열(좌 2·3·2 / 우 3·2) 순차 등장 + 우상향(↗)에서 우하향(↘) 대각선 리듬 반전
+      const invertT = easeInOutS(clampS((p - 0.26) / 0.32));
+      const colCounterOffsets = [64, 28, -8, 42, -24];
+
+      servicesCols.forEach((col, colIdx) => {
+        const cards = col.querySelectorAll('.service_card');
+        const colBaseStart = 0.05 + colIdx * 0.06;
+        const diagY = (colCounterOffsets[colIdx] || 0) * (1 - invertT);
+
+        cards.forEach((card, rowIdx) => {
+          const start = colBaseStart + rowIdx * 0.045;
+          const t = easeOutS(clampS((p - start) / 0.2));
+          const slideY = (1 - t) * 90;
+          const scale = 0.92 + t * 0.08;
+          card.style.opacity = t.toFixed(3);
+          card.style.transform = `translate3d(0, ${(slideY + diagY).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+          card.style.pointerEvents = t > 0.25 ? 'auto' : 'none';
+        });
+      });
     }
 
     function stepServicesMotion(ts) {
