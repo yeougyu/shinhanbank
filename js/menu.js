@@ -274,6 +274,54 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ========================================================================
+     헤더 언어 선택 드롭다운 (KOR · ENG · JPN · CHN)
+     ======================================================================== */
+  const langWrap = document.getElementById('language_dropdown_wrap');
+  const langBtn = document.getElementById('language_switcher_btn');
+  const langLabel = document.getElementById('language_current_label');
+  const langOptions = langWrap ? Array.from(langWrap.querySelectorAll('.language_option')) : [];
+
+  function setLangDropdownOpen(isOpen) {
+    if (!langWrap || !langBtn) return;
+    langWrap.classList.toggle('is_open', isOpen);
+    langBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  if (langWrap && langBtn) {
+    langBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const willOpen = !langWrap.classList.contains('is_open');
+      setLangDropdownOpen(willOpen);
+    });
+
+    langOptions.forEach((opt) => {
+      opt.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const selected = opt.dataset.lang || 'KOR';
+        if (langLabel) langLabel.textContent = selected;
+        langOptions.forEach((btn) => {
+          const isMatch = btn === opt;
+          btn.classList.toggle('is_selected', isMatch);
+          btn.setAttribute('aria-selected', String(isMatch));
+        });
+        setLangDropdownOpen(false);
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!langWrap.contains(event.target)) {
+        setLangDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        setLangDropdownOpen(false);
+      }
+    });
+  }
+
+  /* ========================================================================
      최근 검색량이 많아진 상품: 5개 카테고리(각 5종) + 전체(카테고리별 대표 1종씩 5종)
      1개씩 위로 반복 롤링 + 호버 시 일시정지 & 내부 스크롤 지원
      ======================================================================== */

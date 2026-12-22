@@ -91,10 +91,27 @@
             <img src="./assets/images/icon-login.svg" alt="" width="24" height="24">
             <span>로그인</span>
           </button>
-          <button type="button" class="utility_btn language_switcher">
-            <img src="./assets/images/icon-global.svg" alt="" width="24" height="24">
-            <span>EN</span>
-          </button>
+          <div class="language_dropdown_wrap" id="language_dropdown_wrap">
+            <button
+              type="button"
+              class="utility_btn language_switcher"
+              id="language_switcher_btn"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="언어 선택"
+            >
+              <span class="language_current_label" id="language_current_label">KOR</span>
+              <svg class="language_caret" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                <path d="M1 1L5 5L9 1H1Z" fill="currentColor" />
+              </svg>
+            </button>
+            <ul class="language_dropdown_menu" id="language_dropdown_menu" role="listbox" aria-label="언어 목록">
+              <li><button type="button" class="language_option is_selected" role="option" aria-selected="true" data-lang="KOR">KOR</button></li>
+              <li><button type="button" class="language_option" role="option" aria-selected="false" data-lang="ENG">ENG</button></li>
+              <li><button type="button" class="language_option" role="option" aria-selected="false" data-lang="JPN">JPN</button></li>
+              <li><button type="button" class="language_option" role="option" aria-selected="false" data-lang="CHN">CHN</button></li>
+            </ul>
+          </div>
           <div class="search_and_menu">
             <button type="button" class="icon_btn search_trigger" aria-label="검색">
               <img src="./assets/images/icon-search.svg" alt="" width="30" height="30">
