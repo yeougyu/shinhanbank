@@ -403,25 +403,21 @@ document.addEventListener('DOMContentLoaded', () => {
     trendingTimerId = window.setTimeout(() => {
       if (!trendingListEl || trendingPaused) return;
       const offsets = getTrendingItemOffsets();
-      const loopHeight = offsets[trendingLoopCount] || trendingLoopCount * TRENDING_ITEM_STEP;
-      if (trendingListEl.scrollTop >= loopHeight - 2) {
-        trendingListEl.scrollTop -= loopHeight;
-      }
+      // 5개 항목 중 3개가 노출되므로 유효 시작 인덱스는 0(1~3), 1(2~4), 2(3~5)
+      const maxStartIdx = Math.max(0, trendingLoopCount - 3);
 
-      // 현재 위치에서 가장 가까운 다음 카드의 실제 offsetTop으로 정확히 정렬 (상단 테두리 1px 보존)
       let currentIdx = 0;
-      for (let i = 0; i < trendingLoopCount; i += 1) {
+      for (let i = 0; i <= maxStartIdx; i += 1) {
         if (trendingListEl.scrollTop + 8 >= (offsets[i] || i * TRENDING_ITEM_STEP)) {
           currentIdx = i;
         }
       }
-      const nextIdx = currentIdx + 1;
-      const nextTop = offsets[nextIdx] !== undefined ? offsets[nextIdx] : nextIdx * TRENDING_ITEM_STEP;
 
-      animateTrendingScrollTo(nextTop, 620, () => {
-        if (trendingListEl && trendingListEl.scrollTop >= loopHeight - 2) {
-          trendingListEl.scrollTop -= loopHeight;
-        }
+      const nextIdx = currentIdx >= maxStartIdx ? 0 : currentIdx + 1;
+      const nextTop = offsets[nextIdx] !== undefined ? offsets[nextIdx] : nextIdx * TRENDING_ITEM_STEP;
+      const duration = nextIdx === 0 ? 720 : 620;
+
+      animateTrendingScrollTo(nextTop, duration, () => {
         scheduleNextTrendingStep();
       });
     }, 2200);
@@ -432,11 +428,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const items = TRENDING_PRODUCTS[categoryKey] || TRENDING_PRODUCTS.all;
     trendingLoopCount = items.length;
 
-    // 5개 원본 + 자연스러운 1개씩 무한 반복용 상단 3개 복제
-    const clones = items.slice(0, 3);
-    trendingListEl.innerHTML =
-      items.map((item) => buildTrendingItemMarkup(item, false)).join('') +
-      clones.map((item) => buildTrendingItemMarkup(item, true)).join('');
+    // 복제 항목 없이 실제 5개 상품만 렌더링 (수동 스크롤 시 중복 노출 방지)
+    trendingListEl.innerHTML = items.map((item) => buildTrendingItemMarkup(item, false)).join('');
 
     stopTrendingStepAnim();
     trendingListEl.scrollTop = 0;
@@ -465,20 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
       trendingPaused = false;
       scheduleNextTrendingStep();
     });
-
-    // 호버 중 수동 스크롤 시에도 무한 루프 경계에서 자연스럽게 순환
-    trendingListEl.addEventListener(
-      'scroll',
-      () => {
-        if (!trendingPaused) return;
-        const offsets = getTrendingItemOffsets();
-        const loopHeight = offsets[trendingLoopCount] || trendingLoopCount * TRENDING_ITEM_STEP;
-        if (trendingListEl.scrollTop >= loopHeight) {
-          trendingListEl.scrollTop -= loopHeight;
-        }
-      },
-      { passive: true }
-    );
 
     renderTrendingCategory('all');
   }
