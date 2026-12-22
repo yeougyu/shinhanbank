@@ -1936,11 +1936,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (insightsPanelEls.length > 0) {
-          const panelStarts = [0.78, 0.84];
+          const pT = easeOutCubicOrb(clamp01Orb((s5p - 0.80) / 0.14));
+          const panelShift = ((1 - pT) * 36).toFixed(1);
+          const panelOp = pT.toFixed(3);
           for (let i = 0; i < insightsPanelEls.length; i += 1) {
-            const pT = easeOutCubicOrb(clamp01Orb((s5p - (panelStarts[i] || 0.80)) / 0.12));
-            insightsPanelEls[i].style.opacity = pT.toFixed(3);
-            insightsPanelEls[i].style.transform = `translate3d(0, ${((1 - pT) * 36).toFixed(1)}px, 0)`;
+            insightsPanelEls[i].style.opacity = panelOp;
+            insightsPanelEls[i].style.transform = `translate3d(0, ${panelShift}px, 0)`;
           }
         }
       }
