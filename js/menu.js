@@ -2211,7 +2211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (useStickyFinale && productListContainerEl) {
-        const containerH = productListContainerEl.offsetHeight || 3067;
+        const containerH = productListContainerEl.offsetHeight || 6667;
         const sec4PadTop = parseFloat(window.getComputedStyle(recommendSectionEl).paddingTop) || 40;
         const stickyTopVal = vh - containerH;
         productListContainerEl.style.setProperty('--recommend-sticky-top', `${stickyTopVal}px`);
@@ -2319,7 +2319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (recommendRowsForOrb.length > 0 && !prefersReducedMotion) {
         const revealRefY = useStickyFinale && window.scrollY > stickyStartScrollY
-          ? sec4TopInMain + 3000
+          ? sec4TopInMain + (productListContainerEl ? productListContainerEl.offsetHeight : 7000)
           : y;
         for (let i = 0; i < recommendRowsForOrb.length; i += 1) {
           recommendRowsForOrb[i].classList.toggle('is_row_revealed', revealRefY >= rowTriggerYs[i]);

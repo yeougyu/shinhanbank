@@ -2130,7 +2130,7 @@ body.is_intro_locked .desktop_home main {
    ========================================================================== */
 .recommend_section {
   width: 100%;
-  min-height: 6200px;
+  min-height: 7000px;
   padding: 40px 24px 0;
   background: linear-gradient(
     180deg,
@@ -2144,7 +2144,7 @@ body.is_intro_locked .desktop_home main {
 
 @media (min-width: 1181px) {
   .recommend_section {
-    min-height: calc(6200px + 100vh);
+    min-height: calc(9800px + 100vh);
     padding-bottom: 0;
   }
 }
@@ -2152,7 +2152,7 @@ body.is_intro_locked .desktop_home main {
 .product_list_container {
   position: sticky;
   z-index: 2;
-  top: var(--recommend-sticky-top, calc(100vh - 2960px));
+  top: var(--recommend-sticky-top, calc(100vh - 6667px));
   width: min(1600px, 100%);
   margin: 0 auto;
   display: flex;
@@ -2167,7 +2167,7 @@ body.is_intro_locked .desktop_home main {
 }
 
 .product_row {
-  height: 400px;
+  height: 1000px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 600px minmax(0, 1fr);
   align-items: center;
