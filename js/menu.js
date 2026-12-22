@@ -608,8 +608,8 @@ document.addEventListener('DOMContentLoaded', () => {
     정기예금: [
       { label: '저축금액', type: 'amount', name: 'savings_amount', placeholder: 'ex) 100,000', unit: '원' },
       { label: '저축 예정기간', type: 'period', options: ['1개월', '3개월', '6개월', '12개월', '24개월', '36개월'] },
-      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], defaultAll: true, divider: true },
-      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], defaultAll: true, divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], divider: true },
+      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], divider: true },
       { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
       { label: '가입대상', help: true, type: 'checkbox', name: 'eligibility_opt', options: ['제한없음', '정책·우대지원', '특정대상'], divider: true },
       { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'], divider: true },
@@ -619,9 +619,9 @@ document.addEventListener('DOMContentLoaded', () => {
       { label: '저축금액', type: 'amount', name: 'savings_amount', placeholder: 'ex) 100,000', unit: '원', calcTarget: 'total_savings' },
       { label: '저축 예정기간', type: 'period', options: ['1개월', '3개월', '6개월', '12개월', '24개월', '36개월'], calcTarget: 'total_savings' },
       { label: '총 저축 금액', type: 'amount', name: 'total_savings', placeholder: 'ex) 3,600,000', unit: '원', readonly: true },
-      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], defaultAll: true, divider: true },
-      { label: '적립방식', help: true, type: 'checkbox', name: 'installment_type', options: ['전체', '정액적립식', '자유적립식'], defaultAll: true, divider: true },
-      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], defaultAll: true, divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합'], divider: true },
+      { label: '적립방식', help: true, type: 'checkbox', name: 'installment_type', options: ['전체', '정액적립식', '자유적립식'], divider: true },
+      { label: '이자계산방식', help: true, type: 'checkbox', name: 'interest_type', options: ['전체', '단리', '복리'], divider: true },
       { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
       { label: '가입대상', help: true, type: 'checkbox', name: 'eligibility_opt', options: ['제한없음', '정책·우대지원', '특정대상'], divider: true },
       { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'], divider: true },
@@ -633,9 +633,9 @@ document.addEventListener('DOMContentLoaded', () => {
       { label: '대출기간', type: 'amount', name: 'loan_term', placeholder: '10', unit: '년' },
       { label: 'LTV', help: true, type: 'amount', name: 'ltv_ratio', placeholder: '33.3', unit: '%', readonly: true },
       { label: '주택종류', type: 'segment', name: 'housing_type', options: ['아파트', '아파트 외'], controlsRegion: true },
-      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], defaultAll: true, divider: true },
-      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], defaultAll: true, divider: true },
-      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], defaultAll: true, divider: true },
+      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], divider: true },
+      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], divider: true },
       { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true, regionToggleBy: 'housing_type' },
       { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
     ],
@@ -644,15 +644,15 @@ document.addEventListener('DOMContentLoaded', () => {
       { label: '대출금액', type: 'amount', name: 'loan_amount', placeholder: 'ex) 100,000,000', unit: '원', calcRatio: 'jeonse_ratio' },
       { label: '대출기간', type: 'amount', name: 'loan_term', placeholder: '10', unit: '년' },
       { label: '전세금대비<br>대출비율', multiline: true, type: 'amount', name: 'jeonse_ratio', placeholder: '33.3', unit: '%', readonly: true },
-      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], defaultAll: true, divider: true },
-      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], defaultAll: true, divider: true },
-      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], defaultAll: true, divider: true },
+      { label: '금리방식', help: true, type: 'checkbox', name: 'rate_type', options: ['전체', '변동금리', '고정금리'], divider: true },
+      { label: '상환방식', help: true, type: 'checkbox', name: 'repay_type', options: ['전체', '원리금균등분할상환', '원금균등분할상환', '만기일시상환'], divider: true },
+      { label: '금융권역', type: 'checkbox', name: 'institution', options: ['전체', '은행', '저축은행', '신협조합', '보험'], divider: true },
       { label: '지역 입력', type: 'region', name: 'region', placeholder: 'ex)서울', divider: true },
       { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
     ],
     개인신용대출: [
       { label: '금융권역', type: 'segment', name: 'credit_institution', options: ['은행', '비은행(은행계 카드포함)'] },
-      { label: '대출종류', type: 'checkbox', name: 'credit_loan_type', options: ['전체', '일반신용대출', '마이너스한도대출'], defaultAll: true, divider: true },
+      { label: '대출종류', type: 'checkbox', name: 'credit_loan_type', options: ['전체', '일반신용대출', '마이너스한도대출'], divider: true },
       { label: '가입방법', type: 'checkbox', name: 'apply_method', options: ['전체', '영업점', '인터넷', '스마트폰', '모집인', '전화(텔레뱅킹)', '기타'] }
     ]
   };

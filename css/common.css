@@ -2653,15 +2653,6 @@ body.is_intro_locked {
   padding: 0 28px;
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-
-.quick_field_icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 4px;
-  background: #d9d9d9;
-  flex-shrink: 0;
 }
 
 .quick_field_copy {
