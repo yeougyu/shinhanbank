@@ -4482,8 +4482,13 @@ body.is_all_menu_open {
 }
 
 /* ==========================================================================
-   반응형 보완 (노트북 / 태블릿 / 모바일)
+   반응형 보완 (노트북 <= 1440px / 태블릿 <= 1180px / 스마트폰 <= 768px)
+   ※ 데스크톱(> 1180px) 레이아웃·모션은 일절 변경하지 않음
    ========================================================================== */
+.filter_row_mobile_label {
+  display: none;
+}
+
 @media (max-width: 1440px) {
   .primary_nav {
     gap: 32px;
@@ -4494,7 +4499,8 @@ body.is_all_menu_open {
   }
 
   .hero_copy_wrap {
-    left: 100px;
+    left: 0;
+    padding: clamp(160px, 28vh, 300px) 24px 0 84px;
   }
 
   .news_content {
@@ -4510,33 +4516,47 @@ body.is_all_menu_open {
   .news_thumb_wrap {
     width: 300px;
   }
-
-  .services_bento_grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1180px) {
+  /* 히어로 (태블릿 정렬) */
+  .hero_copy_wrap {
+    left: 0;
+    top: 0;
+    padding: clamp(120px, 22vh, 220px) 32px 0 48px;
+  }
+
+  .hero_title_line1 {
+    font-size: 52px;
+  }
+
+  .hero_title_line2 {
+    font-size: 62px;
+  }
+
+  /* 인트로 */
+  .intro_subtitle {
+    font-size: clamp(32px, 5vw, 54px);
+  }
+
+  /* 헤더 */
   .primary_nav {
     display: none;
   }
 
-  .primary_nav.is_open {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    top: 100px;
-    left: 0;
-    width: 100%;
-    height: auto;
-    padding: 24px;
-    gap: 20px;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  /* 2번 섹션 (3단 배너 · 태블릿/모바일 항상 선명 노출) */
+  .community_initiatives_section.is_scrub_ready .initiative_card_step {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .community_initiatives_section.is_scrub_ready .rotating_ornament {
+    opacity: 0.45 !important;
   }
 
   .initiative_card_list {
     grid-template-columns: 1fr;
+    padding: 36px 0;
   }
 
   .initiative_card_bordered {
@@ -4544,18 +4564,7 @@ body.is_all_menu_open {
     border-top: 1px solid #666666;
   }
 
-  .news_content {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .featured_news_card,
-  .featured_image_wrap,
-  .featured_article_copy,
-  .news_list {
-    width: 100%;
-  }
-
+  /* 3·4번 섹션 (추천 상품 & 캐릭터 리스트 · 고양이 구체) */
   .product_row {
     height: auto;
     padding: 40px 0;
@@ -4567,11 +4576,64 @@ body.is_all_menu_open {
 
   .recommend_section {
     min-height: auto;
+    padding-bottom: 48px;
   }
 
   .product_list_container {
     position: relative;
     top: auto;
+  }
+
+  .recommend_section.is_rows_ready .product_row .product_copy,
+  .recommend_section.is_rows_ready .product_row .product_character,
+  .recommend_section.is_rows_ready .recommend_more_stage,
+  .recommend_section.is_rows_ready .recommend_more_pill {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none;
+  }
+
+  .recommend_section.is_rows_ready .recommend_more_btn {
+    pointer-events: auto;
+  }
+
+  .recommend_more_btn {
+    height: 480px;
+    clip-path: none;
+    overflow: hidden;
+  }
+
+  .recommend_more_stage {
+    height: 647px;
+    transform: scale(0.74) !important;
+    transform-origin: center top;
+  }
+
+  .recommend_section.is_rows_ready .recommend_more_pill {
+    transform: translate3d(-50%, -50%, 0) !important;
+  }
+
+  /* 5번 섹션 (상세 검색 · 3D 행성 그래프 · 최근 검색 상품) */
+  .product_search_insights_section {
+    min-height: auto;
+    margin-top: 0;
+  }
+
+  .insights_sticky_stage {
+    position: relative;
+    top: auto;
+    min-height: auto;
+    padding: 64px 24px 72px;
+  }
+
+  .product_search_insights_section .insights_bg_img,
+  .product_search_insights_section .insights_starlight_layer,
+  .product_search_insights_section .quick_search_form,
+  .product_search_insights_section .insights_panel {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
   }
 
   .quick_search_form {
@@ -4583,95 +4645,686 @@ body.is_all_menu_open {
   .quick_field,
   .quick_search_button {
     width: 100%;
-    height: 72px;
+    height: 70px;
   }
 
   .insights_panels_wrap {
     flex-direction: column;
     align-items: center;
+    margin-top: 44px;
+    gap: 48px;
   }
 
   .insights_panel {
     width: min(540px, 100%);
   }
 
+  /* 6번 섹션 (체크형 상품 조회 · 태블릿은 좌측 라벨 유지) */
+  .product_finder_section {
+    min-height: auto;
+    margin-top: 0 !important;
+    background: #f3f9fc !important;
+  }
+
+  .product_finder_sticky_stage {
+    position: relative !important;
+    min-height: auto !important;
+    padding: 72px 24px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .product_finder_content {
+    min-height: auto;
+    padding: 36px 24px;
+    transform: none !important;
+  }
+
   .product_type_tabs {
     height: auto;
-    padding: 16px;
+    padding: 14px;
     flex-wrap: wrap;
+    gap: 10px;
     border-radius: 20px;
+  }
+
+  .finder_tab {
+    flex: 1 1 130px;
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .product_filter_form {
+    width: 100%;
+    gap: 16px;
+  }
+
+  .filter_labels {
+    width: 152px;
+    flex-shrink: 0;
+  }
+
+  .filter_options_box {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    padding: 6px 24px 20px;
+  }
+
+  /* 7번 섹션 (자주 찾는 · 진위 확인 서비스 · 태블릿 3열) */
+  .services_toss_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(760px, 100%);
+  }
+
+  /* 8번 섹션 (신한은행 새소식) */
+  .news_section {
+    min-height: auto;
+    padding: 72px 24px 96px;
+  }
+
+  .news_content {
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .featured_news_card,
+  .featured_image_wrap,
+  .featured_article_copy,
+  .news_list {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* 푸터 */
+  .footer_policy_links {
+    gap: 12px 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 히어로 (태블릿 정렬) */
+  .hero_copy_wrap {
+    left: 0;
+    top: 0;
+    padding: clamp(120px, 22vh, 220px) 32px 0 48px;
+  }
+
+  .hero_title_line1 {
+    font-size: 52px;
+  }
+
+  .hero_title_line2 {
+    font-size: 62px;
+  }
+
+  /* 인트로 */
+  .intro_logo_stage {
+    width: min(300px, 86%);
+    margin-bottom: 24px;
+  }
+
+  .intro_subtitle {
+    font-size: clamp(24px, 6.8vw, 34px);
+    padding: 0 12px;
+  }
+
+  .intro_ready_wrap {
+    gap: 28px;
+  }
+
+  .intro_enter_btn {
+    font-size: 15px;
+    gap: 10px;
+    padding: 10px 16px;
+  }
+
+  .intro_btn_line {
+    width: 24px;
+  }
+
+  /* 헤더 & 통합 검색 & 전체 메뉴 */
+  .site_header {
+    height: 76px;
+  }
+
+  .header_main_row {
+    width: calc(100% - 28px);
+    padding: 10px 0;
+  }
+
+  .brand_logo {
+    width: 132px;
+  }
+
+  .utility_actions {
+    gap: 10px;
+  }
+
+  .utility_btn {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .login_action span {
+    display: none;
+  }
+
+  .search_and_menu {
+    gap: 10px;
+  }
+
+  .icon_btn img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .global_search_overlay {
+    top: 76px;
+  }
+
+  .global_search_panel {
+    padding: 20px 16px 24px;
+  }
+
+  .global_search_pill {
+    height: 54px;
+    padding: 6px 6px 6px 14px;
+    gap: 8px;
+  }
+
+  .global_search_input {
+    font-size: 15px;
+  }
+
+  .global_search_submit {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+
+  .global_search_close {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: -4px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .search_chip {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .all_menu_shell {
+    width: calc(100% - 28px);
+    padding: 18px 0 32px;
+    gap: 18px;
+  }
+
+  .all_menu_logo {
+    height: 34px;
+  }
+
+  .all_menu_badge {
+    display: none;
+  }
+
+  .all_menu_action_pill {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .all_menu_close_btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* 히어로 */
+  .hero_panel {
+    padding-top: 76px;
+    min-height: 560px;
+  }
+
+  .hero_video_frame {
+    inset: 76px 0 0 0;
+  }
+
+  .hero_copy_wrap {
+    left: 0;
+    right: auto;
+    top: 0;
+    padding: 48px 20px 0 20px;
+  }
+
+  .hero_title {
+    margin-bottom: 18px;
+    word-break: keep-all;
+  }
+
+  .hero_title_line1 {
+    font-size: 32px;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
+  }
+
+  .hero_title_line2 {
+    font-size: 38px;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
+  }
+
+  .hero_desc {
+    font-size: 15.5px;
+    margin-bottom: 24px;
+    word-break: keep-all;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+  }
+
+  /* 2번 섹션 */
+  .initiative_card {
+    padding: 28px 18px;
+    gap: 20px;
+  }
+
+  .initiative_title {
+    font-size: 28px;
+  }
+
+  .initiative_tag_rows .initiative_tag_list {
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 8px 12px;
+  }
+
+  /* 3번 섹션 (추천 상품 떠다니는 카드) */
+  .recommended_products_section {
+    min-height: 580px;
+  }
+
+  .recommended_banner_title {
+    font-size: clamp(30px, 8.5vw, 44px);
+    padding: 0 20px;
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .floating_card {
+    width: clamp(92px, 26vw, 150px) !important;
+    height: auto !important;
+  }
+
+  /* 4번 섹션 (캐릭터 리스트 + 고양이 구체) */
+  .product_row {
+    padding: 28px 0;
+  }
+
+  .product_copy {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .product_title {
+    font-size: 32px;
+  }
+
+  .product_subtitle {
+    font-size: 20px;
+  }
+
+  .product_desc {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .product_character,
+  .product_character.char_sol,
+  .product_character.char_wide {
+    width: 210px;
+    height: 220px;
+  }
+
+  .recommend_more_btn {
+    height: 320px;
+  }
+
+  .recommend_more_stage {
+    height: 647px;
+    transform: scale(0.49) !important;
+    transform-origin: center top;
+  }
+
+  /* 5번 섹션 (상세 검색 · 3D 크리스털 행성 그래프 · 최근 검색 상품) */
+  .insights_sticky_stage {
+    padding: 48px 16px 56px;
+  }
+
+  .quick_search_form {
+    width: 100%;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .quick_field {
+    height: 62px;
+    padding: 0 16px;
+  }
+
+  .quick_field_label {
+    font-size: 12.5px;
+  }
+
+  .quick_field_input {
+    font-size: 15px;
+  }
+
+  .quick_search_button {
+    height: 54px;
+    font-size: 18px;
+  }
+
+  .insights_panel {
+    gap: 20px;
+  }
+
+  .insights_panel_title {
+    font-size: 28px;
+  }
+
+  /* 3D 행성 그래프: 540x640 비율 100% 유지하면서 스마트폰 폭에 맞춰 깔끔하게 축소 */
+  .interest_chart_card {
+    height: auto;
+    aspect-ratio: 540 / 640;
+  }
+
+  .stellar_universe_chart {
+    width: 540px;
+    height: 640px;
+    flex-shrink: 0;
+    transform: scale(0.68);
+    transform-origin: center center;
+  }
+
+  .trending_products_card {
+    height: auto;
+    padding: 18px 14px;
+  }
+
+  .trending_products_content {
+    width: 100%;
+  }
+
+  .product_category_tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .category_tab {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .trending_product_list {
+    height: 440px;
+    gap: 14px;
+  }
+
+  .trending_product_item {
+    height: auto;
+    min-height: 126px;
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .trending_product_name {
+    font-size: 14.5px;
+  }
+
+  .trending_product_desc {
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .rate_badge {
+    width: 58px;
+    height: 58px;
+    font-size: 12.5px;
+  }
+
+  .rate_badge.is_compact {
+    font-size: 11px;
+  }
+
+  /* 6번 섹션 (체크형 상품 조회 · 모바일 인라인 라벨 표시) */
+  .product_finder_sticky_stage {
+    padding: 48px 14px !important;
+  }
+
+  .product_finder_content {
+    padding: 26px 14px;
+    border-radius: 18px;
+  }
+
+  .finder_title {
+    font-size: 24px;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    word-break: keep-all;
+  }
+
+  .finder_subtitle {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  .product_type_tabs {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .finder_tab {
+    flex: 1 1 calc(33.33% - 8px);
+    min-width: 90px;
+    height: 42px;
+    font-size: 13.5px;
+    padding: 0 8px;
   }
 
   .product_filter_form {
     flex-direction: column;
-    gap: 20px;
+    gap: 0;
   }
 
   .filter_labels {
     display: none;
   }
 
-  .services_bento_grid {
+  .filter_row_mobile_label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 8px;
+  }
+
+  .filter_options_box {
+    width: 100%;
+    padding: 14px 16px 18px;
+  }
+
+  .filter_row {
+    height: auto !important;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 0;
+  }
+
+  .savings_period_options {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .period_btn {
+    flex: 1 1 calc(33.33% - 8px);
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .region_input {
+    width: 100%;
+  }
+
+  /* 7번 섹션 (자주 찾는 · 진위 확인 서비스 · 모바일 2열) */
+  .frequently_used_services_section {
+    padding: 56px 16px 64px;
+  }
+
+  .services_title {
+    font-size: 28px;
+  }
+
+  .services_toss_grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto;
+    gap: 12px;
   }
 
   .service_card {
-    grid-column: auto !important;
-    grid-row: auto !important;
-    height: 260px;
-  }
-}
-
-@media (max-width: 768px) {
-  .hero_copy_wrap {
-    left: 24px;
-    right: 24px;
-    top: 120px;
+    height: 185px;
+    border-radius: 20px;
   }
 
-  .hero_title_line1 {
-    font-size: 40px;
+  .service_label {
+    min-height: 44px;
+    font-size: 13.5px;
   }
 
-  .hero_title_line2 {
-    font-size: 48px;
+  /* 8번 섹션 (신한은행 새소식) */
+  .news_section {
+    padding: 56px 16px 72px;
+    gap: 32px;
   }
 
-  .hero_desc {
-    font-size: 18px;
-    margin-bottom: 48px;
+  .news_eyebrow {
+    font-size: 16px;
   }
 
-  .initiative_card {
-    padding: 36px 20px;
-  }
-
-  .initiative_title {
+  .news_title {
     font-size: 32px;
+  }
+
+  .featured_image_wrap {
+    height: 230px;
+  }
+
+  .featured_article_title {
+    font-size: 22px;
   }
 
   .news_item_link {
     flex-direction: column;
+    gap: 16px;
   }
 
   .news_thumb_wrap {
     width: 100%;
+    height: 200px;
   }
 
-  .recommended_banner_title {
-    font-size: 48px;
+  .news_item_title {
+    font-size: 20px;
   }
 
-  .product_copy {
+  /* 푸터 */
+  .site_footer {
+    padding: 28px 18px 24px;
+  }
+
+  .footer_policy_links {
+    gap: 10px 18px;
+    font-size: 13px;
+  }
+
+  .top_btn {
+    width: 40px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .footer_contact_row {
+    font-size: 14px;
+    gap: 6px 14px;
+  }
+
+  .contact_tel {
+    font-size: 22px;
+  }
+
+  .footer_bottom_row {
+    margin-top: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .footer_sns_certs {
+    gap: 16px;
+  }
+
+  .footer_sns_list {
+    gap: 14px;
+  }
+
+  .footer_sns_list img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .footer_vbar {
+    display: none;
+  }
+
+  .footer_certs {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cert_logo_box {
+    width: 46px;
+    height: 38px;
+  }
+
+  .family_sites {
     width: 100%;
+    gap: 10px;
   }
 
-  .product_desc {
-    font-size: 18px;
+  .footer_dropdown_wrap {
+    flex: 1;
   }
 
-  .services_bento_grid {
-    grid-template-columns: 1fr;
+  .family_select_btn {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px 0 16px;
+    font-size: 16px;
+  }
+
+  .select_caret {
+    font-size: 15px;
+  }
+
+  .footer_dropdown_menu {
+    width: 100%;
+    min-width: 170px;
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 460px) {
+  .stellar_universe_chart {
+    transform: scale(0.62);
   }
 }

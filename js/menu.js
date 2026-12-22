@@ -926,10 +926,12 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((row) => {
         const rowClasses = ['filter_row'];
         if (row.divider) rowClasses.push('filter_row_divider');
+        const mobileLabel = `<div class="filter_row_mobile_label">${row.label.replace(/<br\s*\/?>/gi, ' ')}</div>`;
 
         if (row.type === 'amount') {
           return `
             <div class="${rowClasses.join(' ')} filter_row_amount">
+              ${mobileLabel}
               <div class="savings_amount_input_wrap">
                 <input type="text" inputmode="numeric" name="${row.name}" class="savings_amount_input" placeholder="${row.placeholder}" aria-label="${row.label.replace(/<[^>]+>/g, ' ')}" ${row.readonly ? 'readonly' : ''}>
                 <span class="amount_unit">${row.unit}</span>
@@ -943,6 +945,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .join('');
           return `
             <div class="${rowClasses.join(' ')} filter_row_period">
+              ${mobileLabel}
               <div class="savings_period_options" role="group" aria-label="${row.label}">${btns}</div>
             </div>`;
         }
@@ -953,6 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .join('');
           return `
             <div class="${rowClasses.join(' ')}">
+              ${mobileLabel}
               <div class="finder_segment_group" role="group" aria-label="${row.label}" data-name="${row.name}" data-controls-region="${row.controlsRegion ? 'true' : 'false'}">${btns}</div>
             </div>`;
         }
@@ -960,6 +964,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (row.type === 'region') {
           return `
             <div class="${rowClasses.join(' ')}">
+              ${mobileLabel}
               <div class="region_input_wrap"${row.regionToggleBy ? ` data-region-toggle="${row.regionToggleBy}"` : ''}>
                 <input type="text" name="${row.name}" class="region_input" placeholder="${row.placeholder}" aria-label="${row.label}">
               </div>
@@ -974,6 +979,7 @@ document.addEventListener('DOMContentLoaded', () => {
           .join('');
         return `
           <div class="${rowClasses.join(' ')}">
+            ${mobileLabel}
             <div class="checkbox_group" role="group" aria-label="${row.label}">${boxes}</div>
           </div>`;
       })
