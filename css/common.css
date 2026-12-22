@@ -2206,6 +2206,8 @@ body.is_intro_locked {
 .product_desc {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 8px;
   font-size: 24px;
   font-weight: 500;
