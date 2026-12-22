@@ -1585,8 +1585,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function drawOrbShatter(s5p) {
       if (!orbShatterCanvas || !shatterCtx) return;
-      // 0% 이하 또는 파편 소멸(86%) 이후에는 Canvas 비활성화해 GPU/CPU 부하 0 유지
-      if (s5p <= 0.0005 || s5p >= 0.86) {
+      // 0% 이하 또는 파편 완전 소멸(52%) 이후에는 Canvas 비활성화해 GPU/CPU 부하 0 유지
+      if (s5p <= 0.0005 || s5p >= 0.52) {
         if (lastDrawnShatterP !== 0) {
           shatterCtx.clearRect(0, 0, shatterW, shatterH);
           orbShatterCanvas.style.visibility = 'hidden';
@@ -1606,10 +1606,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const cy = shatterH * 0.5;
       const diag = Math.hypot(cx, cy);
 
-      // 1) 0% ~ 28%: 중앙 발광 구체(280px) 유지 → 에너지 응축(살짝 팽창) 후 파편화 직전 섬광으로 소멸
-      if (s5p < 0.32) {
-        const chargeT = clamp01Orb(s5p / 0.14);
-        const burstT = clamp01Orb((s5p - 0.13) / 0.17);
+      // 1) 0% ~ 20%: 중앙 발광 구체(280px) 유지 → 에너지 응축(살짝 팽창) 후 파편화 직전 섬광으로 소멸
+      if (s5p < 0.22) {
+        const chargeT = clamp01Orb(s5p / 0.10);
+        const burstT = clamp01Orb((s5p - 0.09) / 0.11);
         const orbAlpha = 1 - easeOutCubicOrb(burstT);
         const coreR = 140 * (1 + chargeT * 0.12 + burstT * 0.25);
 
@@ -1640,9 +1640,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 2) 12% ~ 38%: 깨지는 순간 중앙에서 부드럽게 퍼지는 백색-라벤더 파동 링
-      if (s5p >= 0.12 && s5p <= 0.42) {
-        const ringT = clamp01Orb((s5p - 0.12) / 0.30);
+      // 2) 9% ~ 30%: 깨지는 순간 중앙에서 부드럽게 퍼지는 백색-라벤더 파동 링
+      if (s5p >= 0.09 && s5p <= 0.31) {
+        const ringT = clamp01Orb((s5p - 0.09) / 0.21);
         const ringR = 110 + easeOutCubicOrb(ringT) * (diag * 0.58);
         const ringAlpha = Math.sin(ringT * Math.PI) * 0.42;
         if (ringAlpha > 0.005) {
@@ -1654,9 +1654,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 3) 13% ~ 84%: 108개 반투명 삼각 크리스탈 파편이 3D 원근감으로 사방으로 폭발·소멸
-      if (s5p >= 0.13) {
-        const rawBurst = clamp01Orb((s5p - 0.13) / 0.68);
+      // 3) 9% ~ 50%: 108개 반투명 삼각 크리스탈 파편이 3D 원근감으로 폭발 후 50%에서 완전히 소멸
+      if (s5p >= 0.09) {
+        const rawBurst = clamp01Orb((s5p - 0.09) / 0.41);
         for (let i = 0; i < crystalShards.length; i += 1) {
           const s = crystalShards[i];
           const lt = clamp01Orb((rawBurst - s.delay) / Math.max(0.15, 1 - s.delay));
@@ -1913,25 +1913,25 @@ document.addEventListener('DOMContentLoaded', () => {
         recommendMorePill.style.transform = `translate3d(-50%, calc(-50% + ${pillShiftY.toFixed(1)}px), 0) scale(${pillScale.toFixed(4)})`;
       }
 
-      // 5번 섹션: 크리스탈 파편 폭발 → 별자리 배경 먼저 노출 → 검색창 & 관심도/최근검색 패널 순차 등장
+      // 5번 섹션: 1단계 파편 완전 소멸(0~50%) → 2단계 별자리 배경 단독 등장(50~70%) → 3단계 검색창 & 패널 순차 등장(72~96%)
       if (useStickyFinale && searchInsightsSectionEl) {
         drawOrbShatter(s5p);
 
         if (insightsBgImgEl) {
-          const bgOp = easeInOutSineOrb(clamp01Orb((s5p - 0.18) / 0.34));
+          const bgOp = easeInOutSineOrb(clamp01Orb((s5p - 0.50) / 0.20));
           insightsBgImgEl.style.opacity = bgOp.toFixed(3);
         }
 
         if (insightsSearchFormEl) {
-          const formT = easeOutCubicOrb(clamp01Orb((s5p - 0.52) / 0.20));
+          const formT = easeOutCubicOrb(clamp01Orb((s5p - 0.72) / 0.12));
           insightsSearchFormEl.style.opacity = formT.toFixed(3);
           insightsSearchFormEl.style.transform = `translate3d(0, ${((1 - formT) * 32).toFixed(1)}px, 0)`;
         }
 
         if (insightsPanelEls.length > 0) {
-          const panelStarts = [0.62, 0.70];
+          const panelStarts = [0.78, 0.84];
           for (let i = 0; i < insightsPanelEls.length; i += 1) {
-            const pT = easeOutCubicOrb(clamp01Orb((s5p - (panelStarts[i] || 0.66)) / 0.20));
+            const pT = easeOutCubicOrb(clamp01Orb((s5p - (panelStarts[i] || 0.80)) / 0.12));
             insightsPanelEls[i].style.opacity = pT.toFixed(3);
             insightsPanelEls[i].style.transform = `translate3d(0, ${((1 - pT) * 36).toFixed(1)}px, 0)`;
           }
