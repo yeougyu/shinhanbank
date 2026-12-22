@@ -307,10 +307,100 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function handleMenuToggle() {
-    if (!primaryNav || !menuTrigger) return;
-    const isOpen = primaryNav.classList.toggle('is_open');
+  const allMenuOverlay = document.getElementById('all_menu_overlay');
+  const allMenuCloseBtn = document.getElementById('all_menu_close');
+  const allMenuSearchBtn = document.getElementById('all_menu_search_btn');
+  const allMenuLoginBtn = document.getElementById('all_menu_login_btn');
+  const allMenuLangBtns = allMenuOverlay ? Array.from(allMenuOverlay.querySelectorAll('.all_menu_lang_btn')) : [];
+
+  function setAllMenuOpen(isOpen) {
+    if (!allMenuOverlay || !menuTrigger) return;
+    allMenuOverlay.classList.toggle('is_open', isOpen);
+    allMenuOverlay.setAttribute('aria-hidden', String(!isOpen));
     menuTrigger.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('is_all_menu_open', isOpen);
+
+    if (isOpen) {
+      closeGnbDropdown(false);
+      setGlobalSearchOpen(false);
+      setLangDropdownOpen(false);
+      if (allMenuCloseBtn) {
+        window.setTimeout(() => allMenuCloseBtn.focus(), 60);
+      }
+    }
+  }
+
+  function handleMenuToggle() {
+    if (!allMenuOverlay) {
+      if (!primaryNav || !menuTrigger) return;
+      const isOpen = primaryNav.classList.toggle('is_open');
+      menuTrigger.setAttribute('aria-expanded', String(isOpen));
+      return;
+    }
+    const willOpen = !allMenuOverlay.classList.contains('is_open');
+    setAllMenuOpen(willOpen);
+  }
+
+  if (allMenuCloseBtn) {
+    allMenuCloseBtn.addEventListener('click', () => setAllMenuOpen(false));
+  }
+
+  if (allMenuSearchBtn) {
+    allMenuSearchBtn.addEventListener('click', () => {
+      setAllMenuOpen(false);
+      setGlobalSearchOpen(true);
+    });
+  }
+
+  if (allMenuLoginBtn) {
+    allMenuLoginBtn.addEventListener('click', () => {
+      setAllMenuOpen(false);
+      showStatusToast('로그인 화면은 준비 중입니다.');
+    });
+  }
+
+  if (allMenuOverlay) {
+    allMenuOverlay.querySelectorAll('.all_menu_quick_chip[data-menu-jump]').forEach((chip) => {
+      chip.addEventListener('click', (event) => {
+        event.preventDefault();
+        const selector = chip.dataset.menuJump;
+        setAllMenuOpen(false);
+        const target = selector ? document.querySelector(selector) : null;
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    allMenuOverlay.querySelectorAll('.all_menu_links a').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const label = link.textContent.trim();
+        const href = link.getAttribute('href');
+        setAllMenuOpen(false);
+        showStatusToast(`${label} 페이지 링크 (${href})`);
+      });
+    });
+
+    allMenuLangBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.dataset.allLang || 'KOR';
+        allMenuLangBtns.forEach((item) => item.classList.toggle('is_active', item === btn));
+        if (langLabel) langLabel.textContent = nextLang;
+        langOptions.forEach((opt) => {
+          const matched = opt.dataset.lang === nextLang;
+          opt.classList.toggle('is_selected', matched);
+          opt.setAttribute('aria-selected', String(matched));
+        });
+        showStatusToast(`언어가 ${nextLang}로 설정되었습니다.`);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && allMenuOverlay.classList.contains('is_open')) {
+        setAllMenuOpen(false);
+      }
+    });
   }
 
   /* ========================================================================
