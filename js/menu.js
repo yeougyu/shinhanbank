@@ -394,7 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (searchTriggerBtn && globalSearchOverlay) {
     searchTriggerBtn.addEventListener('click', (event) => {
       event.stopPropagation();
-      setGlobalSearchOpen(true);
+      const willOpen = !globalSearchOverlay.classList.contains('is_open');
+      setGlobalSearchOpen(willOpen);
     });
 
     if (globalSearchBackdrop) {
