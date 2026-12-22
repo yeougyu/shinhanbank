@@ -52,31 +52,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.requestAnimationFrame(stepIntroProgress);
 
+    // 인트로 화면이 닫히기 전에는 48.6MB 메인 영상을 정지(0프레임 유지)해 엘리베이터 문 열림 GPU 자원 100% 확보
+    const initialHeroVideo = document.getElementById('hero_bg_video');
+    if (initialHeroVideo && !initialHeroVideo.paused) {
+      initialHeroVideo.pause();
+    }
+
     function dismissIntro() {
       if (introPreloader.classList.contains('is_closing')) return;
       const heroVideo = document.getElementById('hero_bg_video');
+      const portalVideo = document.getElementById('portal_dive_video');
       const introLogoStage = introPreloader.querySelector('.intro_logo_stage');
       const introLogoImg = introPreloader.querySelector('.intro_logo_img');
       const headerLogoImg = document.querySelector('#site_header .brand_logo img');
 
-      if (heroVideo) {
+      if (heroVideo && !heroVideo.paused) {
         try {
-          if (heroVideo.currentTime > 0.25) {
-            heroVideo.currentTime = 0;
-          }
-          if (heroVideo.paused) {
-            heroVideo.play().catch(() => {});
-          }
+          heroVideo.pause();
         } catch (e) {
-          // 자동재생 정책 예외 무시
+          // 예외 무시
         }
       }
 
-      // 헤더 로고 실제 렌더링 영역(object-fit: contain 반영)으로 정확히 이동·축소
+      // 클래스 변경·레이아웃 재계산(Reflow) 전에 좌표를 먼저 측정해 첫 프레임 끊김 방지
       if (introLogoStage && introLogoImg && headerLogoImg) {
-        document.body.classList.remove('is_intro_locked');
-        void introLogoStage.offsetWidth;
-
         const fromRect = introLogoImg.getBoundingClientRect();
         const toBox = headerLogoImg.getBoundingClientRect();
         const natW = headerLogoImg.naturalWidth || fromRect.width;
@@ -112,13 +111,29 @@ document.addEventListener('DOMContentLoaded', () => {
           introLogoStage.classList.add('is_docked');
         }, 1140);
       } else {
-        document.body.classList.remove('is_intro_locked');
         introPreloader.classList.add('is_closing');
       }
+
+      // 엘리베이터 문이 다 열린 뒤 스크롤 잠금 해제(레이아웃 재계산 지연) + 메인 영상 재생 시작
+      setTimeout(() => {
+        document.body.classList.remove('is_intro_locked');
+        if (heroVideo) {
+          try {
+            if (heroVideo.currentTime > 0.25) heroVideo.currentTime = 0;
+            heroVideo.play().catch(() => {});
+          } catch (e) {
+            // 자동재생 정책 예외 무시
+          }
+        }
+      }, 1120);
 
       setTimeout(() => {
         if (heroCopyIntroEl) {
           heroCopyIntroEl.classList.add('is_hero_revealed');
+        }
+        // 문 열림이 끝난 뒤 블랙홀 진입 영상(screen1.mp4) 선로딩 시작
+        if (portalVideo && portalVideo.preload !== 'auto') {
+          portalVideo.preload = 'auto';
         }
       }, 1250);
 
@@ -147,7 +162,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const heroVideoObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          if (!document.body.classList.contains('is_intro_locked') && !heroVideoPausedByScrub) {
+          const isIntroActive = Boolean(introPreloader && introPreloader.isConnected);
+          if (!document.body.classList.contains('is_intro_locked') && !isIntroActive && !heroVideoPausedByScrub) {
             heroBgVideoEl.play().catch(() => {});
           }
         } else {
