@@ -61,8 +61,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (heroVideo) {
         try {
-          heroVideo.currentTime = 0;
-          heroVideo.play().catch(() => {});
+          if (heroVideo.currentTime > 0.25) {
+            heroVideo.currentTime = 0;
+          }
+          if (heroVideo.paused) {
+            heroVideo.play().catch(() => {});
+          }
         } catch (e) {
           // 자동재생 정책 예외 무시
         }
@@ -135,14 +139,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 히어로 영상이 화면 밖으로 벗어나면 자동 일시정지, 돌아오면 자동 재생 (GPU 부하 절감)
+  // 히어로 영상이 화면 밖으로 벗어나면 자동 일시정지, 돌아오면 자동 재생 (포털 스크럽 상태와 충돌 방지)
+  let heroVideoPausedByScrub = false;
   const heroSectionForVideo = document.getElementById('hero_section');
   const heroBgVideoEl = document.getElementById('hero_bg_video');
   if (heroSectionForVideo && heroBgVideoEl && 'IntersectionObserver' in window) {
     const heroVideoObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          if (!document.body.classList.contains('is_intro_locked')) {
+          if (!document.body.classList.contains('is_intro_locked') && !heroVideoPausedByScrub) {
             heroBgVideoEl.play().catch(() => {});
           }
         } else {
@@ -1063,7 +1068,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let heroScrollSpan = 1;
     let sec2StickyStartY = 0;
     let sec2StickyRunway = 1;
-    let videoPausedByScrub = false;
+    let portalBaseScale = 0.955;
+    let portalBaseTyVh = 4.2;
     let currentP = -1;
     let targetP = 0;
     let currentS2P = -1;
@@ -1099,6 +1105,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const stageH = (communityStickyStage && communityStickyStage.offsetHeight) || vh;
       sec2StickyRunway = Math.max(1, communityInkSection.offsetHeight - stageH);
 
+      // 브라우저 창 높이(주소창·작업표시줄 포함)와 관계없이 main_v3.0.mp4(16:9 cover)의 실제 크기에 screen1.mp4 초기 크기·위치 1:1 동기화
+      const heroFrame = heroSectionEl.querySelector('.hero_video_frame');
+      const frameW = heroFrame ? heroFrame.offsetWidth : window.innerWidth;
+      const frameH = heroFrame ? heroFrame.offsetHeight : Math.max(1, vh - 99);
+      const mainRenderedH = Math.max(frameH, frameW * (9 / 16));
+      const wrapH = portalVideoWrap ? portalVideoWrap.offsetHeight : vh;
+      portalBaseScale = 0.942 * (mainRenderedH / Math.max(1, wrapH));
+      portalBaseTyVh = (49.5 / Math.max(1, wrapH)) * 100 + 0.85;
+
       lastRenderedP = -1;
       lastRenderedS2P = -1;
     }
@@ -1112,17 +1127,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return clamp01((window.scrollY - sec2StickyStartY) / sec2StickyRunway);
     }
 
-    function syncPortalVideoPlayback(portalP, nowTs) {
+    function syncPortalVideoPlayback(portalP) {
       if (!portalDiveVideo || !portalDiveVideo.duration || Number.isNaN(portalDiveVideo.duration)) return;
 
       const dur = portalDiveVideo.duration;
-      // 교체 완료(10%) 직후부터 보텍스 전환(74%)까지 영상 0% ~ 98% 재생
       const videoNorm = clamp01((portalP - 0.1) / 0.64);
-      const targetTime = videoNorm * (dur * 0.98);
+      const targetTime = videoNorm * (dur * 0.96);
 
-      if (portalP <= 0.06) {
+      // 완전히 투명해진 최상단(<= 4%)에서만 조용히 0초로 초기화 (노출 중 강제 시크로 인한 끊김·검정 프레임 원천 차단)
+      if (portalP <= 0.04) {
         if (!portalDiveVideo.paused) portalDiveVideo.pause();
-        if (portalDiveVideo.currentTime > 0.04 && !portalDiveVideo.seeking) {
+        if (portalDiveVideo.currentTime > 0.05 && !portalDiveVideo.seeking) {
           portalDiveVideo.currentTime = 0;
         }
         return;
@@ -1135,49 +1150,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const diff = targetTime - portalDiveVideo.currentTime;
 
-      if (diff > 0.85) {
-        if (!portalDiveVideo.seeking) {
-          portalDiveVideo.currentTime = targetTime;
-        }
-      } else if (diff > 0.035) {
-        const rate = Math.max(0.75, Math.min(3.5, 0.85 + diff * 3.6));
+      // 하드웨어 디코더 playbackRate만 사용해 키프레임 시크 끊김·검정 깜빡임 없이 부드럽게 재생
+      if (diff > 0.04) {
+        const rate = Math.max(0.85, Math.min(2.6, 0.95 + diff * 2.4));
         portalDiveVideo.playbackRate = rate;
         if (portalDiveVideo.paused) {
           portalDiveVideo.play().catch(() => {});
-        }
-      } else if (diff < -0.05) {
-        if (!portalDiveVideo.paused) portalDiveVideo.pause();
-        if (!portalDiveVideo.seeking && nowTs - lastReverseSeekTs > 45) {
-          lastReverseSeekTs = nowTs;
-          portalDiveVideo.currentTime = Math.max(0, targetTime);
         }
       } else {
         if (!portalDiveVideo.paused) portalDiveVideo.pause();
       }
     }
 
-    function renderTransition(p, s2p, nowTs) {
+    function renderTransition(p, s2p) {
       const portalP = clamp01(p);
-      syncPortalVideoPlayback(portalP, nowTs || performance.now());
+      syncPortalVideoPlayback(portalP);
 
       const pChanged = Math.abs(p - lastRenderedP) >= 0.0004 || lastRenderedP < 0;
       const s2Changed = Math.abs(s2p - lastRenderedS2P) >= 0.0004 || lastRenderedS2P < 0;
       if (!pChanged && !s2Changed) return;
       lastRenderedP = p;
       lastRenderedS2P = s2p;
-
-      // screen1.mp4가 화면을 덮으면(portalP >= 0.18) 48.6MB 메인 히어로 영상을 일시정지해 GPU 부하 제거
-      if (heroBgVideoEl) {
-        if (portalP >= 0.18 && !videoPausedByScrub) {
-          videoPausedByScrub = true;
-          heroBgVideoEl.pause();
-        } else if (portalP < 0.14 && videoPausedByScrub) {
-          videoPausedByScrub = false;
-          if (!document.body.classList.contains('is_intro_locked')) {
-            heroBgVideoEl.play().catch(() => {});
-          }
-        }
-      }
 
       // 1) 메인 카피 위로 이동 & 페이드아웃 (2% ~ 14%)
       if (heroCopyWrapEl) {
@@ -1195,18 +1188,19 @@ document.addEventListener('DOMContentLoaded', () => {
         portalVideoWrap.style.opacity = wrapOp.toFixed(3);
       }
 
-      // 3) 교체 완료 후 우측 블랙홀 위치(18.4vw, 4.2vh, scale 0.955) -> 화면을 꽉 채우는 풀블리드 중앙(scale 1.78~2.0)으로 확대
+      // 3) 교체 완료 후 우측 블랙홀 위치(실측 1:1 크기·좌표) -> 화면을 꽉 채우는 풀블리드 중앙으로 자연스럽게 확대
+      // (mask-image 토글 없이 transform만 변경해 GPU 레이어 재생성으로 인한 검정 번쩍임과 끊김 완전 제거)
       if (portalDiveVideo) {
         const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.28));
         const endPush = easeInOutSine(clamp01((portalP - 0.44) / 0.34));
-        const tx = (1 - centerT) * 18.4;
-        const ty = (1 - centerT) * 4.2;
-        const sc = 0.955 + centerT * 0.825 + endPush * 0.22;
+        const tx = (1 - centerT) * 16.75;
+        const ty = (1 - centerT) * portalBaseTyVh;
+        const targetMidScale = Math.max(1.78, portalBaseScale * 1.85);
+        const sc = portalBaseScale + centerT * (targetMidScale - portalBaseScale) + endPush * 0.22;
         portalDiveVideo.style.transform = `translate3d(${tx.toFixed(2)}vw, ${ty.toFixed(2)}vh, 0) scale(${sc.toFixed(4)})`;
-        portalDiveVideo.classList.toggle('is_portal_fullbleed', centerT >= 0.72);
       }
 
-      // 4) 블랙홀 심연 보텍스 터널(이미지 3) 등장(54% ~ 76%) → 배경 전환 시 부드럽게 회전 유지(76% ~ 100%)
+      // 4) 블랙홀 심연 보텍스 터널 등장(54% ~ 76%) → 배경 전환 시 부드럽게 회전 유지(76% ~ 100%)
       if (portalVortexTunnel && vortexSwirlOuter && vortexCoreHole) {
         if (portalP >= 0.992) {
           portalVortexTunnel.style.opacity = '0';
@@ -1226,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 5) 이미지 3 보텍스 화면 그대로에서 2번 섹션 하늘빛 배경으로 매끄럽게 크로스페이드 전환 (76% ~ 96%)
+      // 5) 보텍스 화면 그대로에서 2번 섹션 하늘빛 배경으로 매끄럽게 크로스페이드 전환 (76% ~ 96%)
       if (heroDissolveLayer) {
         const bgMorphT = easeInOutSine(clamp01((portalP - 0.76) / 0.2));
         heroDissolveLayer.style.opacity = bgMorphT.toFixed(3);
@@ -1280,7 +1274,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const diffS2 = targetS2P - currentS2P;
       const smooth = 1 - Math.exp(-9.5 * dt);
 
-      currentP = Math.abs(diff) < 0.0005 ? targetP : currentP + diff * smooth;
+      // 빠른 상단 복귀(급격한 휠업·TOP 이동) 시 어두운 보텍스 터널/영상 끝단을 스치지 않고 즉시 메인으로 스냅
+      if (targetP <= 0.14 && currentP - targetP > 0.12) {
+        currentP = targetP;
+      } else {
+        currentP = Math.abs(diff) < 0.0005 ? targetP : currentP + diff * smooth;
+      }
       currentS2P = Math.abs(diffS2) < 0.0005 ? targetS2P : currentS2P + diffS2 * smooth;
 
       renderTransition(currentP, currentS2P, ts);
@@ -1506,11 +1505,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let hasEntered = false;
   let enterStartTime = 0;
   let entranceComplete = false;
+  let startCardsLoop = null;
+  let startParticlesLoop = null;
 
   if (recommendedSection && 'IntersectionObserver' in window) {
     const visObserver = new IntersectionObserver(
       (entries) => {
         isSectionVisible = entries[0].isIntersecting;
+        if (isSectionVisible) {
+          if (startCardsLoop) startCardsLoop();
+          if (startParticlesLoop) startParticlesLoop();
+        }
       },
       { rootMargin: '120px' }
     );
@@ -1766,10 +1771,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      window.requestAnimationFrame(animatePushedCards);
+      if (isSectionVisible) {
+        cardsRafId = window.requestAnimationFrame(animatePushedCards);
+      } else {
+        cardsRafId = 0;
+      }
     }
 
-    window.requestAnimationFrame(animatePushedCards);
+    let cardsRafId = 0;
+    startCardsLoop = () => {
+      if (!cardsRafId && isSectionVisible) {
+        cardsRafId = window.requestAnimationFrame(animatePushedCards);
+      }
+    };
+    if (isSectionVisible) startCardsLoop();
   }
 
   if (particleCanvas && !prefersReducedMotion) {
@@ -1858,10 +1873,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      window.requestAnimationFrame(renderParticles);
+      if (isSectionVisible) {
+        particlesRafId = window.requestAnimationFrame(renderParticles);
+      } else {
+        particlesRafId = 0;
+      }
     }
 
-    window.requestAnimationFrame(renderParticles);
+    let particlesRafId = 0;
+    startParticlesLoop = () => {
+      if (!particlesRafId && isSectionVisible) {
+        particlesRafId = window.requestAnimationFrame(renderParticles);
+      }
+    };
+    if (isSectionVisible) startParticlesLoop();
   }
 
   /* ========================================================================
