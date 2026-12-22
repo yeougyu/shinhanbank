@@ -3866,18 +3866,18 @@ body.is_intro_locked {
   width: 52px;
   height: 44px;
   border-radius: 4px;
-  background: var(--clr-primary-100);
-}
-
-.cert_nav_btn {
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: var(--clr-gray-200);
-  font-size: 18px;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.cert_logo_box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .family_sites {
