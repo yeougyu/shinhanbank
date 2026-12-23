@@ -73,6 +73,103 @@ document.addEventListener('DOMContentLoaded', () => {
       initialHeroVideo.pause();
     }
 
+    function launchIntroArcSweep() {
+      const arcCanvas = document.getElementById('intro_arc_canvas');
+      if (!arcCanvas) return;
+      const ctx = arcCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 800;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      arcCanvas.width = Math.round(vw * dpr);
+      arcCanvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 로고가 헤더 자리로 이동하는 동안 흰 배경을 100% 유지
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, vw, vh);
+
+      const startTs = performance.now();
+      const delayMs = 780;
+      const sweepDuration = 1120;
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawArcFrame(now) {
+        const elapsed = now - startTs;
+        if (elapsed < delayMs) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, vw, vh);
+          if (introPreloader.isConnected) {
+            window.requestAnimationFrame(drawArcFrame);
+          }
+          return;
+        }
+
+        const t = Math.min(1, (elapsed - delayMs) / sweepDuration);
+        const sweep = easeInOutCubic(t);
+        const diag = vw + vh;
+        const cut = -180 + sweep * (diag + 360);
+
+        ctx.clearRect(0, 0, vw, vh);
+
+        // 대각선 곡선 경계 오른쪽 아래만 흰 배경을 남기고 왼쪽 위부터 메인 화면 노출
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(cut, 0);
+        ctx.quadraticCurveTo(cut - vh * 0.26, vh * 0.5, cut - vh * 0.85, vh);
+        ctx.lineTo(vw + 220, vh);
+        ctx.lineTo(vw + 220, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 경계선을 따라 흐르는 신한 블루·라벤더 빛의 궤도 아크
+        const lineAlpha = t < 0.14 ? t / 0.14 : t > 0.82 ? Math.max(0, (1 - t) / 0.18) : 1;
+        ctx.save();
+        ctx.globalAlpha = lineAlpha;
+
+        ctx.strokeStyle = 'rgba(165, 208, 255, 0.42)';
+        ctx.lineWidth = 34;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cut, -40);
+        ctx.quadraticCurveTo(cut - vh * 0.26, vh * 0.5, cut - vh * 0.85, vh + 40);
+        ctx.stroke();
+
+        const grad = ctx.createLinearGradient(cut, 0, cut - vh * 0.85, vh);
+        grad.addColorStop(0, 'rgba(106, 92, 255, 0.9)');
+        grad.addColorStop(0.5, 'rgba(0, 70, 255, 0.95)');
+        grad.addColorStop(1, 'rgba(165, 208, 255, 0.9)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cut, -40);
+        ctx.quadraticCurveTo(cut - vh * 0.26, vh * 0.5, cut - vh * 0.85, vh + 40);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cut, -40);
+        ctx.quadraticCurveTo(cut - vh * 0.26, vh * 0.5, cut - vh * 0.85, vh + 40);
+        ctx.stroke();
+        ctx.restore();
+
+        if (t < 1 && introPreloader.isConnected) {
+          window.requestAnimationFrame(drawArcFrame);
+        } else {
+          ctx.clearRect(0, 0, vw, vh);
+        }
+      }
+
+      window.requestAnimationFrame(drawArcFrame);
+    }
+
     function dismissIntro() {
       if (introPreloader.classList.contains('is_closing')) return;
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -117,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         headerLogoImg.classList.add('is_flying_target');
         introPreloader.classList.add('is_closing');
+        launchIntroArcSweep();
 
         window.requestAnimationFrame(() => {
           introLogoStage.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
@@ -128,9 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1140);
       } else {
         introPreloader.classList.add('is_closing');
+        launchIntroArcSweep();
       }
 
-      // 엘리베이터 문이 다 열린 뒤 스크롤 잠금 해제(레이아웃 재계산 지연) + 메인 영상 재생 시작
+      // 로고 도킹 후 빛의 궤도 아크 스윕이 화면을 열어준 시점에 스크롤 잠금 해제 + 메인 영상 재생 시작
       setTimeout(() => {
         document.documentElement.classList.remove('is_intro_locked');
         document.body.classList.remove('is_intro_locked');
@@ -143,21 +242,21 @@ document.addEventListener('DOMContentLoaded', () => {
             // 자동재생 정책 예외 무시
           }
         }
-      }, 1120);
+      }, 1520);
 
       setTimeout(() => {
         if (heroCopyIntroEl) {
           heroCopyIntroEl.classList.add('is_hero_revealed');
         }
-        // 문 열림이 끝난 뒤 블랙홀 진입 영상(screen1.mp4) 선로딩 시작
+        // 전환이 끝난 뒤 블랙홀 진입 영상(screen1.mp4) 선로딩 시작
         if (portalVideo && portalVideo.preload !== 'auto') {
           portalVideo.preload = 'auto';
         }
-      }, 1250);
+      }, 1620);
 
       setTimeout(() => {
         introPreloader.remove();
-      }, 1900);
+      }, 2150);
     }
 
     if (introEnterBtn) {

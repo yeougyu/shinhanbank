@@ -94,37 +94,22 @@ body.is_intro_locked {
   overflow: hidden;
 }
 
-.intro_curtain {
+.intro_arc_canvas {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.5%;
-  background: #ffffff;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
-  will-change: transform, opacity;
-  transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 1.1s ease 0.55s;
-}
-
-.intro_curtain_left {
-  left: 0;
-}
-
-.intro_curtain_right {
-  right: 0;
+  pointer-events: none;
+  background: #ffffff;
 }
 
 .intro_preloader.is_closing {
   pointer-events: none;
 }
 
-.intro_preloader.is_closing .intro_curtain_left {
-  transform: translateX(-100%);
-  opacity: 0;
-}
-
-.intro_preloader.is_closing .intro_curtain_right {
-  transform: translateX(100%);
-  opacity: 0;
+.intro_preloader.is_closing .intro_arc_canvas {
+  background: transparent;
 }
 
 .intro_bg_guides {
