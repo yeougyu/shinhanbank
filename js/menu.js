@@ -387,7 +387,8 @@ document.addEventListener('DOMContentLoaded', () => {
           destY = targetTop + Math.max(0, targetH - vh) * 0.78;
         }
 
-        window.scrollTo({ top: Math.round(destY), behavior: 'smooth' });
+        window.scrollTo({ top: Math.round(destY), behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
       });
     });
 
