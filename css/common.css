@@ -1862,7 +1862,9 @@ body.is_all_menu_open {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: 160px;
+  width: 100%;
+  max-width: 348px;
+  min-height: 156px;
   gap: 10px;
   color: #000000;
   word-break: keep-all;
@@ -1886,18 +1888,18 @@ body.is_all_menu_open {
 }
 
 .initiative_title {
-  min-height: 92px;
-  font-size: 42px;
+  min-height: 88px;
+  font-size: 38px;
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.12;
   color: #000000;
 }
 
 .initiative_title_awards {
-  min-height: 92px;
+  min-height: 88px;
   font-size: 38px;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.12;
   color: #121310;
 }
 
@@ -1908,13 +1910,15 @@ body.is_all_menu_open {
 .initiative_card_media {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 348px;
   gap: 16px;
 }
 
 .initiative_image_box {
   width: 100%;
-  max-width: 400px;
-  height: 200px;
+  max-width: 348px;
+  height: 196px;
   overflow: hidden;
   position: relative;
 }
@@ -4753,6 +4757,7 @@ body.is_all_menu_open .top_btn.is_floating {
 
   .initiative_card_copy {
     width: 100%;
+    max-width: none;
     min-height: auto;
     align-items: center;
     text-align: center;
@@ -4774,6 +4779,7 @@ body.is_all_menu_open .top_btn.is_floating {
 
   .initiative_card_media {
     width: 100%;
+    max-width: none;
     align-items: center;
   }
 
@@ -5389,6 +5395,7 @@ body.is_all_menu_open .top_btn.is_floating {
 
   .initiative_card_media {
     width: 100%;
+    max-width: none;
     align-items: center;
   }
 
