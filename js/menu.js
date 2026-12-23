@@ -1086,6 +1086,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (topBtn) {
     topBtn.addEventListener('click', handleScrollTop);
+    const footerTopSlot = document.getElementById('footer_top_slot');
+    if (footerTopSlot) {
+      let topBtnRafId = 0;
+      function syncFloatingTopBtn() {
+        topBtnRafId = 0;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 900;
+        const isMobile = vw <= 768;
+        const btnSize = isMobile ? 46 : 56;
+        const floatBottom = isMobile ? 18 : 32;
+        const floatTop = vh - floatBottom - btnSize;
+        const slotRect = footerTopSlot.getBoundingClientRect();
+
+        if (slotRect.top > floatTop) {
+          topBtn.classList.add('is_floating');
+          const alignedLeft = Math.max(16, Math.min(vw - btnSize - 16, slotRect.left));
+          topBtn.style.left = `${alignedLeft.toFixed(1)}px`;
+          topBtn.style.right = 'auto';
+        } else {
+          topBtn.classList.remove('is_floating');
+          topBtn.style.left = '';
+          topBtn.style.right = '';
+        }
+      }
+
+      function scheduleSyncTopBtn() {
+        if (!topBtnRafId) {
+          topBtnRafId = window.requestAnimationFrame(syncFloatingTopBtn);
+        }
+      }
+
+      syncFloatingTopBtn();
+      window.addEventListener('scroll', scheduleSyncTopBtn, { passive: true });
+      window.addEventListener('resize', scheduleSyncTopBtn, { passive: true });
+    }
   }
 
   /* ========================================================================
