@@ -3719,7 +3719,8 @@ body.is_all_menu_open {
 }
 
 .filter_help_trigger:hover .filter_help_tooltip,
-.filter_help_trigger:focus-visible .filter_help_tooltip {
+.filter_help_trigger:focus-visible .filter_help_tooltip,
+.filter_help_trigger.is_open .filter_help_tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0);
@@ -4453,6 +4454,12 @@ body.is_all_menu_open {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.footer_dropdown_item .global_en,
+.footer_dropdown_item .global_ko {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .footer_dropdown_item:hover,
 .footer_dropdown_item:focus-visible {
   background: rgba(165, 208, 255, 0.12);
@@ -4644,14 +4651,20 @@ body.is_all_menu_open {
     pointer-events: none;
   }
 
+  .rotating_ornament svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
   .ornament_left {
-    left: -170px;
-    bottom: -140px;
+    left: -160px;
+    bottom: -130px;
   }
 
   .ornament_right {
-    right: -170px;
-    top: -110px;
+    right: -160px;
+    top: -130px;
   }
 
   .community_initiatives_section.is_scrub_ready:not(.is_ornament_revealed) .rotating_ornament {
@@ -4840,14 +4853,26 @@ body.is_all_menu_open {
 
   .quick_search_form {
     height: auto;
-    padding: 16px;
+    padding: 18px;
+    gap: 14px;
     flex-direction: column;
   }
 
-  .quick_field,
+  .quick_field {
+    width: 100%;
+    height: auto;
+    min-height: 76px;
+    padding: 14px 20px;
+  }
+
+  .quick_field_body {
+    gap: 4px;
+  }
+
   .quick_search_button {
     width: 100%;
-    height: 70px;
+    height: 62px;
+    margin-top: 2px;
   }
 
   .insights_panels_wrap {
@@ -4977,18 +5002,18 @@ body.is_all_menu_open {
   }
 
   .rotating_ornament {
-    width: 280px;
-    height: 280px;
+    width: 260px;
+    height: 260px;
   }
 
   .ornament_left {
-    left: -118px;
-    bottom: -90px;
+    left: -100px;
+    bottom: -80px;
   }
 
   .ornament_right {
-    right: -118px;
-    top: -42px;
+    right: -100px;
+    top: -80px;
   }
 
   .recommended_center_glow {
@@ -5558,11 +5583,50 @@ body.is_all_menu_open {
   }
 
   .filter_row_mobile_label {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
     font-size: 13.5px;
     font-weight: 700;
     color: #1e3a8a;
     margin-bottom: 8px;
+  }
+
+  .filter_help_trigger_mobile {
+    position: static;
+    right: auto;
+    top: auto;
+    transform: none;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .filter_help_trigger_mobile .filter_help_tooltip {
+    left: 0;
+    top: calc(100% + 8px);
+    transform: translateY(-4px);
+    width: min(290px, calc(100vw - 68px));
+    max-width: calc(100vw - 68px);
+    z-index: 30;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .filter_help_trigger_mobile:hover .filter_help_tooltip,
+  .filter_help_trigger_mobile:focus-visible .filter_help_tooltip,
+  .filter_help_trigger_mobile.is_open .filter_help_tooltip {
+    transform: translateY(0);
   }
 
   .filter_options_box {

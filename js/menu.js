@@ -926,7 +926,10 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((row) => {
         const rowClasses = ['filter_row'];
         if (row.divider) rowClasses.push('filter_row_divider');
-        const mobileLabel = `<div class="filter_row_mobile_label">${row.label.replace(/<br\s*\/?>/gi, ' ')}</div>`;
+        const mobileHelpHtml = row.help
+          ? `<button type="button" class="filter_help_trigger filter_help_trigger_mobile" aria-label="${row.label.replace(/<[^>]+>/g, ' ')} 안내">?${buildHelpTooltipHtml(row.label)}</button>`
+          : '';
+        const mobileLabel = `<div class="filter_row_mobile_label"><span>${row.label.replace(/<br\s*\/?>/gi, ' ')}</span>${mobileHelpHtml}</div>`;
 
         if (row.type === 'amount') {
           return `
@@ -986,7 +989,26 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
 
     bindProductFilterInteractions();
+
+    // 모바일/태블릿 ? 도움말 툴팁 탭 토글
+    const helpTriggers = productFilterForm ? productFilterForm.querySelectorAll('.filter_help_trigger') : [];
+    helpTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const willOpen = !trigger.classList.contains('is_open');
+        helpTriggers.forEach((other) => other.classList.remove('is_open'));
+        if (willOpen) trigger.classList.add('is_open');
+      });
+    });
   }
+
+  document.addEventListener('click', () => {
+    if (!productFilterForm) return;
+    productFilterForm.querySelectorAll('.filter_help_trigger.is_open').forEach((el) => {
+      el.classList.remove('is_open');
+    });
+  });
 
   function handleProductTabChange(event) {
     const clickedTab = event.currentTarget;
@@ -2334,7 +2356,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let orbRelY = Math.min(sec4EndY, y) - viewCenterInMain;
         let compactPliT = 0;
         let compactPillT = 0;
-        let compactFadeAwayT = 0;
         if (recommendMoreBtn) {
           const btnRect = recommendMoreBtn.getBoundingClientRect();
           // 1단계: 구체가 아래로 완전히 내려가며 소멸 (btnRect.top: 86vh -> 50vh)
@@ -2342,13 +2363,10 @@ document.addEventListener('DOMContentLoaded', () => {
           orbRelY = (Math.min(sec4EndY, y) - viewCenterInMain) + orbDropT * (vh * 0.48);
           orbOpacity = 1 - clamp01Orb((orbDropT - 0.35) / 0.65);
 
-          // 2단계: 구체가 완전히 사라진 뒤(btnRect.top < 48vh)에만 고양이가 아래에서 위로 등장
+          // 2단계: 구체가 완전히 사라진 뒤(btnRect.top < 48vh) 고양이가 아래에서 위로 등장해 자연스럽게 유지
           const revealP = clamp01Orb((vh * 0.48 - btnRect.top) / Math.max(110, vh * 0.22));
           compactPliT = easeOutCubicOrb(revealP);
           compactPillT = easeOutCubicOrb(clamp01Orb((revealP - 0.35) / 0.55));
-
-          // 3단계: 5번 검색 섹션으로 내려갈 때(btnRect.top < 16vh) 고양이와 구체가 자연스럽게 사라짐
-          compactFadeAwayT = easeOutCubicOrb(clamp01Orb((vh * 0.16 - btnRect.top) / Math.max(90, vh * 0.14)));
         } else {
           const fadeT = clamp01Orb((y - (sec4EndY - 360)) / 240);
           orbOpacity = 1 - fadeT;
@@ -2360,7 +2378,7 @@ document.addEventListener('DOMContentLoaded', () => {
           pliT: compactPliT,
           pillT: compactPillT,
           isolateT: 0,
-          fadeAwayT: compactFadeAwayT,
+          fadeAwayT: 0,
           s5p: 1
         };
       }
