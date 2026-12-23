@@ -2621,7 +2621,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const diffFade = targetFadeAwayT - currentFadeAwayT;
         const diffS5 = targetS5P - currentS5P;
 
-        if (window.scrollY <= stickyStartScrollY || currentOrbOpacity <= 0.002) {
+        if (!useStickyFinale || window.scrollY <= stickyStartScrollY || currentOrbOpacity <= 0.002) {
           currentRelY = targetRelY;
         } else {
           currentRelY = Math.abs(diffRelY) < 0.4 ? targetRelY : currentRelY + diffRelY * smooth;
