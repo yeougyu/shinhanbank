@@ -4604,33 +4604,149 @@ body.is_all_menu_open {
     display: none;
   }
 
-  /* 2번 섹션 (3단 배너 · 태블릿/모바일 세로 잘림 없이 전체 노출 + 좌우 원형 장식 가로 클립) */
+  /* 2번 섹션 (태블릿·모바일 공통: 블랙홀 출구 직후 중앙 1→2→3 카드 순차 크로스페이드 + 원형 회전 장식) */
+  .br_desktop {
+    display: none;
+  }
+
+  .br_mobile {
+    display: inline;
+  }
+
+  .community_initiatives_section {
+    min-height: 360vh !important;
+    margin-top: -100vh;
+    margin-top: -100dvh;
+    z-index: 3;
+    background: transparent !important;
+  }
+
+  .community_initiatives_section.is_mobile_s2_active {
+    background: linear-gradient(180deg, #f7fbfd 0%, #eff7fb 27%, #e8f4f8 63%, #f7fbfd 100%) !important;
+  }
+
   .community_sticky_stage {
-    position: relative !important;
-    top: auto !important;
-    height: auto !important;
-    min-height: auto !important;
-    overflow-x: clip !important;
-    overflow-y: visible !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 620px !important;
+    overflow: hidden !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .community_initiatives_section.is_scrub_ready .initiative_card_step {
-    opacity: 1 !important;
-    transform: none !important;
+  .rotating_ornament {
+    width: 420px;
+    height: 420px;
+    z-index: 0;
+    pointer-events: none;
   }
 
-  .community_initiatives_section.is_scrub_ready .rotating_ornament {
-    opacity: 0.45 !important;
+  .ornament_left {
+    left: -170px;
+    bottom: -140px;
+  }
+
+  .ornament_right {
+    right: -170px;
+    top: -110px;
+  }
+
+  .community_initiatives_section.is_scrub_ready:not(.is_ornament_revealed) .rotating_ornament {
+    opacity: 0 !important;
+    animation-play-state: paused !important;
+  }
+
+  .community_initiatives_section.is_scrub_ready.is_ornament_revealed .rotating_ornament {
+    opacity: 0.48 !important;
+    animation-play-state: running !important;
   }
 
   .initiative_card_list {
-    grid-template-columns: 1fr;
-    padding: 36px 0;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    display: block;
+  }
+
+  .community_initiatives_section.is_scrub_ready .initiative_card_step {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .community_initiatives_section.is_scrub_ready .initiative_card_step.is_mobile_step_vis {
+    opacity: var(--m-step-op, 0) !important;
+    pointer-events: auto;
+  }
+
+  .initiative_card {
+    position: absolute;
+    inset: 100px 32px 32px;
+    width: auto;
+    min-width: 0;
+    padding: 20px 16px;
+    gap: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-top: 0 !important;
+    border-left: 0 !important;
+  }
+
+  .initiative_card_copy {
+    width: 100%;
+    min-height: auto;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .initiative_sub {
+    font-size: 20px;
+    line-height: 1.55;
+  }
+
+  .initiative_title,
+  .initiative_title_awards {
+    font-size: 38px;
+    line-height: 1.25;
+  }
+
+  .initiative_card_media {
+    width: 100%;
+    align-items: center;
+  }
+
+  .initiative_image_box {
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+    margin: 0 auto;
+    border-radius: 14px;
+  }
+
+  .initiative_tag_rows {
+    width: 100%;
+    align-items: center;
+  }
+
+  .initiative_tag_list {
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 8px 16px;
+    font-size: 16px;
   }
 
   .initiative_card_bordered {
     border-left: 0;
-    border-top: 1px solid #666666;
+    border-top: 0;
   }
 
   /* 3번 섹션 (태블릿에서 떠다니는 카드 8장 화면 안으로 재배치) */
@@ -4861,7 +4977,18 @@ body.is_all_menu_open {
   }
 
   .rotating_ornament {
-    display: none !important;
+    width: 280px;
+    height: 280px;
+  }
+
+  .ornament_left {
+    left: -118px;
+    bottom: -90px;
+  }
+
+  .ornament_right {
+    right: -118px;
+    top: -42px;
   }
 
   .recommended_center_glow {

@@ -1132,7 +1132,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function computeSec2StickyProgress() {
-      if (window.innerWidth > 768 && window.innerWidth <= 1180) return 1;
       return clamp01((window.scrollY - sec2StickyStartY) / sec2StickyRunway);
     }
 
@@ -1251,11 +1250,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // 6) 2번 섹션 Sticky 고정 화면:
-      //    - 스마트폰(<= 768px): 블랙홀 출구 직후 1번 → 2번 → 3번 카드가 제자리에서 하나씩 스르륵 교차 등장
+      //    - 태블릿·스마트폰(<= 1180px): 블랙홀 출구 직후 원형 회전 장식 + 1번 → 2번 → 3번 카드 중앙 교차 등장
       //    - PC(> 1180px): 원형 텍스트 먼저 등장 & 회전 → 3개 카드 동시 페이드인 → 고정 머무름
-      if (window.innerWidth <= 768) {
+      if (window.innerWidth <= 1180) {
         communityInkSection.classList.toggle('is_mobile_s2_active', s2p > 0.005);
-        communityInkSection.classList.remove('is_ornament_revealed', 'is_cards_revealed');
+        communityInkSection.classList.toggle('is_ornament_revealed', s2p > 0.005);
+        communityInkSection.classList.remove('is_cards_revealed');
         const mobileSlots = [
           { inS: 0.02, inD: 0.09, outS: 0.26, outD: 0.08, holdEnd: false },
           { inS: 0.34, inD: 0.09, outS: 0.58, outD: 0.08, holdEnd: false },
