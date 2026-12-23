@@ -5159,6 +5159,37 @@ body.is_all_menu_open {
     height: 38px;
   }
 
+  .all_menu_quick_bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .all_menu_quick_chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .all_menu_quick_chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .all_menu_quick_chip:nth-child(4) {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+
   /* 히어로 (스마트폰: 상단 중앙 문구 + 하단 중앙 블랙홀 + 스크롤 블랙홀 돌입 전환 유지) */
   .hero_section {
     height: 240vh;
