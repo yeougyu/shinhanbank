@@ -1202,7 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (portalDiveVideo) {
         const centerT = easeInOutSine(clamp01((portalP - 0.1) / 0.26));
         const endPush = easeInOutSine(clamp01((portalP - 0.44) / 0.34));
-        const isMobilePortal = window.innerWidth <= 768;
+        const isMobilePortal = window.innerWidth <= 1180;
         const startTx = isMobilePortal ? 0 : 16.75;
         const startTy = isMobilePortal ? 19 : portalBaseTyVh;
         const baseScale = isMobilePortal ? 0.56 : portalBaseScale;
