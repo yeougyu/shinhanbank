@@ -24,6 +24,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const introEnterBtn = document.getElementById('intro_enter_btn');
 
   if (introPreloader) {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    document.documentElement.classList.add('is_intro_locked');
+    document.body.classList.add('is_intro_locked');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const blockIntroScroll = (event) => {
+      if (document.documentElement.classList.contains('is_intro_locked')) {
+        event.preventDefault();
+      }
+    };
+    introPreloader.addEventListener('wheel', blockIntroScroll, { passive: false });
+    introPreloader.addEventListener('touchmove', blockIntroScroll, { passive: false });
+
     const heroCopyIntroEl = document.getElementById('hero_copy_wrap');
     if (heroCopyIntroEl) {
       heroCopyIntroEl.classList.add('is_hero_waiting');
@@ -60,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function dismissIntro() {
       if (introPreloader.classList.contains('is_closing')) return;
+      window.scrollTo({ top: 0, behavior: 'instant' });
       const heroVideo = document.getElementById('hero_bg_video');
       const portalVideo = document.getElementById('portal_dive_video');
       const introLogoStage = introPreloader.querySelector('.intro_logo_stage');
@@ -116,7 +132,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 엘리베이터 문이 다 열린 뒤 스크롤 잠금 해제(레이아웃 재계산 지연) + 메인 영상 재생 시작
       setTimeout(() => {
+        document.documentElement.classList.remove('is_intro_locked');
         document.body.classList.remove('is_intro_locked');
+        window.scrollTo({ top: 0, behavior: 'instant' });
         if (heroVideo) {
           try {
             if (heroVideo.currentTime > 0.25) heroVideo.currentTime = 0;

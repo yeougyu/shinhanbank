@@ -73,8 +73,11 @@ img {
   max-width: 100%;
 }
 
+html.is_intro_locked,
 body.is_intro_locked {
-  overflow: hidden;
+  overflow: hidden !important;
+  height: 100%;
+  overscroll-behavior: none;
 }
 
 /* ==========================================================================
