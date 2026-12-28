@@ -1267,6 +1267,632 @@ body.is_all_menu_open {
 }
 
 /* ==========================================================================
+   1-3. 간편인증 로그인 오버레이 (신한 파스텔 스카이 · 글래스모피즘 톤)
+   ========================================================================== */
+body.is_login_modal_open {
+  overflow: hidden;
+}
+
+body.is_login_modal_open .top_btn.is_floating {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.login_auth_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.login_auth_overlay.is_open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.login_auth_backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(214, 232, 248, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.login_auth_modal {
+  position: relative;
+  z-index: 1;
+  width: min(1000px, 100%);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 248, 255, 0.98) 55%, rgba(235, 244, 254, 0.98) 100%);
+  border: 1px solid rgba(171, 195, 237, 0.7);
+  box-shadow: 0 28px 68px rgba(0, 48, 140, 0.16);
+  overflow: hidden;
+  transform: translateY(16px) scale(0.985);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.login_auth_overlay.is_open .login_auth_modal {
+  transform: translateY(0) scale(1);
+}
+
+.login_auth_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 26px;
+  background: linear-gradient(90deg, #eff6ff 0%, #e6f0ff 55%, #eef2ff 100%);
+  border-bottom: 1px solid rgba(171, 195, 237, 0.55);
+  flex-shrink: 0;
+}
+
+.login_auth_header_left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login_auth_title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.login_selected_badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 70, 255, 0.1);
+  border: 1px solid rgba(0, 70, 255, 0.25);
+  color: var(--clr-brand-blue);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.login_auth_header_right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.login_auth_logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.login_auth_close_x {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(171, 195, 237, 0.65);
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.login_auth_close_x:hover {
+  background: var(--clr-brand-blue);
+  border-color: var(--clr-brand-blue);
+  color: #ffffff;
+}
+
+.login_auth_body {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 왼쪽: 민간인증서 패널 */
+.login_cert_panel {
+  padding: 24px 22px 26px;
+  background: rgba(255, 255, 255, 0.88);
+  border-right: 1px solid rgba(171, 195, 237, 0.45);
+}
+
+.login_cert_header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(171, 195, 237, 0.42);
+}
+
+.login_cert_header_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login_cert_heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.login_cert_grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.login_cert_btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login_cert_btn:hover {
+  background: rgba(235, 244, 255, 0.8);
+  transform: translateY(-2px);
+}
+
+.login_cert_btn.is_selected {
+  background: #eff6ff;
+  border-color: var(--clr-brand-blue);
+  box-shadow: 0 6px 16px rgba(0, 70, 255, 0.14);
+}
+
+.login_cert_btn.is_selected::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--clr-brand-blue);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login_cert_icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  user-select: none;
+}
+
+.cert_hana { background: #009178; color: #ffffff; }
+.cert_kakaobank { background: #ffeb00; color: #111827; font-size: 20px; }
+.cert_ibk { background: #ffffff; color: #0052a4; border: 1px solid #d5e3f5; }
+.cert_banksalad { background: #ffffff; color: #16b868; border: 1px solid #d5f0e2; }
+.cert_toss { background: #ffffff; color: #0064ff; border: 1px solid #d5e3f5; font-size: 13px; }
+.cert_kb { background: #ffcc00; color: #3b2a1a; font-size: 17px; }
+.cert_samsung { background: linear-gradient(135deg, #2563eb, #6d28d9); color: #ffffff; font-size: 13px; }
+.cert_nh { background: #0c7a3e; color: #ffffff; font-size: 16px; }
+.cert_pass { background: #ff3b4e; color: #ffffff; font-size: 12.5px; }
+.cert_shinhan { background: linear-gradient(135deg, #0046ff, #3b82f6); color: #ffffff; font-size: 20px; }
+.cert_naver { background: #03c75a; color: #ffffff; font-size: 20px; }
+.cert_kakaotalk { background: #fee500; color: #391b1b; font-size: 12px; }
+.cert_woori { background: #ffffff; color: #0067b3; border: 1px solid #d5e3f5; }
+
+.login_cert_name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+
+.login_cert_btn.is_selected .login_cert_name {
+  color: var(--clr-brand-blue);
+  font-weight: 700;
+}
+
+/* 오른쪽: 본인인증 정보 입력 + 동의 패널 */
+.login_form_panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 28px 24px;
+  gap: 20px;
+}
+
+.login_form_section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login_section_title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.login_input_table {
+  border-radius: 16px;
+  border: 1px solid rgba(171, 195, 237, 0.65);
+  background: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+}
+
+.login_input_row {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid rgba(203, 219, 240, 0.65);
+}
+
+.login_input_row:last-child {
+  border-bottom: 0;
+}
+
+.login_input_label {
+  height: 100%;
+  padding: 15px 16px;
+  background: rgba(235, 244, 255, 0.68);
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e3a8a;
+  display: flex;
+  align-items: center;
+}
+
+.login_input_cell {
+  padding: 10px 14px;
+}
+
+.login_phone_cell {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.login_text_input,
+.login_phone_select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid #cbd9ec;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #0f172a;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login_text_input:focus,
+.login_phone_select:focus {
+  outline: none;
+  border-color: var(--clr-brand-blue);
+  box-shadow: 0 0 0 3px rgba(0, 70, 255, 0.12);
+}
+
+.login_overseas_row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.login_check_label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login_check_label input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.login_check_box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid #93b4e0;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.login_check_label input:checked + .login_check_box {
+  background: var(--clr-brand-blue);
+  border-color: var(--clr-brand-blue);
+}
+
+.login_check_label input:checked + .login_check_box::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.login_consent_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login_consent_box {
+  border-radius: 16px;
+  border: 1px solid rgba(171, 195, 237, 0.65);
+  background: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+}
+
+.login_consent_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.login_consent_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(203, 219, 240, 0.58);
+  border-right: 1px solid rgba(203, 219, 240, 0.58);
+}
+
+.login_consent_item:nth-child(2n) {
+  border-right: 0;
+}
+
+.login_consent_item.is_full {
+  grid-column: 1 / -1;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.login_radio_check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login_radio_check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.login_circle_check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #93b4e0;
+  background: #ffffff;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.login_radio_check input:checked + .login_circle_check {
+  background: var(--clr-brand-blue);
+  border-color: var(--clr-brand-blue);
+}
+
+.login_radio_check input:checked + .login_circle_check::after {
+  content: "";
+  width: 5px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.login_term_view_btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid #cbd9ec;
+  background: #f8fbff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.login_term_view_btn:hover,
+.login_term_view_btn.is_active {
+  border-color: var(--clr-brand-blue);
+  color: var(--clr-brand-blue);
+  background: #eff6ff;
+}
+
+.login_term_preview {
+  padding: 12px 14px;
+  background: #f3f8ff;
+  border-top: 1px solid rgba(171, 195, 237, 0.55);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.login_manual_row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.login_manual_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--clr-brand-blue);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login_manual_icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 70, 255, 0.12);
+  color: var(--clr-brand-blue);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login_action_bar {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.login_btn_cancel,
+.login_btn_submit {
+  height: 48px;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.login_btn_cancel {
+  background: #ffffff;
+  border: 1px solid #cbd9ec;
+  color: #334155;
+}
+
+.login_btn_cancel:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.login_btn_submit {
+  border: 0;
+  background: linear-gradient(135deg, #0046ff 0%, #2563eb 65%, #6a5cff 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 70, 255, 0.24);
+}
+
+.login_btn_submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(0, 70, 255, 0.32);
+}
+
+@media (max-width: 900px) {
+  .login_auth_body {
+    grid-template-columns: 1fr;
+  }
+
+  .login_cert_panel {
+    border-right: 0;
+    border-bottom: 1px solid rgba(171, 195, 237, 0.45);
+  }
+}
+
+@media (max-width: 680px) {
+  .login_auth_overlay {
+    padding: 12px;
+  }
+
+  .login_auth_modal {
+    border-radius: 20px;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .login_auth_header {
+    padding: 14px 16px;
+  }
+
+  .login_auth_logo {
+    height: 24px;
+  }
+
+  .login_cert_panel,
+  .login_form_panel {
+    padding: 18px 16px;
+  }
+
+  .login_cert_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+
+  .login_input_row {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .login_input_label {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+
+  .login_consent_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login_consent_item {
+    border-right: 0;
+  }
+}
+
+/* ==========================================================================
    2. 히어로 (645:1733)
    ========================================================================== */
 .hero_section {

@@ -431,6 +431,194 @@
       </div>
     </div>
 
+    <!-- 1-3. 간편인증 로그인 오버레이 (햄버그 메뉴 톤 · 민간인증서 + 본인인증 정보 입력) -->
+    <div id="login_auth_overlay" class="login_auth_overlay" role="dialog" aria-modal="true" aria-labelledby="login_auth_title" aria-hidden="true">
+      <div class="login_auth_backdrop" data-login-close></div>
+      <div class="login_auth_modal">
+        <div class="login_auth_header">
+          <div class="login_auth_header_left">
+            <h2 id="login_auth_title" class="login_auth_title">간편인증</h2>
+            <span id="login_selected_badge" class="login_selected_badge">신한인증서</span>
+          </div>
+          <div class="login_auth_header_right">
+            <img src="./assets/images/logo-shinhan.png" alt="신한은행" class="login_auth_logo">
+            <button type="button" id="login_auth_close_x" class="login_auth_close_x" aria-label="간편인증 창 닫기" data-login-close>
+              <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                <path d="M4 4L18 18M18 4L4 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <form id="login_auth_form" class="login_auth_body" novalidate>
+          <!-- 왼쪽: 민간인증서 아이콘 버튼 그리드 -->
+          <section class="login_cert_panel" aria-label="민간인증서 선택">
+            <div class="login_cert_header">
+              <span class="login_cert_header_icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="#0046FF" stroke-width="1.8" />
+                  <circle cx="8.5" cy="11.5" r="2.2" stroke="#0046FF" stroke-width="1.6" />
+                  <path d="M13 10H18.5M13 13.5H17.5" stroke="#6A5CFF" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h3 class="login_cert_heading">민간인증서</h3>
+            </div>
+
+            <div class="login_cert_grid" role="radiogroup" aria-label="민간인증서 목록">
+              <button type="button" class="login_cert_btn" data-cert="하나인증서" aria-pressed="false">
+                <span class="login_cert_icon cert_hana">하나</span>
+                <span class="login_cert_name">하나인증서</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="카카오뱅크" aria-pressed="false">
+                <span class="login_cert_icon cert_kakaobank">B</span>
+                <span class="login_cert_name">카카오뱅크</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="IBK인증서" aria-pressed="false">
+                <span class="login_cert_icon cert_ibk">IBK</span>
+                <span class="login_cert_name">IBK인증서</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="뱅크샐러드" aria-pressed="false">
+                <span class="login_cert_icon cert_banksalad">BS</span>
+                <span class="login_cert_name">뱅크샐러드</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="토스" aria-pressed="false">
+                <span class="login_cert_icon cert_toss">toss</span>
+                <span class="login_cert_name">토스</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="국민인증서" aria-pressed="false">
+                <span class="login_cert_icon cert_kb">KB</span>
+                <span class="login_cert_name">국민인증서</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="삼성패스" aria-pressed="false">
+                <span class="login_cert_icon cert_samsung">Pass</span>
+                <span class="login_cert_name">삼성패스</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="NH인증서" aria-pressed="false">
+                <span class="login_cert_icon cert_nh">NH</span>
+                <span class="login_cert_name">NH인증서</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="통신사PASS" aria-pressed="false">
+                <span class="login_cert_icon cert_pass">PASS</span>
+                <span class="login_cert_name">통신사PASS</span>
+              </button>
+              <button type="button" class="login_cert_btn is_selected" data-cert="신한인증서" aria-pressed="true">
+                <span class="login_cert_icon cert_shinhan">S</span>
+                <span class="login_cert_name">신한인증서</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="네이버" aria-pressed="false">
+                <span class="login_cert_icon cert_naver">N</span>
+                <span class="login_cert_name">네이버</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="카카오톡" aria-pressed="false">
+                <span class="login_cert_icon cert_kakaotalk">TALK</span>
+                <span class="login_cert_name">카카오톡</span>
+              </button>
+              <button type="button" class="login_cert_btn" data-cert="우리인증서" aria-pressed="false">
+                <span class="login_cert_icon cert_woori">우리</span>
+                <span class="login_cert_name">우리인증서</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 오른쪽: 본인인증 정보 입력 + 서비스 이용 동의 -->
+          <section class="login_form_panel" aria-label="본인인증 정보 입력">
+            <div class="login_form_section">
+              <h3 class="login_section_title">본인인증 정보 입력</h3>
+              <div class="login_input_table">
+                <div class="login_input_row">
+                  <label for="login_user_name" class="login_input_label">이름</label>
+                  <div class="login_input_cell">
+                    <input type="text" id="login_user_name" name="user_name" class="login_text_input" placeholder="홍길동" autocomplete="name">
+                  </div>
+                </div>
+                <div class="login_input_row">
+                  <label for="login_user_birth" class="login_input_label">생년월일</label>
+                  <div class="login_input_cell">
+                    <input type="text" id="login_user_birth" name="user_birth" class="login_text_input" inputmode="numeric" maxlength="8" placeholder="19900101">
+                  </div>
+                </div>
+                <div class="login_input_row">
+                  <label for="login_user_phone" class="login_input_label">휴대폰 번호</label>
+                  <div class="login_input_cell login_phone_cell">
+                    <select id="login_phone_prefix" name="phone_prefix" class="login_phone_select" aria-label="휴대폰 앞자리">
+                      <option value="010" selected>010</option>
+                      <option value="011">011</option>
+                      <option value="016">016</option>
+                      <option value="017">017</option>
+                      <option value="018">018</option>
+                      <option value="019">019</option>
+                    </select>
+                    <input type="tel" id="login_user_phone" name="user_phone" class="login_text_input" inputmode="numeric" maxlength="8" placeholder="12341234">
+                  </div>
+                </div>
+              </div>
+
+              <div class="login_overseas_row">
+                <label class="login_check_label">
+                  <input type="checkbox" id="login_overseas_chk" name="overseas">
+                  <span class="login_check_box"></span>
+                  <span>재외국민(해외전화)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="login_form_section">
+              <div class="login_consent_header">
+                <h3 class="login_section_title">서비스 이용에 대한 동의</h3>
+                <label class="login_check_label is_all">
+                  <input type="checkbox" id="login_agree_all">
+                  <span class="login_check_box"></span>
+                  <span>전체동의</span>
+                </label>
+              </div>
+
+              <div class="login_consent_box">
+                <div class="login_consent_grid">
+                  <div class="login_consent_item">
+                    <label class="login_radio_check">
+                      <input type="checkbox" class="login_agree_item" name="agree_privacy" data-term="개인정보 수집·이용 동의">
+                      <span class="login_circle_check"></span>
+                      <span>개인정보 수집·이용 동의</span>
+                    </label>
+                    <button type="button" class="login_term_view_btn" data-term-key="privacy">보기</button>
+                  </div>
+                  <div class="login_consent_item">
+                    <label class="login_radio_check">
+                      <input type="checkbox" class="login_agree_item" name="agree_third" data-term="개인정보 제3자 제공 동의">
+                      <span class="login_circle_check"></span>
+                      <span>개인정보 제3자 제공 동의</span>
+                    </label>
+                    <button type="button" class="login_term_view_btn" data-term-key="third">보기</button>
+                  </div>
+                  <div class="login_consent_item is_full">
+                    <label class="login_radio_check">
+                      <input type="checkbox" class="login_agree_item" name="agree_unique" data-term="고유식별정보 처리 안내">
+                      <span class="login_circle_check"></span>
+                      <span>고유식별정보 처리 안내</span>
+                    </label>
+                    <button type="button" class="login_term_view_btn" data-term-key="unique">보기</button>
+                  </div>
+                </div>
+                <div id="login_term_preview" class="login_term_preview" hidden></div>
+              </div>
+
+              <div class="login_manual_row">
+                <button type="button" id="login_manual_btn" class="login_manual_btn">
+                  <span class="login_manual_icon" aria-hidden="true">i</span>
+                  <span>사용방법 매뉴얼 안내</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="login_action_bar">
+              <button type="button" class="login_btn_cancel" data-login-close>닫기</button>
+              <button type="submit" class="login_btn_submit">인증 요청</button>
+            </div>
+          </section>
+        </form>
+      </div>
+    </div>
+
     <main id="main_content" class="main_content">
       <!-- 2. 히어로 (737:3218 · 메인 영상 + screen1.mp4 스크롤 블랙홀 돌입 전환) -->
       <section id="hero_section" class="hero_section" aria-label="신한은행 메인 영상 및 소개">

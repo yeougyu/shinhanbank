@@ -469,10 +469,146 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const loginAuthOverlay = document.getElementById('login_auth_overlay');
+  const loginAuthForm = document.getElementById('login_auth_form');
+  const loginSelectedBadge = document.getElementById('login_selected_badge');
+  const loginAgreeAll = document.getElementById('login_agree_all');
+  const loginTermPreview = document.getElementById('login_term_preview');
+  const loginManualBtn = document.getElementById('login_manual_btn');
+  const headerLoginBtn = document.querySelector('#site_header .login_action');
+
+  const LOGIN_TERMS_TEXT = {
+    privacy: '<strong>[개인정보 수집·이용 동의]</strong> 간편인증 본인확인을 위해 이름, 생년월일, 휴대폰 번호를 수집·이용하며 인증 완료 후 관련 법령에 따라 안전하게 파기됩니다.',
+    third: '<strong>[개인정보 제3자 제공 동의]</strong> 선택하신 민간인증서 발급 기관으로 본인확인 요청을 전송하기 위해 입력하신 정보를 암호화하여 제공합니다.',
+    unique: '<strong>[고유식별정보 처리 안내]</strong> 전자금융거래법 및 본인확인 절차에 따라 암호화된 연계정보(CI) 확인 목적으로만 최소한으로 처리됩니다.'
+  };
+
+  let activeCertName = '신한인증서';
+
+  function setLoginModalOpen(isOpen) {
+    if (!loginAuthOverlay) return;
+    loginAuthOverlay.classList.toggle('is_open', isOpen);
+    loginAuthOverlay.setAttribute('aria-hidden', String(!isOpen));
+    document.body.classList.toggle('is_login_modal_open', isOpen);
+    if (isOpen) {
+      closeGnbDropdown(false);
+      setGlobalSearchOpen(false);
+      setAllMenuOpen(false);
+    }
+  }
+
+  if (headerLoginBtn) {
+    headerLoginBtn.addEventListener('click', () => {
+      setLoginModalOpen(true);
+    });
+  }
+
   if (allMenuLoginBtn) {
     allMenuLoginBtn.addEventListener('click', () => {
-      setAllMenuOpen(false);
-      showStatusToast('로그인 화면은 준비 중입니다.');
+      setLoginModalOpen(true);
+    });
+  }
+
+  if (loginAuthOverlay) {
+    loginAuthOverlay.querySelectorAll('[data-login-close]').forEach((el) => {
+      el.addEventListener('click', () => setLoginModalOpen(false));
+    });
+
+    const certBtns = Array.from(loginAuthOverlay.querySelectorAll('.login_cert_btn'));
+    certBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCertName = btn.dataset.cert || '신한인증서';
+        certBtns.forEach((other) => {
+          const matched = other === btn;
+          other.classList.toggle('is_selected', matched);
+          other.setAttribute('aria-pressed', String(matched));
+        });
+        if (loginSelectedBadge) loginSelectedBadge.textContent = activeCertName;
+      });
+    });
+
+    const agreeItems = Array.from(loginAuthOverlay.querySelectorAll('.login_agree_item'));
+    if (loginAgreeAll) {
+      loginAgreeAll.addEventListener('change', () => {
+        agreeItems.forEach((chk) => {
+          chk.checked = loginAgreeAll.checked;
+        });
+      });
+    }
+    agreeItems.forEach((chk) => {
+      chk.addEventListener('change', () => {
+        if (loginAgreeAll) {
+          loginAgreeAll.checked = agreeItems.every((item) => item.checked);
+        }
+      });
+    });
+
+    const termBtns = Array.from(loginAuthOverlay.querySelectorAll('.login_term_view_btn'));
+    termBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.termKey;
+        const alreadyActive = btn.classList.contains('is_active');
+        termBtns.forEach((b) => b.classList.remove('is_active'));
+        if (alreadyActive || !key || !LOGIN_TERMS_TEXT[key]) {
+          if (loginTermPreview) loginTermPreview.hidden = true;
+          return;
+        }
+        btn.classList.add('is_active');
+        if (loginTermPreview) {
+          loginTermPreview.innerHTML = LOGIN_TERMS_TEXT[key];
+          loginTermPreview.hidden = false;
+        }
+      });
+    });
+
+    if (loginManualBtn) {
+      loginManualBtn.addEventListener('click', () => {
+        showStatusToast('민간인증서를 선택한 뒤 이름·생년월일·휴대폰 번호를 입력하고 [인증 요청]을 눌러주세요.');
+      });
+    }
+
+    if (loginAuthForm) {
+      const birthInput = document.getElementById('login_user_birth');
+      const phoneInput = document.getElementById('login_user_phone');
+      [birthInput, phoneInput].forEach((input) => {
+        if (!input) return;
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^0-9]/g, '');
+        });
+      });
+
+      loginAuthForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const nameVal = (document.getElementById('login_user_name')?.value || '').trim();
+        const birthVal = (birthInput?.value || '').trim();
+        const phoneVal = (phoneInput?.value || '').trim();
+
+        if (!nameVal) {
+          showStatusToast('이름을 입력해 주세요.');
+          return;
+        }
+        if (birthVal.length !== 8) {
+          showStatusToast('생년월일 8자리(예: 19900101)를 입력해 주세요.');
+          return;
+        }
+        if (phoneVal.length < 7) {
+          showStatusToast('휴대폰 번호를 정확히 입력해 주세요.');
+          return;
+        }
+        if (!agreeItems.every((item) => item.checked)) {
+          showStatusToast('서비스 이용 필수 동의 항목에 모두 체크해 주세요.');
+          return;
+        }
+
+        setLoginModalOpen(false);
+        showStatusToast(`[${activeCertName}] ${nameVal}님 휴대폰으로 간편인증 요청을 보냈습니다.`);
+      });
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && loginAuthOverlay.classList.contains('is_open')) {
+        setLoginModalOpen(false);
+      }
     });
   }
 
