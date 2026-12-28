@@ -1189,8 +1189,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const footerTopSlot = document.getElementById('footer_top_slot');
     if (footerTopSlot) {
       let topBtnRafId = 0;
-      function syncFloatingTopBtn() {
+      let topBtnLastTs = 0;
+      let curBtnLeft = null;
+      let isTopBtnDocked = false;
+
+      function syncFloatingTopBtn(ts) {
         topBtnRafId = 0;
+        const dt = topBtnLastTs ? Math.min(0.05, (ts - topBtnLastTs) / 1000) : 1 / 60;
+        topBtnLastTs = ts || performance.now();
+
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 900;
         const isMobile = vw <= 768;
@@ -1200,32 +1207,61 @@ document.addEventListener('DOMContentLoaded', () => {
         const floatTop = vh - floatBottom - btnSize;
         const floatLeft = vw - floatRight - btnSize;
         const slotRect = footerTopSlot.getBoundingClientRect();
-        const distToDock = slotRect.top - floatTop;
-        const glideRange = isMobile ? 160 : 240;
+        const shouldDock = slotRect.top <= floatTop;
+        const targetLeft = shouldDock ? slotRect.left : floatLeft;
 
-        if (distToDock > 0) {
-          topBtn.classList.add('is_floating');
-          const rawT = Math.max(0, Math.min(1, 1 - distToDock / glideRange));
-          const glideT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
-          const curLeft = floatLeft + (slotRect.left - floatLeft) * glideT;
-          topBtn.style.left = `${curLeft.toFixed(1)}px`;
-          topBtn.style.right = 'auto';
-        } else {
+        if (curBtnLeft === null) {
+          curBtnLeft = targetLeft;
+        }
+
+        // 스크롤 속도와 무관하게 부드럽고 천천히(~0.55초) 목표 가로 위치로 이동
+        const smooth = 1 - Math.exp(-4.8 * dt);
+        const diffLeft = targetLeft - curBtnLeft;
+        const settled = Math.abs(diffLeft) < 0.8;
+        curBtnLeft = settled ? targetLeft : curBtnLeft + diffLeft * smooth;
+
+        if (shouldDock && settled) {
+          isTopBtnDocked = true;
           topBtn.classList.remove('is_floating');
           topBtn.style.left = '';
           topBtn.style.right = '';
+          topBtn.style.top = '';
+          topBtn.style.bottom = '';
+        } else {
+          isTopBtnDocked = false;
+          topBtn.classList.add('is_floating');
+          topBtn.style.left = `${curBtnLeft.toFixed(1)}px`;
+          topBtn.style.right = 'auto';
+          if (shouldDock) {
+            // 푸터 슬롯 높이에는 이미 도달했으므로 슬롯 Y를 따라가며 가로로만 천천히 안착
+            topBtn.style.top = `${slotRect.top.toFixed(1)}px`;
+            topBtn.style.bottom = 'auto';
+          } else {
+            topBtn.style.top = '';
+            topBtn.style.bottom = '';
+          }
+        }
+
+        if (!settled) {
+          topBtnRafId = window.requestAnimationFrame(syncFloatingTopBtn);
+        } else {
+          topBtnLastTs = 0;
         }
       }
 
       function scheduleSyncTopBtn() {
         if (!topBtnRafId) {
+          topBtnLastTs = 0;
           topBtnRafId = window.requestAnimationFrame(syncFloatingTopBtn);
         }
       }
 
-      syncFloatingTopBtn();
+      syncFloatingTopBtn(performance.now());
       window.addEventListener('scroll', scheduleSyncTopBtn, { passive: true });
-      window.addEventListener('resize', scheduleSyncTopBtn, { passive: true });
+      window.addEventListener('resize', () => {
+        curBtnLeft = null;
+        scheduleSyncTopBtn();
+      }, { passive: true });
     }
   }
 
