@@ -1201,13 +1201,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (slotRect.top > floatTop) {
           topBtn.classList.add('is_floating');
-          const alignedLeft = Math.max(16, Math.min(vw - btnSize - 16, slotRect.left));
-          topBtn.style.left = `${alignedLeft.toFixed(1)}px`;
-          topBtn.style.right = 'auto';
         } else {
           topBtn.classList.remove('is_floating');
-          topBtn.style.left = '';
-          topBtn.style.right = '';
         }
       }
 
