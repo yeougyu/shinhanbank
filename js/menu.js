@@ -1196,13 +1196,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const isMobile = vw <= 768;
         const btnSize = isMobile ? 46 : 56;
         const floatBottom = isMobile ? 18 : 32;
+        const floatRight = isMobile ? 18 : 32;
         const floatTop = vh - floatBottom - btnSize;
+        const floatLeft = vw - floatRight - btnSize;
         const slotRect = footerTopSlot.getBoundingClientRect();
+        const distToDock = slotRect.top - floatTop;
+        const glideRange = isMobile ? 160 : 240;
 
-        if (slotRect.top > floatTop) {
+        if (distToDock > 0) {
           topBtn.classList.add('is_floating');
+          const rawT = Math.max(0, Math.min(1, 1 - distToDock / glideRange));
+          const glideT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+          const curLeft = floatLeft + (slotRect.left - floatLeft) * glideT;
+          topBtn.style.left = `${curLeft.toFixed(1)}px`;
+          topBtn.style.right = 'auto';
         } else {
           topBtn.classList.remove('is_floating');
+          topBtn.style.left = '';
+          topBtn.style.right = '';
         }
       }
 
