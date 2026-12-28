@@ -1163,7 +1163,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function handleScrollTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.dispatchEvent(new Event('scroll'));
   }
 
   window.addEventListener('scroll', handleHeaderScroll, { passive: true });
